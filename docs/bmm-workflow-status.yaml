@@ -1,0 +1,68 @@
+# Workflow Status Template
+
+# This tracks progress through BMM methodology Analysis, Planning, and Solutioning phases.
+# Implementation phase is tracked separately in sprint-status.yaml
+
+# STATUS DEFINITIONS:
+# ==================
+# Initial Status (before completion):
+#   - required: Must be completed to progress
+#   - optional: Can be completed but not required
+#   - recommended: Strongly suggested but not required
+#   - conditional: Required only if certain conditions met (e.g., if_has_ui)
+#
+# Completion Status:
+#   - {file-path}: File created/found (e.g., "docs/product-brief.md")
+#   - skipped: Optional/conditional workflow that was skipped
+
+generated: "2025-12-11"
+project: "adventure"
+project_type: "software"
+selected_track: "BMad Method"
+field_type: "brownfield"
+workflow_path: ".bmad/bmm/workflows/workflow-status/paths/method-brownfield.yaml"
+workflow_status:
+  - phase: 0
+    name: "Documentation"
+    status: "prerequisite"
+    workflows:
+      - id: "document-project"
+        status: "required"
+  - phase: 1
+    name: "Discovery (Optional)"
+    status: "optional"
+    workflows:
+      - id: "brainstorm-project"
+        status: "optional"
+      - id: "research"
+        status: "optional"
+      - id: "product-brief"
+        status: "optional"
+  - phase: 2
+    name: "Planning"
+    status: "required"
+    workflows:
+      - id: "prd"
+        status: "required"
+      - id: "create-ux-design"
+        status: "conditional"
+  - phase: 3
+    name: "Solutioning"
+    status: "required"
+    workflows:
+      - id: "create-architecture"
+        status: "recommended"
+      - id: "create-epics-and-stories"
+        status: "required"
+      - id: "test-design"
+        status: "recommended"
+      - id: "validate-architecture"
+        status: "optional"
+      - id: "implementation-readiness"
+        status: "required"
+  - phase: 4
+    name: "Implementation"
+    status: "required"
+    workflows:
+      - id: "sprint-planning"
+        status: "required"
