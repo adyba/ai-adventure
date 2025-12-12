@@ -37,7 +37,7 @@ workflow_status:
       - id: "research"
         status: "optional"
       - id: "product-brief"
-        status: "optional"
+        status: "docs/analysis/product-brief-adventure-2025-12-11.md"
   - phase: 2
     name: "Planning"
     status: "required"

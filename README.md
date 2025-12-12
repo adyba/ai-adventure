@@ -1,101 +1,110 @@
-# Adventure
+# Adventure Project
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+This repository contains the `adventure` project, an Nx monorepo consisting of two main applications: `adventure-api` (backend) and `adventure-client` (frontend).
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Project Overview
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+### adventure-api
 
-## Run tasks
+A NestJS application that serves as the backend for the Adventure project. It provides APIs for game logic, data storage, and user management.
 
-To run the dev server for your app, use:
+### adventure-client
 
-```sh
-npx nx serve adventure-client
+An Angular application that serves as the frontend for the Adventure project. It provides the user interface for interacting with the game and displaying relevant information.
+
+## Getting Started
+
+### Prerequisites
+
+-   Node.js (LTS version, currently 20.x or higher is recommended)
+-   pnpm (latest stable version)
+
+### Installation
+
+1.  Clone the repository: `git clone <repository-url>`
+2.  Navigate to the project directory: `cd adventure`
+3.  Install dependencies: `pnpm install`
+
+## Running the Applications
+
+### adventure-api
+
+To start the backend API:
+
+```bash
+nx serve adventure-api
 ```
 
-To create a production bundle:
+The API will typically run on `http://localhost:3000`.
 
-```sh
-npx nx build adventure-client
+### adventure-client
+
+To start the frontend application:
+
+```bash
+nx serve adventure-client
 ```
 
-To see all available targets to run for a project, run:
+The client application will typically run on `http://localhost:4200`.
 
-```sh
-npx nx show project adventure-client
+## Testing
+
+To run tests for a specific project:
+
+```bash
+nx test <project-name>
+# Example: nx test adventure-client
+# Example: nx test adventure-api
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+To run all tests:
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Add new projects
-
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
-
-Use the plugin's generator to create new projects.
-
-To generate a new application, use:
-
-```sh
-npx nx g @nx/angular:app demo
+```bash
+nx run-many --target=test --all
 ```
 
-To generate a new library, use:
+## Building
 
-```sh
-npx nx g @nx/angular:lib mylib
+To build a specific project for production:
+
+```bash
+nx build <project-name>
+# Example: nx build adventure-client
+# Example: nx build adventure-api
 ```
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+To build all projects:
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Set up CI!
-
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
+```bash
+nx run-many --target=build --all
 ```
 
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
+## Linting
 
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+To lint a specific project:
 
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
+```bash
+nx lint <project-name>
+# Example: nx lint adventure-client
 ```
 
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+To lint all projects:
 
-## Install Nx Console
+```bash
+nx run-many --target=lint --all
+```
 
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
+## Project Structure
 
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+This is an Nx monorepo. Key directories:
 
-## Useful links
+-   `apps/adventure-api`: The backend API application (NestJS).
+-   `apps/adventure-client`: The frontend client application (Angular).
+-   `libs/`: (Currently empty) This directory would contain shared libraries, if any were created.
 
-Learn more:
+## Useful Nx Commands
 
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+-   `nx graph`: Visualize the project dependency graph.
+-   `nx list`: List all installed Nx plugins.
+-   `nx list <plugin-name>`: Get details about a specific Nx plugin.
+-   `nx g <generator-name>`: Generate code using Nx generators (e.g., `nx g @nx/angular:component`).

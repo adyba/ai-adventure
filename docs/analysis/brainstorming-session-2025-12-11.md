@@ -48,7 +48,7 @@ Session parameters confirmed. We are ready to proceed with technique selection.
 
 - **Interactive Focus:** Defined API contract between Angular FE and NestJS BE; mapped data flow from AI to UI; identified AI functions for state-story consistency.
 - **Key Breakthroughs:**
-  - API: Single `GET /story` endpoint for full story delivery.
+  - API: Single `GET /api/story` endpoint for full story delivery.
   - Backend (NestJS + LangChain.js): Generates complete adventure graph, using prompt engineering for state-story consistency.
   - Frontend (Angular + Hashbrown AI): Acts as game engine locally, with Hashbrown AI providing dynamic enhancements (flavor text, hints, side quests).
 - **User Creative Strengths:** Clear direction on technical scope, decisive feedback on technique relevance, and specific architectural choices.
@@ -64,7 +64,7 @@ The session began with an attempt to use 'Question Storming' and 'Analogical Thi
 
 **User Creative Strengths:** The user demonstrated strong technical clarity and decisiveness, quickly steering the session to practical architectural considerations for the PoC.
 **AI Facilitation Approach:** Adapted from generic creative techniques to a highly targeted technical discussion, demonstrating flexibility and responsiveness to user needs.
-**Breakthrough Moments:** The key breakthrough was the clarification of the single `/story` endpoint, leading to a front-loaded architecture for the adventure graph and defining the specific roles of backend (LangChain for core story) and frontend (Hashbrown for dynamic enhancements).
+**Breakthrough Moments:** The key breakthrough was the clarification of the single `/api/story` endpoint, leading to a front-loaded architecture for the adventure graph and defining the specific roles of backend (LangChain for core story) and frontend (Hashbrown for dynamic enhancements).
 **Energy Flow:** The session maintained a high energy flow once aligned with the user's technical focus, leading to rapid progress in defining critical architectural elements.
 
 ## Idea Organization and Prioritization
@@ -74,7 +74,7 @@ The session began with an attempt to use 'Question Storming' and 'Analogical Thi
 **Theme 1: API and Data Flow**
 
 - **Focus:** Defines how the frontend and backend communicate and how story data moves through the system.
-- **Key Ideas:** Single `GET /story` endpoint, full adventure graph sent to frontend, local navigation.
+- **Key Ideas:** Single `GET /api/story` endpoint, full adventure graph sent to frontend, local navigation.
 
 **Theme 2: Backend Architecture (NestJS & LangChain.js)**
 
@@ -94,14 +94,14 @@ Based on the discussed technical architecture, here are the immediate next steps
 
 1.  **Backend Development (NestJS & LangChain.js):**
 
-    - **Action:** Implement the `GET /story` endpoint.
+    - **Action:** Implement the `GET /api/story` endpoint.
     - **Action:** Integrate LangChain.js to generate a complete adventure graph (text, options, state changes) based on initial prompts and desired game parameters.
     - **Action:** Develop prompt engineering strategies to ensure story-state consistency.
     - **Resources Needed:** LangChain.js documentation review, NestJS development environment setup.
     - **Success Indicators:** Backend successfully generates and returns a valid, structured adventure graph.
 
 2.  **Frontend Development (Angular):**
-    - **Action:** Implement the Angular application to consume the `/story` endpoint.
+    - **Action:** Implement the Angular application to consume the `/api/story` endpoint.
     - **Action:** Develop a local game engine to navigate the received adventure graph and update the UI (text, buttons) based on player choices.
     - **Action:** Integrate Hashbrown AI for dynamic client-side enhancements (flavor text, hints, side quests).
     - **Resources Needed:** Angular development environment setup, Hashbrown AI documentation review, UI/UX design for a "text only, less than 8bit" aesthetic.
