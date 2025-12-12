@@ -1,0 +1,25 @@
+{
+  "repository_type": "monorepo",
+  "parts": [
+    {
+      "part_id": "adventure-api",
+      "project_type_id": "backend",
+      "display_name": "adventure-api",
+      "root_path": "apps/adventure-api"
+    },
+    {
+      "part_id": "adventure-client",
+      "project_type_id": "web",
+      "display_name": "adventure-client",
+      "root_path": "apps/adventure-client"
+    }
+  ],
+  "integration_points": [
+    {
+      "from": "adventure-client",
+      "to": "adventure-api",
+      "type": "REST API over HTTP/HTTPS",
+      "details": "Frontend sends requests to backend API endpoints for data exchange."
+    }
+  ]
+}
