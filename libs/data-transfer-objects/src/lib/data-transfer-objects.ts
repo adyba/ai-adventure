@@ -38,6 +38,8 @@ export interface AdventureGraph {
   id: string;
   /** Title of the adventure */
   title: string;
+  /** Introductory story text that sets the scene */
+  intro?: string;
   /** ID of the starting scene */
   startSceneId: string;
   /** All scenes in the adventure, keyed by scene ID */
