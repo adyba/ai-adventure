@@ -4,7 +4,6 @@ nav {
   grid-template-rows: repeat(2, 1fr);
   gap: 5px;
   width: fit-content;
-  margin: 10px auto; /* Center the navigation */
   padding: 10px;
   border: 1px solid #ccc;
   border-radius: 8px;
@@ -37,22 +36,26 @@ nav {
 }
 
 /* Positioning for arrow keys layout */
-.direction-button:nth-child(1) { /* Up */
+.direction-button:nth-child(1) {
+  /* Up */
   grid-column: 2;
   grid-row: 1;
 }
 
-.direction-button:nth-child(2) { /* Left */
+.direction-button:nth-child(2) {
+  /* Left */
   grid-column: 1;
   grid-row: 2;
 }
 
-.direction-button:nth-child(3) { /* Right */
+.direction-button:nth-child(3) {
+  /* Right */
   grid-column: 3;
   grid-row: 2;
 }
 
-.direction-button:nth-child(4) { /* Down */
+.direction-button:nth-child(4) {
+  /* Down */
   grid-column: 2;
   grid-row: 2;
 }

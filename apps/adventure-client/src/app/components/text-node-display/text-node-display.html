@@ -1,0 +1,39 @@
+<div class="node-container">
+  <div class="node-text">{{ node().text }}</div>
+
+  @if (gameWon()) {
+  <div class="game-won">
+    <p><strong>You Have Won!</strong></p>
+    <p>Congratulations! You have triumphed in your adventure!</p>
+    <button class="play-again-button" (click)="onPlayAgain()">
+      Play New Game
+    </button>
+  </div>
+  } @else if (gameLost()) {
+  <div class="game-lost">
+    <p><strong>You Have Failed!</strong></p>
+    <p>Your adventure has come to an unfortunate end.</p>
+    <button class="try-again-button" (click)="onTryAgain()">Try Again</button>
+    &nbsp;
+    <button class="try-again-button" (click)="onPlayAgain()">
+      Play New Game
+    </button>
+  </div>
+  } @else {
+  <div class="actions-and-navigation">
+    <div class="navigation-section">
+      <app-navigation
+        [availableDirections]="availableDirections()"
+        (navigate)="onNavigate($event)"
+      />
+    </div>
+    <div class="node-options">
+      @for (option of availableOptions(); track $index) {
+      <button class="option-button" (click)="onOptionSelected($index)">
+        {{ option.text }}
+      </button>
+      }
+    </div>
+  </div>
+  }
+</div>

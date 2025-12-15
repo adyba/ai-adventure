@@ -269,11 +269,28 @@ export class GamePlanBuilder {
     const dragonRoom = builder.rooms.find((r) => r.id === 15);
     if (dragonRoom) {
       dragonRoom.options = dragonRoom.options.map((opt) => {
+        // Make fight option conditional: success with gem, death without
         if (opt.action.type === 'fight' && opt.action.npcId === 'dragon') {
           return {
             ...opt,
+            label: 'Fight the dragon',
             requires: { hasItems: ['magicGem'] },
-            effects: { setFlags: { bossDefeated: true } },
+            effects: {
+              success: { setFlags: { bossDefeated: true } }, // Has gem = victory
+              failure: { setFlags: { gameLost: true } }, // No gem = death
+            },
+          };
+        }
+        // Make talk option same as fight: success with gem, death without
+        if (opt.action.type === 'talk' && opt.action.npcId === 'dragon') {
+          return {
+            ...opt,
+            label: 'Attempt to reason with the dragon',
+            requires: { hasItems: ['magicGem'] }, // Same requirement as fight
+            effects: {
+              success: { setFlags: { bossDefeated: true } }, // Has gem = victory (negotiation succeeds)
+              failure: { setFlags: { gameLost: true } }, // No gem = death
+            },
           };
         }
         return opt;

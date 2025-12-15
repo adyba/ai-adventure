@@ -151,7 +151,7 @@ export type Option = {
     | { type: 'fight'; npcId: string };
 
   requires?: Condition;
-  effects?: Effects;
+  effects?: Effects | { success: Effects; failure: Effects };
 };
 
 /**
@@ -195,7 +195,9 @@ export type TextNode = {
   options: Array<{
     text: string;
     nextText: number;
-    setState?: Record<string, any>;
+    setState?: Record<string, any>; // To be deprecated
     requires?: Condition;
+    success?: { setState: Record<string, any> };
+    failure?: { setState: Record<string, any> };
   }>;
 };

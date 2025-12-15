@@ -21,7 +21,13 @@ import { TextNode } from '@adventure/data-transfer-objects';
           [node]="currentNode()!"
           [playerState]="gameStore.playerState()"
           [availableOptions]="availableOptions()"
+          [availableDirections]="gameStore.availableDirections()"
+          [gameLost]="gameStore.gameLost()"
+          [gameWon]="gameStore.gameWon()"
           (optionSelected)="onOptionSelected($event)"
+          (navigate)="onNavigate($event)"
+          (tryAgain)="onTryAgain()"
+          (playAgain)="onPlayAgain()"
         />
       </div>
       } @else if (gameStore.loading()) {
@@ -37,7 +43,6 @@ import { TextNode } from '@adventure/data-transfer-objects';
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 100vh;
         width: 100%;
       }
 
@@ -104,5 +109,19 @@ export class GameSceneComponent {
 
   onOptionSelected(optionIndex: number): void {
     this.gameStore.selectOption(optionIndex);
+  }
+
+  onNavigate(direction: string): void {
+    this.gameStore.navigate(direction);
+  }
+
+  onTryAgain(): void {
+    // Restart current adventure (for loss screen)
+    this.gameStore.restartCurrentAdventure();
+  }
+
+  onPlayAgain(): void {
+    // Start new adventure (for win screen)
+    this.gameStore.initializeGame();
   }
 }

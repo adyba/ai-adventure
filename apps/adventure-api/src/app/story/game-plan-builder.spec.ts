@@ -47,22 +47,17 @@ describe('GamePlanBuilder', () => {
       expect(room5?.exits.W).toBe(4);
     });
 
-    it('should add move and inspect options to each room', () => {
+    it('should create rooms with exits but no default options', () => {
       const builder = new GamePlanBuilder();
       const plan = builder.createBasicGrid().build();
 
       for (const room of plan.rooms) {
-        // Every room should have at least an inspect option
-        const inspectOption = room.options.find(
-          (opt) => opt.action.type === 'inspect'
-        );
-        expect(inspectOption).toBeDefined();
+        // Rooms should have exits defined
+        expect(room.exits).toBeDefined();
 
-        // Move options should match exits
-        const moveOptions = room.options.filter(
-          (opt) => opt.action.type === 'move'
-        );
-        expect(moveOptions.length).toBe(Object.keys(room.exits).length);
+        // Basic grid rooms start with empty options
+        // (movement is handled dynamically by client via exits)
+        expect(room.options).toEqual([]);
       }
     });
   });

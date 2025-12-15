@@ -31,27 +31,60 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
 
     const options = room.options.map((opt) => {
       let nextText = room.id; // default: stay in the same room node
-      const setState: Record<string, any> = {
-        ...(effectsToSetState(opt.effects) ?? {}),
-      };
 
-      if (opt.action.type === 'move') {
-        const destId = room.exits[opt.action.dir];
-        nextText = destId ?? room.id;
-        setState['roomId'] = nextText;
+      // Check if effects is conditional (success/failure) format
+      const isConditional = opt.effects && 'success' in opt.effects && 'failure' in opt.effects;
+
+      if (isConditional) {
+        // Handle conditional effects
+        const conditionalEffects = opt.effects as { success: Effects; failure: Effects };
+        const successState = effectsToSetState(conditionalEffects.success) ?? {};
+        const failureState = effectsToSetState(conditionalEffects.failure) ?? {};
+
+        // Handle move action for success path
+        if (opt.action.type === 'move') {
+          const destId = room.exits[opt.action.dir];
+          nextText = destId ?? room.id;
+          successState['roomId'] = nextText;
+          failureState['roomId'] = nextText;
+        }
+
+        // Handle take action for success path
+        if (opt.action.type === 'take') {
+          successState[opt.action.itemId] = true;
+        }
+
+        return {
+          text: opt.label,
+          nextText,
+          ...(opt.requires ? { requires: opt.requires } : {}),
+          success: { setState: successState },
+          failure: { setState: failureState },
+        };
+      } else {
+        // Handle simple effects (legacy)
+        const setState: Record<string, any> = {
+          ...(effectsToSetState(opt.effects as Effects | undefined) ?? {}),
+        };
+
+        if (opt.action.type === 'move') {
+          const destId = room.exits[opt.action.dir];
+          nextText = destId ?? room.id;
+          setState['roomId'] = nextText;
+        }
+
+        if (opt.action.type === 'take') {
+          // Taking also sets the item true even if effects omitted (safety)
+          setState[opt.action.itemId] = true;
+        }
+
+        return {
+          text: opt.label,
+          nextText,
+          ...(Object.keys(setState).length ? { setState } : {}),
+          ...(opt.requires ? { requires: opt.requires } : {}),
+        };
       }
-
-      if (opt.action.type === 'take') {
-        // Taking also sets the item true even if effects omitted (safety)
-        setState[opt.action.itemId] = true;
-      }
-
-      return {
-        text: opt.label,
-        nextText,
-        ...(Object.keys(setState).length ? { setState } : {}),
-        ...(opt.requires ? { requires: opt.requires } : {}),
-      };
     });
 
     nodes.push({ id: room.id, text, options, exits: room.exits });

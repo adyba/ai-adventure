@@ -2,7 +2,7 @@ import { GamePlan, TextNode } from './data-transfer-objects';
 import { compileToTextNodes } from './game-plan-compiler';
 
 describe('compileToTextNodes', () => {
-  it('should create a requiredState for a take action to prevent taking an item multiple times', () => {
+  it('should compile a take action with setState for the item', () => {
     const gamePlan: GamePlan = {
       width: 4,
       height: 4,
@@ -36,14 +36,52 @@ describe('compileToTextNodes', () => {
     const textNodes = compileToTextNodes(gamePlan);
     const takeOption = textNodes[0].options[0];
 
-    expect(takeOption.requiredState).toBeDefined();
+    expect(takeOption.setState).toBeDefined();
+    expect(takeOption.setState!['torch']).toBe(true);
+  });
 
-    const playerStateWithItem = { torch: true };
-    const playerStateWithoutItem = { torch: false };
+  it('should compile conditional effects into success/failure outcomes', () => {
+    const gamePlan: GamePlan = {
+      width: 4,
+      height: 4,
+      startRoomId: 0,
+      manifest: {
+        actions: ['talk', 'fight'],
+        items: [{ id: 'sword', name: 'a sword', canTake: true }],
+        npcs: [{ id: 'dragon', name: 'dragon', interactions: ['talk', 'fight'] }],
+        flags: ['dragonDefeated', 'gameLost'],
+      },
+      rooms: [
+        {
+          id: 0,
+          x: 0,
+          y: 0,
+          itemsHere: [],
+          npcsHere: ['dragon'],
+          exits: {},
+          text: 'A dragon blocks your path.',
+          options: [
+            {
+              id: 'talk-dragon',
+              label: 'Try to negotiate',
+              action: { type: 'talk', npcId: 'dragon' },
+              requires: { hasItems: ['dragonPeace'] },
+              effects: {
+                success: { setFlags: { dragonDefeated: true } },
+                failure: { setFlags: { gameLost: true } },
+              },
+            },
+          ],
+        },
+      ],
+    };
 
-    // We use a non-null assertion (!) because the TypeScript compiler in the test environment
-    // doesn't correctly infer that requiredState is defined after the expect().toBeDefined() check.
-    expect(takeOption.requiredState!(playerStateWithItem)).toBe(false);
-    expect(takeOption.requiredState!(playerStateWithoutItem)).toBe(true);
+    const textNodes = compileToTextNodes(gamePlan);
+    const talkOption = textNodes[0].options[0];
+
+    expect(talkOption.success).toBeDefined();
+    expect(talkOption.failure).toBeDefined();
+    expect(talkOption.success!.setState['dragonDefeated']).toBe(true);
+    expect(talkOption.failure!.setState['gameLost']).toBe(true);
   });
 });

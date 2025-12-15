@@ -14,20 +14,26 @@ import { pipe, switchMap, tap, catchError, of } from 'rxjs';
 
 interface GameState {
   textNodes: TextNode[];
+  originalTextNodes: TextNode[]; // Store initial graph for restart
   currentNodeId: number;
   playerState: Record<string, any>; // Dynamic state (items, flags, etc.)
   visitedRooms: Array<{ x: number; y: number }>; // Track visited room coordinates
   loading: boolean;
   error: string | null;
+  gameLost: boolean;
+  gameWon: boolean;
 }
 
 const initialState: GameState = {
   textNodes: [],
+  originalTextNodes: [],
   currentNodeId: 0,
   playerState: { roomId: 0 },
   visitedRooms: [],
   loading: false,
   error: null,
+  gameLost: false,
+  gameWon: false,
 };
 
 const KNOWN_ITEMS = [
@@ -95,6 +101,37 @@ export const GameStore = signalStore(
       return has && lacks && ft && ff;
     };
 
+    // Private helper to get filtered available options
+    const _getFilteredOptions = (
+      currentNode: TextNode,
+      playerState: Record<string, any>
+    ): any[] => {
+      const storyOptions = currentNode.options.filter((opt: any) => {
+        // If it's a conditional action, always show it.
+        if (opt.success && opt.failure) {
+          return true;
+        }
+
+        // Legacy filtering for simple actions
+        if (!_evaluateConditions(opt.requires, playerState)) {
+          return false;
+        }
+
+        if (opt.setState) {
+          for (const key in opt.setState) {
+            if (opt.setState[key] === true && KNOWN_ITEM_IDS.has(key)) {
+              if (playerState[key] === true) {
+                return false;
+              }
+            }
+          }
+        }
+        return true;
+      });
+
+      return [...storyOptions];
+    };
+
     return {
       /**
        * Initialize a new game by fetching TextNodes from API
@@ -106,10 +143,13 @@ export const GameStore = signalStore(
           switchMap((textNodes) => {
             patchState(store, {
               textNodes,
+              originalTextNodes: textNodes, // Store for restart
               currentNodeId: 0,
               playerState: { roomId: 0 },
               visitedRooms: [{ x: 0, y: 0 }],
               loading: false,
+              gameLost: false,
+              gameWon: false,
             });
             return of(void 0);
           }),
@@ -124,6 +164,26 @@ export const GameStore = signalStore(
       ),
 
       /**
+       * Restart the current adventure from the beginning
+       */
+      restartCurrentAdventure: () => {
+        const originalNodes = store.originalTextNodes();
+        if (originalNodes.length === 0) {
+          // No adventure loaded yet, initialize a new one
+          return;
+        }
+
+        patchState(store, {
+          textNodes: originalNodes,
+          currentNodeId: 0,
+          playerState: { roomId: 0 },
+          visitedRooms: [{ x: 0, y: 0 }],
+          gameLost: false,
+          gameWon: false,
+        });
+      },
+
+      /**
        * Select an option and navigate to next node
        */
       selectOption: (optionIndex: number) => {
@@ -135,25 +195,8 @@ export const GameStore = signalStore(
           return;
         }
 
-        // Re-generate the full list of available options to ensure index is correct
         const playerState = store.playerState();
-        const storyOptions = currentNode.options.filter((opt: any) => {
-          if (!_evaluateConditions(opt.requires, playerState)) {
-            return false;
-          }
-          if (opt.setState) {
-            for (const key in opt.setState) {
-              if (opt.setState[key] === true && KNOWN_ITEM_IDS.has(key)) {
-                if (playerState[key] === true) {
-                  return false;
-                }
-              }
-            }
-          }
-          return true;
-        });
-
-        const allAvailableOptions = [...storyOptions];
+        const allAvailableOptions = _getFilteredOptions(currentNode, playerState);
         const selectedOption = allAvailableOptions[optionIndex];
 
         if (!selectedOption) {
@@ -164,7 +207,40 @@ export const GameStore = signalStore(
           return;
         }
 
-        const newState = { ...store.playerState(), ...selectedOption.setState };
+        // DEBUG: Log selected option structure
+        console.log('🐉 Selected option:', {
+          text: selectedOption.text,
+          hasSuccess: !!selectedOption.success,
+          hasFailure: !!selectedOption.failure,
+          requires: selectedOption.requires,
+          playerState,
+          selectedOption,
+        });
+
+        let newState = { ...playerState };
+        let gameLostFlag = false;
+        let gameWonFlag = false;
+
+        // New conditional logic
+        if (selectedOption.success && selectedOption.failure) {
+          if (_evaluateConditions(selectedOption.requires, playerState)) {
+            newState = { ...newState, ...selectedOption.success.setState };
+            // Check if success sets gameWon or bossDefeated flags
+            if (selectedOption.success.setState?.gameWon === true || selectedOption.success.setState?.bossDefeated === true) {
+              gameWonFlag = true;
+            }
+          } else {
+            newState = { ...newState, ...selectedOption.failure.setState };
+            // Check if failure sets gameLost flag
+            if (selectedOption.failure.setState?.gameLost === true) {
+              gameLostFlag = true;
+            }
+          }
+        } else if (selectedOption.setState) {
+          // Legacy logic
+          newState = { ...newState, ...selectedOption.setState };
+        }
+
         const nextRoomId = selectedOption.nextText;
         const nextX = nextRoomId % 4;
         const nextY = Math.floor(nextRoomId / 4);
@@ -177,6 +253,8 @@ export const GameStore = signalStore(
           currentNodeId: nextRoomId,
           playerState: newState,
           visitedRooms,
+          gameLost: gameLostFlag,
+          gameWon: gameWonFlag,
         });
       },
 
@@ -199,25 +277,7 @@ export const GameStore = signalStore(
         if (!currentNode) return [];
 
         const playerState = store.playerState();
-
-        const storyOptions = currentNode.options.filter((opt: any) => {
-          if (!_evaluateConditions(opt.requires, playerState)) {
-            return false;
-          }
-
-          if (opt.setState) {
-            for (const key in opt.setState) {
-              if (opt.setState[key] === true && KNOWN_ITEM_IDS.has(key)) {
-                if (playerState[key] === true) {
-                  return false;
-                }
-              }
-            }
-          }
-          return true;
-        });
-
-        return [...storyOptions];
+        return _getFilteredOptions(currentNode, playerState);
       },
 
       navigate: (direction: string) => {

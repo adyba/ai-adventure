@@ -1,0 +1,19 @@
+<div class="node-container">
+  <div class="node-text">{{ node().text }}</div>
+
+  @if (gameLost()) {
+  <div class="game-lost">
+    <p><strong>You Have Failed!</strong></p>
+    <p>Your adventure has come to an unfortunate end.</p>
+    <button class="try-again-button" (click)="onTryAgain()">Try Again</button>
+  </div>
+  } @else if (availableOptions().length > 0) {
+  <div class="node-options">
+    @for (option of availableOptions(); track $index) {
+    <button class="option-button" (click)="onOptionSelected($index)">
+      {{ option.text }}
+    </button>
+    }
+  </div>
+  }
+</div>

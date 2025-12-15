@@ -117,21 +117,25 @@ FR22: Epic 4 - System will include a basic CI/CD pipeline using GitHub Actions
 ## Epic List
 
 ### Epic 1: Project Foundation & Shared Contracts
+
 Developers have a working Nx monorepo with shared type definitions that ensure type safety between frontend and backend.
 
 **FRs covered:** Additional Requirement (First Implementation Priority - `@adventure/data-transfer-objects` library)
 
 ### Epic 2: Core Adventure Game Engine
+
 Players can play a complete text-based adventure game from start to finish, with inventory management, action choices, and win/lose states. Backend generates adventure graphs using LLM; frontend renders an interactive game experience.
 
 **FRs covered:** FR1, FR2, FR3, FR4, FR5, FR6, FR7, FR8, FR9, FR10, FR11, FR12, FR13, FR15, FR16, FR18, FR19, FR20, FR21
 
 ### Epic 3: AI-Enhanced Experience
+
 Players experience dynamic AI-generated content that enhances the adventure with flavor text, hints, and UI enhancements.
 
 **FRs covered:** FR14, FR17
 
 ### Epic 4: Continuous Integration & Deployment
+
 Developers have automated testing and deployment processes ensuring code quality and streamlined releases.
 
 **FRs covered:** FR22
@@ -335,7 +339,7 @@ So that I can use them to unlock new actions.
 **And** actions I don't have items for should remain unavailable
 **And** the inventory state should persist in the NgRx Signal Store
 
-### Story 2.11: Win/Lose State Handling
+###
 
 As a Player,
 I want to reach win or lose endings based on my choices,
@@ -387,7 +391,7 @@ I want my choices to have different outcomes based on my inventory and status, w
 **Then** the client should apply the `success` outcome (e.g., setting a `bossDefeated: true` flag).
 
 **And given** a player clicks on such an action
-**When** the `requires` condition is *not* met
+**When** the `requires` condition is _not_ met
 **Then** the client should apply the `failure` outcome (e.g., setting a `gameLost: true` flag).
 
 **And given** the `gameLost` flag is set to true in the game state
