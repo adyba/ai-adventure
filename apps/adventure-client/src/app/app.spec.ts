@@ -5,7 +5,6 @@ import { signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { GameSceneComponent } from './components/game-scene/game-scene.component';
-import { Navigation } from './components/navigation/navigation';
 
 describe('App', () => {
   let mockGameStore: any; // Use 'any' for simpler mocking
@@ -15,7 +14,7 @@ describe('App', () => {
       loading: signal(false),
       error: signal<string | null>(null),
       textNodes: signal<any[]>([]), // Initialize empty to test conditional logic
-      playerState: signal<any>({ roomId: 0 }),
+      playerState: signal<any>({ roomId: 11 }),
       availableDirections: signal<string[]>([]),
       visitedRooms: signal<Array<{ x: number; y: number }>>([]),
       initializeGame: jest.fn(),
@@ -47,16 +46,16 @@ describe('App', () => {
     expect(app.title).toEqual('adventure-client');
   });
 
-  it('should render app-navigation component when game data is present', () => {
+  it('should render app-game-scene component when game data is present', () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance; // Get component instance
 
     // Manually set the signal value on the mock BEFORE detectChanges
-    mockGameStore.textNodes.set([{ id: 0, text: 'mock' }]);
+    mockGameStore.textNodes.set([{ id: 11, text: 'mock' }]);
     fixture.detectChanges(); // Trigger change detection
 
-    const navigationComponent =
-      fixture.nativeElement.querySelector('app-navigation');
-    expect(navigationComponent).toBeTruthy();
+    const gameSceneComponent =
+      fixture.nativeElement.querySelector('app-game-scene');
+    expect(gameSceneComponent).toBeTruthy();
   });
 });

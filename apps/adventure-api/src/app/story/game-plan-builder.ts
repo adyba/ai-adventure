@@ -25,7 +25,11 @@ export class GamePlanBuilder {
   };
 
   private rooms: Room[] = [];
-  private startRoomId = 0;
+  private startRoomId = 11;
+
+  private roomIdFromCoords(x: number, y: number): number {
+    return (y + 1) * 10 + (x + 1);
+  }
 
   /**
    * Create a basic 4x4 grid with movement options
@@ -36,14 +40,14 @@ export class GamePlanBuilder {
     // Create all 16 rooms
     for (let y = 0; y < 4; y++) {
       for (let x = 0; x < 4; x++) {
-        const roomId = y * 4 + x;
+        const roomId = this.roomIdFromCoords(x, y);
         const exits: Partial<Record<Dir, number>> = {};
 
         // Add exits (with reciprocal connections)
-        if (y > 0) exits.N = (y - 1) * 4 + x; // North
-        if (y < 3) exits.S = (y + 1) * 4 + x; // South
-        if (x > 0) exits.W = y * 4 + (x - 1); // West
-        if (x < 3) exits.E = y * 4 + (x + 1); // East
+        if (y > 0) exits.N = this.roomIdFromCoords(x, y - 1); // North
+        if (y < 3) exits.S = this.roomIdFromCoords(x, y + 1); // South
+        if (x > 0) exits.W = this.roomIdFromCoords(x - 1, y); // West
+        if (x < 3) exits.E = this.roomIdFromCoords(x + 1, y); // East
 
         const room: Room = {
           id: roomId,
@@ -196,7 +200,7 @@ export class GamePlanBuilder {
 
     builder
       .createBasicGrid()
-      .setStartRoom(0) // Top-left corner
+      .setStartRoom(11) // Top-left corner
       // Add quest items
       .addItem('rustyKey', 'rusty key', true)
       .addItem('torch', 'torch', true)
@@ -208,15 +212,15 @@ export class GamePlanBuilder {
       .addNpc('merchant', 'traveling merchant', ['talk', 'trade'])
       .addNpc('dragon', 'ancient dragon', ['talk', 'fight'])
       // Place items
-      .placeItemInRoom(2, 'rustyKey') // Room (2,0)
-      .placeItemInRoom(5, 'torch') // Room (1,1)
-      .placeItemInRoom(10, 'goldCoin') // Room (2,2)
+      .placeItemInRoom(13, 'rustyKey') // Room (2,0)
+      .placeItemInRoom(22, 'torch') // Room (1,1)
+      .placeItemInRoom(33, 'goldCoin') // Room (2,2)
       // Place NPCs
-      .placeNpcInRoom(7, 'merchant') // Room (3,1)
-      .placeNpcInRoom(15, 'dragon'); // Room (3,3) - bottom-right
+      .placeNpcInRoom(24, 'merchant') // Room (3,1)
+      .placeNpcInRoom(44, 'dragon'); // Room (3,3) - bottom-right
 
     // Replace the generic trade option with a specific one
-    const merchantRoom = builder.rooms.find((r) => r.id === 7);
+    const merchantRoom = builder.rooms.find((r) => r.id === 24);
     if (merchantRoom) {
       // Remove the generic trade option added by placeNpcInRoom
       merchantRoom.options = merchantRoom.options.filter(
@@ -239,17 +243,17 @@ export class GamePlanBuilder {
       });
     }
 
-    // Add locked door mechanism (room 10 -> 14, going south)
-    const room10 = builder.rooms.find((r) => r.id === 10);
-    if (room10) {
+    // Add locked door mechanism (room 33 -> 43, going south)
+    const room33 = builder.rooms.find((r) => r.id === 33);
+    if (room33) {
       // Remove the default move-S option and replace with conditional ones
-      room10.options = room10.options.filter(
+      room33.options = room33.options.filter(
         (opt) => !(opt.action.type === 'move' && opt.action.dir === 'S')
       );
 
       // Add unlock door action
-      room10.options.push({
-        id: 'unlock-door-10',
+      room33.options.push({
+        id: 'unlock-door-33',
         label: 'Use rusty key to unlock the locked southern door',
         action: { type: 'use', itemId: 'rustyKey' },
         requires: { hasItems: ['rustyKey'], flagsFalse: ['doorUnlocked'] },
@@ -257,8 +261,8 @@ export class GamePlanBuilder {
       });
 
       // Add conditional movement option
-      room10.options.push({
-        id: 'move-S-10',
+      room33.options.push({
+        id: 'move-S-33',
         label: 'Go south through the unlocked door',
         action: { type: 'move', dir: 'S' },
         requires: { flagsTrue: ['doorUnlocked'] },
@@ -266,7 +270,7 @@ export class GamePlanBuilder {
     }
 
     // Win condition: defeat dragon with magic gem
-    const dragonRoom = builder.rooms.find((r) => r.id === 15);
+    const dragonRoom = builder.rooms.find((r) => r.id === 44);
     if (dragonRoom) {
       dragonRoom.options = dragonRoom.options.map((opt) => {
         // Make fight option conditional: success with gem, death without
@@ -298,7 +302,7 @@ export class GamePlanBuilder {
 
       // Add win state option
       dragonRoom.options.push({
-        id: 'victory-15',
+        id: 'victory-44',
         label: 'Claim your victory',
         action: { type: 'inspect' },
         requires: { flagsTrue: ['bossDefeated'] },

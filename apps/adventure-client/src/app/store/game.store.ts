@@ -1,35 +1,86 @@
-import { Injectable, effect, inject, computed } from '@angular/core';
+import { inject, computed } from '@angular/core';
 import {
   signalStore,
   withState,
   withMethods,
-  withHooks,
   patchState,
   withComputed,
 } from '@ngrx/signals';
-import { TextNode } from '@adventure/data-transfer-objects';
+import { TextNode, Dir } from '@adventure/data-transfer-objects';
 import { ApiService } from '../services/api.service';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap, catchError, of } from 'rxjs';
+
+type PlayerStateValue = boolean | number | string | null | undefined;
+type PlayerState = Record<string, PlayerStateValue>;
 
 interface GameState {
   textNodes: TextNode[];
   originalTextNodes: TextNode[]; // Store initial graph for restart
   currentNodeId: number;
-  playerState: Record<string, any>; // Dynamic state (items, flags, etc.)
+  playerState: PlayerState; // Dynamic state (items, flags, etc.)
   visitedRooms: Array<{ x: number; y: number }>; // Track visited room coordinates
+  roomIdScheme: 'legacy' | 'rowcol';
   loading: boolean;
   error: string | null;
   gameLost: boolean;
   gameWon: boolean;
 }
 
+const GRID_SIZE = 4;
+
+const detectRoomIdScheme = (textNodes: TextNode[]): 'legacy' | 'rowcol' => {
+  // Legacy adventures used contiguous ids 0..15 (4x4). Row/col scheme uses 11..44.
+  // If we see an id of 0, it's definitely legacy.
+  if (textNodes.some((n) => n.id === 0)) {
+    return 'legacy';
+  }
+
+  // If all ids are within the legacy range, assume legacy.
+  if (
+    textNodes.length > 0 &&
+    textNodes.every((n) => n.id < GRID_SIZE * GRID_SIZE)
+  ) {
+    return 'legacy';
+  }
+
+  return 'rowcol';
+};
+
+const roomIdToCoords = (
+  roomId: number,
+  scheme: 'legacy' | 'rowcol'
+): { x: number; y: number } => {
+  if (!Number.isFinite(roomId)) {
+    return { x: 0, y: 0 };
+  }
+
+  if (scheme === 'legacy') {
+    if (roomId >= 0 && roomId < GRID_SIZE * GRID_SIZE) {
+      return { x: roomId % GRID_SIZE, y: Math.floor(roomId / GRID_SIZE) };
+    }
+    return { x: 0, y: 0 };
+  }
+
+  const row = Math.floor(roomId / 10);
+  const col = roomId % 10;
+  const x = col - 1;
+  const y = row - 1;
+
+  if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) {
+    return { x: 0, y: 0 };
+  }
+
+  return { x, y };
+};
+
 const initialState: GameState = {
   textNodes: [],
   originalTextNodes: [],
-  currentNodeId: 0,
-  playerState: { roomId: 0 },
+  currentNodeId: 11,
+  playerState: { roomId: 11 },
   visitedRooms: [],
+  roomIdScheme: 'rowcol',
   loading: false,
   error: null,
   gameLost: false,
@@ -44,25 +95,19 @@ const KNOWN_ITEMS = [
 ];
 const KNOWN_ITEM_IDS = new Set(KNOWN_ITEMS.map((item) => item.id));
 
-const DIRECTION_MAP: Record<string, string> = {
-  N: 'North',
-  E: 'East',
-  S: 'South',
-  W: 'West',
-};
-
-const DIRECTION_MAP_NAV: Record<string, string> = {
+const DIRECTION_MAP_NAV: Record<Dir, 'Up' | 'Down' | 'Left' | 'Right'> = {
   N: 'Up',
   S: 'Down',
   W: 'Left',
   E: 'Right',
 };
-const REVERSE_DIRECTION_MAP_NAV: Record<string, string> = {
-  Up: 'N',
-  Down: 'S',
-  Left: 'W',
-  Right: 'E',
-};
+const REVERSE_DIRECTION_MAP_NAV: Record<'Up' | 'Down' | 'Left' | 'Right', Dir> =
+  {
+    Up: 'N',
+    Down: 'S',
+    Left: 'W',
+    Right: 'E',
+  };
 
 export const GameStore = signalStore(
   withState(initialState),
@@ -74,16 +119,16 @@ export const GameStore = signalStore(
       if (!currentNode || !currentNode.exits) {
         return [];
       }
-      return Object.keys(currentNode.exits)
+      return (Object.keys(currentNode.exits) as Dir[])
         .map((dir) => DIRECTION_MAP_NAV[dir])
         .filter(Boolean);
     }),
   })),
-  withMethods((store: any, apiService = inject(ApiService)) => {
+  withMethods((store, apiService = inject(ApiService)) => {
     // Private helper to evaluate conditions on the client side
     const _evaluateConditions = (
-      conditions: any,
-      playerState: Record<string, any>
+      conditions: TextNode['options'][number]['requires'],
+      playerState: PlayerState
     ): boolean => {
       if (!conditions) return true;
       const has = (conditions.hasItems ?? []).every(
@@ -104,9 +149,9 @@ export const GameStore = signalStore(
     // Private helper to get filtered available options
     const _getFilteredOptions = (
       currentNode: TextNode,
-      playerState: Record<string, any>
-    ): any[] => {
-      const storyOptions = currentNode.options.filter((opt: any) => {
+      playerState: PlayerState
+    ): Array<TextNode['options'][number]> => {
+      const storyOptions = currentNode.options.filter((opt) => {
         // If it's a conditional action, always show it.
         if (opt.success && opt.failure) {
           return true;
@@ -141,12 +186,16 @@ export const GameStore = signalStore(
           tap(() => patchState(store, { loading: true, error: null })),
           switchMap(() => apiService.fetchNewAdventure()),
           switchMap((textNodes) => {
+            const startNodeId = textNodes[0]?.id ?? 11;
+            const roomIdScheme = detectRoomIdScheme(textNodes);
+            const startCoords = roomIdToCoords(startNodeId, roomIdScheme);
             patchState(store, {
               textNodes,
               originalTextNodes: textNodes, // Store for restart
-              currentNodeId: 0,
-              playerState: { roomId: 0 },
-              visitedRooms: [{ x: 0, y: 0 }],
+              currentNodeId: startNodeId,
+              playerState: { roomId: startNodeId },
+              visitedRooms: [startCoords],
+              roomIdScheme,
               loading: false,
               gameLost: false,
               gameWon: false,
@@ -173,11 +222,16 @@ export const GameStore = signalStore(
           return;
         }
 
+        const startNodeId = originalNodes[0]?.id ?? 11;
+        const roomIdScheme = detectRoomIdScheme(originalNodes);
+        const startCoords = roomIdToCoords(startNodeId, roomIdScheme);
+
         patchState(store, {
           textNodes: originalNodes,
-          currentNodeId: 0,
-          playerState: { roomId: 0 },
-          visitedRooms: [{ x: 0, y: 0 }],
+          currentNodeId: startNodeId,
+          playerState: { roomId: startNodeId },
+          visitedRooms: [startCoords],
+          roomIdScheme,
           gameLost: false,
           gameWon: false,
         });
@@ -196,7 +250,10 @@ export const GameStore = signalStore(
         }
 
         const playerState = store.playerState();
-        const allAvailableOptions = _getFilteredOptions(currentNode, playerState);
+        const allAvailableOptions = _getFilteredOptions(
+          currentNode,
+          playerState
+        );
         const selectedOption = allAvailableOptions[optionIndex];
 
         if (!selectedOption) {
@@ -226,13 +283,16 @@ export const GameStore = signalStore(
           if (_evaluateConditions(selectedOption.requires, playerState)) {
             newState = { ...newState, ...selectedOption.success.setState };
             // Check if success sets gameWon or bossDefeated flags
-            if (selectedOption.success.setState?.gameWon === true || selectedOption.success.setState?.bossDefeated === true) {
+            if (
+              selectedOption.success.setState?.['gameWon'] === true ||
+              selectedOption.success.setState?.['bossDefeated'] === true
+            ) {
               gameWonFlag = true;
             }
           } else {
             newState = { ...newState, ...selectedOption.failure.setState };
             // Check if failure sets gameLost flag
-            if (selectedOption.failure.setState?.gameLost === true) {
+            if (selectedOption.failure.setState?.['gameLost'] === true) {
               gameLostFlag = true;
             }
           }
@@ -242,12 +302,17 @@ export const GameStore = signalStore(
         }
 
         const nextRoomId = selectedOption.nextText;
-        const nextX = nextRoomId % 4;
-        const nextY = Math.floor(nextRoomId / 4);
+        const roomIdScheme = store.roomIdScheme();
+        const { x: nextX, y: nextY } = roomIdToCoords(nextRoomId, roomIdScheme);
         const visitedRooms = [...store.visitedRooms()];
-        if (!visitedRooms.some((room) => room.x === nextX && room.y === nextY)) {
+        if (
+          !visitedRooms.some((room) => room.x === nextX && room.y === nextY)
+        ) {
           visitedRooms.push({ x: nextX, y: nextY });
         }
+
+        // Keep playerState.roomId consistent for UI/debug purposes.
+        newState = { ...newState, roomId: nextRoomId };
 
         patchState(store, {
           currentNodeId: nextRoomId,
@@ -270,7 +335,7 @@ export const GameStore = signalStore(
       /**
        * Get available options for current node (filtered by requirements)
        */
-      getAvailableOptions: (): any[] => {
+      getAvailableOptions: (): Array<TextNode['options'][number]> => {
         const currentNode = store
           .textNodes()
           .find((node: TextNode) => node.id === store.currentNodeId());
@@ -281,7 +346,10 @@ export const GameStore = signalStore(
       },
 
       navigate: (direction: string) => {
-        const directionCode = REVERSE_DIRECTION_MAP_NAV[direction];
+        const directionCode =
+          REVERSE_DIRECTION_MAP_NAV[
+            direction as keyof typeof REVERSE_DIRECTION_MAP_NAV
+          ];
         if (!directionCode) return;
 
         const currentNode = store
@@ -294,10 +362,12 @@ export const GameStore = signalStore(
 
         const newState = { ...store.playerState(), roomId: nextNodeId };
 
-        const nextX = nextNodeId % 4;
-        const nextY = Math.floor(nextNodeId / 4);
+        const roomIdScheme = store.roomIdScheme();
+        const { x: nextX, y: nextY } = roomIdToCoords(nextNodeId, roomIdScheme);
         const visitedRooms = [...store.visitedRooms()];
-        if (!visitedRooms.some((room) => room.x === nextX && room.y === nextY)) {
+        if (
+          !visitedRooms.some((room) => room.x === nextX && room.y === nextY)
+        ) {
           visitedRooms.push({ x: nextX, y: nextY });
         }
 
@@ -313,7 +383,7 @@ export const GameStore = signalStore(
        */
       getCurrentPosition: (): { x: number; y: number } => {
         const roomId = store.currentNodeId();
-        return { x: roomId % 4, y: Math.floor(roomId / 4) };
+        return roomIdToCoords(roomId, store.roomIdScheme());
       },
 
       /**

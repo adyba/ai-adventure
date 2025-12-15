@@ -6,7 +6,7 @@ describe('compileToTextNodes', () => {
     const gamePlan: GamePlan = {
       width: 4,
       height: 4,
-      startRoomId: 0,
+      startRoomId: 11,
       manifest: {
         actions: ['take'],
         items: [{ id: 'torch', name: 'a torch', canTake: true }],
@@ -15,7 +15,7 @@ describe('compileToTextNodes', () => {
       },
       rooms: [
         {
-          id: 0,
+          id: 11,
           x: 0,
           y: 0,
           itemsHere: ['torch'],
@@ -44,16 +44,18 @@ describe('compileToTextNodes', () => {
     const gamePlan: GamePlan = {
       width: 4,
       height: 4,
-      startRoomId: 0,
+      startRoomId: 11,
       manifest: {
         actions: ['talk', 'fight'],
         items: [{ id: 'sword', name: 'a sword', canTake: true }],
-        npcs: [{ id: 'dragon', name: 'dragon', interactions: ['talk', 'fight'] }],
+        npcs: [
+          { id: 'dragon', name: 'dragon', interactions: ['talk', 'fight'] },
+        ],
         flags: ['dragonDefeated', 'gameLost'],
       },
       rooms: [
         {
-          id: 0,
+          id: 11,
           x: 0,
           y: 0,
           itemsHere: [],

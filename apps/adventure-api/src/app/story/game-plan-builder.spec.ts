@@ -32,19 +32,19 @@ describe('GamePlanBuilder', () => {
       const builder = new GamePlanBuilder();
       const plan = builder.createBasicGrid().build();
 
-      // Room 0 (top-left) should have E and S exits
-      const room0 = plan.rooms.find((r) => r.id === 0);
-      expect(room0?.exits.E).toBe(1);
-      expect(room0?.exits.S).toBe(4);
-      expect(room0?.exits.N).toBeUndefined();
-      expect(room0?.exits.W).toBeUndefined();
+      // Room 11 (top-left) should have E and S exits
+      const room11 = plan.rooms.find((r) => r.id === 11);
+      expect(room11?.exits.E).toBe(12);
+      expect(room11?.exits.S).toBe(21);
+      expect(room11?.exits.N).toBeUndefined();
+      expect(room11?.exits.W).toBeUndefined();
 
-      // Room 5 (middle) should have all 4 exits
-      const room5 = plan.rooms.find((r) => r.id === 5);
-      expect(room5?.exits.N).toBe(1);
-      expect(room5?.exits.S).toBe(9);
-      expect(room5?.exits.E).toBe(6);
-      expect(room5?.exits.W).toBe(4);
+      // Room 22 (middle) should have all 4 exits
+      const room22 = plan.rooms.find((r) => r.id === 22);
+      expect(room22?.exits.N).toBe(12);
+      expect(room22?.exits.S).toBe(32);
+      expect(room22?.exits.E).toBe(23);
+      expect(room22?.exits.W).toBe(21);
     });
 
     it('should create rooms with exits but no default options', () => {
@@ -98,13 +98,13 @@ describe('GamePlanBuilder', () => {
       const plan = builder
         .createBasicGrid()
         .addItem('coin', 'gold coin', true)
-        .placeItemInRoom(5, 'coin')
+        .placeItemInRoom(22, 'coin')
         .build();
 
-      const room5 = plan.rooms.find((r) => r.id === 5);
-      expect(room5?.itemsHere).toContain('coin');
+      const room22 = plan.rooms.find((r) => r.id === 22);
+      expect(room22?.itemsHere).toContain('coin');
 
-      const takeOption = room5?.options.find(
+      const takeOption = room22?.options.find(
         (opt) => opt.action.type === 'take' && opt.action.itemId === 'coin'
       );
       expect(takeOption).toBeDefined();
@@ -115,13 +115,13 @@ describe('GamePlanBuilder', () => {
       const plan = builder
         .createBasicGrid()
         .addItem('statue', 'stone statue', false)
-        .placeItemInRoom(5, 'statue')
+        .placeItemInRoom(22, 'statue')
         .build();
 
-      const room5 = plan.rooms.find((r) => r.id === 5);
-      expect(room5?.itemsHere).toContain('statue');
+      const room22 = plan.rooms.find((r) => r.id === 22);
+      expect(room22?.itemsHere).toContain('statue');
 
-      const takeOption = room5?.options.find(
+      const takeOption = room22?.options.find(
         (opt) => opt.action.type === 'take' && opt.action.itemId === 'statue'
       );
       expect(takeOption).toBeUndefined();
@@ -134,16 +134,16 @@ describe('GamePlanBuilder', () => {
       const plan = builder
         .createBasicGrid()
         .addNpc('guard', 'castle guard', ['talk', 'fight'])
-        .placeNpcInRoom(7, 'guard')
+        .placeNpcInRoom(24, 'guard')
         .build();
 
-      const room7 = plan.rooms.find((r) => r.id === 7);
-      expect(room7?.npcsHere).toContain('guard');
+      const room24 = plan.rooms.find((r) => r.id === 24);
+      expect(room24?.npcsHere).toContain('guard');
 
-      const talkOption = room7?.options.find(
+      const talkOption = room24?.options.find(
         (opt) => opt.action.type === 'talk' && opt.action.npcId === 'guard'
       );
-      const fightOption = room7?.options.find(
+      const fightOption = room24?.options.find(
         (opt) => opt.action.type === 'fight' && opt.action.npcId === 'guard'
       );
 
@@ -184,9 +184,9 @@ describe('GamePlanBuilder', () => {
     it('should have locked door mechanism', () => {
       const plan = GamePlanBuilder.createTreasureHunt();
 
-      const room10 = plan.rooms.find((r) => r.id === 10);
-      const unlockOption = room10?.options.find(
-        (opt) => opt.id === 'unlock-door-10'
+      const room33 = plan.rooms.find((r) => r.id === 33);
+      const unlockOption = room33?.options.find(
+        (opt) => opt.id === 'unlock-door-33'
       );
 
       expect(unlockOption).toBeDefined();
@@ -196,9 +196,9 @@ describe('GamePlanBuilder', () => {
     it('should have win condition', () => {
       const plan = GamePlanBuilder.createTreasureHunt();
 
-      const dragonRoom = plan.rooms.find((r) => r.id === 15);
+      const dragonRoom = plan.rooms.find((r) => r.id === 44);
       const victoryOption = dragonRoom?.options.find(
-        (opt) => opt.id === 'victory-15'
+        (opt) => opt.id === 'victory-44'
       );
 
       expect(victoryOption).toBeDefined();
