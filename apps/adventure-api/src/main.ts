@@ -17,6 +17,12 @@ async function bootstrap() {
   const globalPrefix = 'api';
   app.setGlobalPrefix(globalPrefix);
 
+  // Enable CORS for frontend development
+  app.enableCors({
+    origin: 'http://localhost:4200',
+    credentials: true,
+  });
+
   // Configure Swagger/OpenAPI documentation
   const config = new DocumentBuilder()
     .setTitle('Adventure API')

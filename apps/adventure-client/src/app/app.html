@@ -1,2 +1,16 @@
-<app-nx-welcome></app-nx-welcome>
+@if (gameStore.loading()) {
+<div class="loading-indicator">Loading adventure...</div>
+} @else if (gameStore.error()) {
+<div class="error-message">Error: {{ gameStore.error() }}</div>
+} @else if (gameStore.textNodes().length > 0) {
+<div id="adventure">
+  <div class="game-info">
+    <h1>Text Adventure Game</h1>
+    <p>Room: {{ gameStore.playerState()['roomId'] }}</p>
+  </div>
+
+  <app-game-scene />
+</div>
+}
+
 <router-outlet></router-outlet>

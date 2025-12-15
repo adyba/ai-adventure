@@ -1,0 +1,21 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+#adventure {
+  display: flex;
+  justify-self: normal;
+  flex-direction: column;
+  height: 100vh;
+  justify-content: center;
+}

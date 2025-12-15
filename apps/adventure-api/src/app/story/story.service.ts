@@ -4,7 +4,15 @@ import type {
   AdventureGraph,
   GameScene,
   GameAction,
+  GamePlan,
+  Room,
+  TextNode,
 } from '@adventure/data-transfer-objects';
+import {
+  validatePlan,
+  compileToTextNodes,
+} from '@adventure/data-transfer-objects';
+import { GamePlanBuilder } from './game-plan-builder';
 
 /**
  * LLM response type for adventure generation (without generated fields like id and intro)
@@ -1012,5 +1020,292 @@ Return ONLY valid JSON, no additional text.`;
     } else {
       this.logger.error(`${message}: ${errorMessage}`);
     }
+  }
+
+  // ============================================================================
+  // NEW TWO-STEP GENERATION SYSTEM
+  // ============================================================================
+
+  /**
+   * STEP A: Generate a complete GamePlan with mechanics defined by TypeScript.
+   * This creates the 4x4 map, movement, items, NPCs, and win/lose conditions.
+   * No AI-generated descriptions at this stage.
+   *
+   * @returns A validated GamePlan ready for description generation
+   */
+  async generateGamePlan(): Promise<GamePlan> {
+    this.logger.log('Generating game plan (Step A: mechanics only)...');
+
+    // For now, use the predefined treasure hunt
+    // Later, you can add LLM-based mechanics generation or more builders
+    const plan = GamePlanBuilder.createTreasureHunt();
+
+    // Validate the plan
+    const errors = validatePlan(plan);
+    if (errors.length > 0) {
+      throw new Error(`Game plan validation failed:\n${errors.join('\n')}`);
+    }
+
+    this.logger.log(
+      `Game plan generated: ${plan.rooms.length} rooms, ` +
+        `${plan.manifest.items.length} items, ` +
+        `${plan.manifest.npcs.length} NPCs`
+    );
+
+    return plan;
+  }
+
+  /**
+   * STEP B: Use AI to generate descriptions for a GamePlan.
+   * The AI MUST NOT introduce new objects/NPCs - only describe what's already declared.
+   *
+   * @param plan - A validated GamePlan with mechanics already defined
+   * @returns The same plan with AI-generated room descriptions and option labels
+   */
+  async generateGameDescriptions(plan: GamePlan): Promise<GamePlan> {
+    if (!this.isLLMReady()) {
+      throw new Error('LLM is not ready for description generation');
+    }
+
+    this.logger.log('Generating descriptions (Step B: AI prose only)...');
+
+    // Build context about the game for the AI
+    const gameContext = this.buildGameContext(plan);
+
+    // Generate descriptions for all rooms in parallel
+    const descriptionPromises = plan.rooms.map((room) =>
+      this.generateRoomDescription(room, plan, gameContext)
+    );
+
+    const updatedRooms = await Promise.all(descriptionPromises);
+
+    const updatedPlan: GamePlan = {
+      ...plan,
+      rooms: updatedRooms,
+    };
+
+    this.logger.log('All room descriptions generated successfully');
+
+    return updatedPlan;
+  }
+
+  /**
+   * Build game context string for AI prompts
+   */
+  private buildGameContext(plan: GamePlan): string {
+    const context = [];
+
+    context.push('=== GAME WORLD ===');
+    context.push(`A 4x4 grid of rooms (${plan.rooms.length} total)`);
+    context.push(`Starting room: ${plan.startRoomId}`);
+    context.push('');
+
+    context.push('=== ITEMS IN GAME ===');
+    for (const item of plan.manifest.items) {
+      context.push(
+        `- ${item.name} (id: ${item.id}, takeable: ${item.canTake})`
+      );
+    }
+    context.push('');
+
+    context.push('=== NPCs IN GAME ===');
+    for (const npc of plan.manifest.npcs) {
+      context.push(
+        `- ${npc.name} (id: ${npc.id}, can: ${npc.interactions.join(', ')})`
+      );
+    }
+    context.push('');
+
+    context.push('=== FLAGS/STATES ===');
+    for (const flag of plan.manifest.flags) {
+      context.push(`- ${flag}`);
+    }
+
+    return context.join('\n');
+  }
+
+  /**
+   * Generate description for a single room
+   */
+  private async generateRoomDescription(
+    room: Room,
+    plan: GamePlan,
+    gameContext: string
+  ): Promise<Room> {
+    const llm = this.getLLM();
+
+    // Build prompt
+    const prompt = this.buildRoomDescriptionPrompt(room, plan, gameContext);
+
+    try {
+      const response = await llm.invoke(prompt);
+
+      let responseContent: string;
+      if (typeof response === 'string') {
+        responseContent = response;
+      } else if (typeof response.content === 'string') {
+        responseContent = response.content;
+      } else {
+        throw new Error('LLM returned unexpected response format');
+      }
+
+      const parsed = JSON.parse(responseContent);
+
+      // Update room with AI-generated text
+      const updatedRoom: Room = {
+        ...room,
+        text: parsed.roomDescription,
+        options: room.options.map((opt, idx) => ({
+          ...opt,
+          requires: opt.requires, // Explicitly re-set requires after spread
+          label: parsed.optionLabels[idx] || opt.label,
+        })),
+      };
+
+      return updatedRoom;
+    } catch (error) {
+      this.logger.error(
+        `Failed to generate description for room ${room.id}: ${error}`
+      );
+      // Return room with default text
+      return {
+        ...room,
+        text: `Room at (${room.x}, ${room.y}). ${this.describeRoomContents(
+          room,
+          plan
+        )}`,
+      };
+    }
+  }
+
+  /**
+   * Build prompt for room description generation
+   */
+  private buildRoomDescriptionPrompt(
+    room: Room,
+    plan: GamePlan,
+    gameContext: string
+  ): string {
+    const schema = {
+      type: 'object',
+      properties: {
+        roomDescription: {
+          type: 'string',
+          description:
+            'Immersive room description (2-4 sentences). ONLY mention items/NPCs that are actually in itemsHere/npcsHere.',
+        },
+        optionLabels: {
+          type: 'array',
+          items: { type: 'string' },
+          description:
+            'Rephrased option labels matching the number of options. Keep them concise and flavorful.',
+        },
+      },
+      required: ['roomDescription', 'optionLabels'],
+    };
+
+    const itemsInRoom = room.itemsHere
+      .map((id) => plan.manifest.items.find((i) => i.id === id))
+      .filter(Boolean)
+      .map((i) => i!.name);
+
+    const npcsInRoom = room.npcsHere
+      .map((id) => plan.manifest.npcs.find((n) => n.id === id))
+      .filter(Boolean)
+      .map((n) => n!.name);
+
+    const exitDirs = Object.keys(room.exits).join(', ');
+
+    const prompt = `You are writing flavor text for a fantasy adventure game.
+
+${gameContext}
+
+=== YOUR TASK ===
+Write an immersive description for room ${room.id} at position (${room.x}, ${
+      room.y
+    }).
+
+ROOM CONTENTS (You MUST ONLY mention these if describing interactables):
+- Items visible here: ${
+      itemsInRoom.length > 0 ? itemsInRoom.join(', ') : 'none'
+    }
+- NPCs present: ${npcsInRoom.length > 0 ? npcsInRoom.join(', ') : 'none'}
+- Exits available: ${exitDirs}
+
+PLAYER OPTIONS (rephrase these ${
+      room.options.length
+    } labels to be more flavorful):
+${room.options
+  .map((opt, idx) => `${idx + 1}. Current: "${opt.label}"`)
+  .join('\n')}
+
+CRITICAL RULES:
+1. DO NOT invent new items or NPCs not listed in "ROOM CONTENTS"
+2. DO NOT mention specific game mechanics (flags, conditions, etc.)
+3. Write 2-4 sentences of atmospheric description
+4. If items/NPCs are present, weave them naturally into the description
+5. Rephrase ALL ${
+      room.options.length
+    } option labels to match the room's atmosphere
+6. Keep option labels SHORT (5-8 words max)
+7. For movement actions, focus on the DIRECTION or destination, not meaningless phrases like "look around" or "survey surroundings"
+8. Make every option sound like it will PROGRESS the story, not repeat what you already see
+
+EXAMPLE (if room has "rusty key" in itemsHere and merchant in npcsHere):
+{
+  "roomDescription": "A dusty crossroads where stone paths meet. A traveling merchant has set up a small stall nearby, eyeing you hopefully. On the ground near your feet, a rusty key glints in the dim light.",
+  "optionLabels": ["Head north toward the mountains", "Go east into the forest", "Examine your surroundings", "Pick up the rusty key", "Speak with the merchant"]
+}
+
+Return ONLY valid JSON matching this schema:
+${JSON.stringify(schema, null, 2)}`;
+
+    return prompt;
+  }
+
+  /**
+   * Helper to describe room contents in plain text
+   */
+  private describeRoomContents(room: Room, plan: GamePlan): string {
+    const parts: string[] = [];
+
+    if (room.itemsHere.length > 0) {
+      const itemNames = room.itemsHere
+        .map((id) => plan.manifest.items.find((i) => i.id === id)?.name)
+        .filter(Boolean);
+      parts.push(`Items: ${itemNames.join(', ')}`);
+    }
+
+    if (room.npcsHere.length > 0) {
+      const npcNames = room.npcsHere
+        .map((id) => plan.manifest.npcs.find((n) => n.id === id)?.name)
+        .filter(Boolean);
+      parts.push(`NPCs: ${npcNames.join(', ')}`);
+    }
+
+    return parts.join('. ');
+  }
+
+  /**
+   * COMPLETE FLOW: Generate a full game with both mechanics and descriptions.
+   * This is the main entry point replacing generateAdventureGraph().
+   *
+   * @returns A fully described and playable GamePlan
+   */
+  async generateCompleteGame(): Promise<GamePlan> {
+    // Step A: Build mechanics
+    const plan = await this.generateGamePlan();
+
+    // Step B: Generate descriptions
+    const describedPlan = await this.generateGameDescriptions(plan);
+
+    return describedPlan;
+  }
+
+  /**
+   * Compile a GamePlan to TextNodes for client consumption
+   */
+  compileGamePlan(plan: GamePlan): TextNode[] {
+    return compileToTextNodes(plan);
   }
 }
