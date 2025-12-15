@@ -1,10 +1,11 @@
-import { Injectable, effect, inject } from '@angular/core';
+import { Injectable, effect, inject, computed } from '@angular/core';
 import {
   signalStore,
   withState,
   withMethods,
   withHooks,
   patchState,
+  withComputed,
 } from '@ngrx/signals';
 import { TextNode } from '@adventure/data-transfer-objects';
 import { ApiService } from '../services/api.service';
@@ -44,8 +45,34 @@ const DIRECTION_MAP: Record<string, string> = {
   W: 'West',
 };
 
+const DIRECTION_MAP_NAV: Record<string, string> = {
+  N: 'Up',
+  S: 'Down',
+  W: 'Left',
+  E: 'Right',
+};
+const REVERSE_DIRECTION_MAP_NAV: Record<string, string> = {
+  Up: 'N',
+  Down: 'S',
+  Left: 'W',
+  Right: 'E',
+};
+
 export const GameStore = signalStore(
   withState(initialState),
+  withComputed((store) => ({
+    availableDirections: computed(() => {
+      const currentNode = store
+        .textNodes()
+        .find((node: TextNode) => node.id === store.currentNodeId());
+      if (!currentNode || !currentNode.exits) {
+        return [];
+      }
+      return Object.keys(currentNode.exits)
+        .map((dir) => DIRECTION_MAP_NAV[dir])
+        .filter(Boolean);
+    }),
+  })),
   withMethods((store: any, apiService = inject(ApiService)) => {
     // Private helper to evaluate conditions on the client side
     const _evaluateConditions = (
@@ -125,17 +152,8 @@ export const GameStore = signalStore(
           }
           return true;
         });
-        const navigationOptions: any[] = [];
-        if (currentNode.exits) {
-          for (const [dir, destId] of Object.entries(currentNode.exits)) {
-            navigationOptions.push({
-              text: `Go ${DIRECTION_MAP[dir] || dir}`,
-              nextText: destId,
-              setState: { roomId: destId },
-            });
-          }
-        }
-        const allAvailableOptions = [...storyOptions, ...navigationOptions];
+
+        const allAvailableOptions = [...storyOptions];
         const selectedOption = allAvailableOptions[optionIndex];
 
         if (!selectedOption) {
@@ -199,18 +217,35 @@ export const GameStore = signalStore(
           return true;
         });
 
-        const navigationOptions: any[] = [];
-        if (currentNode.exits) {
-          for (const [dir, destId] of Object.entries(currentNode.exits)) {
-            navigationOptions.push({
-              text: `Go ${DIRECTION_MAP[dir] || dir}`,
-              nextText: destId,
-              setState: { roomId: destId },
-            });
-          }
+        return [...storyOptions];
+      },
+
+      navigate: (direction: string) => {
+        const directionCode = REVERSE_DIRECTION_MAP_NAV[direction];
+        if (!directionCode) return;
+
+        const currentNode = store
+          .textNodes()
+          .find((node: TextNode) => node.id === store.currentNodeId());
+        if (!currentNode || !currentNode.exits) return;
+
+        const nextNodeId = currentNode.exits[directionCode];
+        if (nextNodeId === undefined) return;
+
+        const newState = { ...store.playerState(), roomId: nextNodeId };
+
+        const nextX = nextNodeId % 4;
+        const nextY = Math.floor(nextNodeId / 4);
+        const visitedRooms = [...store.visitedRooms()];
+        if (!visitedRooms.some((room) => room.x === nextX && room.y === nextY)) {
+          visitedRooms.push({ x: nextX, y: nextY });
         }
 
-        return [...storyOptions, ...navigationOptions];
+        patchState(store, {
+          currentNodeId: nextNodeId,
+          playerState: newState,
+          visitedRooms,
+        });
       },
 
       /**

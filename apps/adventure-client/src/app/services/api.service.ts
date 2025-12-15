@@ -17,8 +17,7 @@ export class ApiService {
       const textNodes = await firstValueFrom(
         this.http.get<TextNode[]>(`${this.apiUrl}/game/textnodes`)
       );
-      console.log(JSON.stringify(textNodes[10]));
-      debugger;
+      console.log(JSON.stringify(textNodes));
       return textNodes;
     } catch (error) {
       console.error('Failed to fetch adventure:', error);

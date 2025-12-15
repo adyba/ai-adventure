@@ -353,6 +353,52 @@ So that I experience the consequences of my decisions.
 **When** I select "Play Again" or "Try Again"
 **Then** the game should fetch a new adventure graph and reset player state
 
+### Story 2.12: Directional Navigation Component
+
+As a Player,
+I want a dedicated directional navigation component with buttons styled like keyboard arrows,
+So that I can clearly distinguish navigation actions from other action buttons and easily move through the game world.
+
+**Acceptance Criteria:**
+
+**Given** a game scene is displayed
+**When** I view the action area
+**Then** there should be a distinct navigation component with four buttons (Up, Down, Left, Right)
+**And** the buttons should be styled to visually represent keyboard arrow keys
+**And** if a direction is not a valid move from the current scene, the corresponding button should be disabled
+**When** I click an enabled directional button
+**Then** the game should transition to the next scene in that direction
+**And** the navigation component should update to reflect the new scene's available directions
+
+### Story 2.13: Implement Conditional Action Outcomes
+
+**As a Player,**
+I want my choices to have different outcomes based on my inventory and status, without knowing the required items in advance,
+**So that** I can experience moments of truth and surprise.
+
+**Acceptance Criteria:**
+
+**Given** the backend provides an adventure graph
+**When** an action in the graph has a `requires` condition and both `success` and `failure` outcomes defined
+**Then** the client should always display this action as a clickable option, regardless of whether the `requires` condition is met.
+
+**And given** a player clicks on such an action
+**When** the `requires` condition is met
+**Then** the client should apply the `success` outcome (e.g., setting a `bossDefeated: true` flag).
+
+**And given** a player clicks on such an action
+**When** the `requires` condition is *not* met
+**Then** the client should apply the `failure` outcome (e.g., setting a `gameLost: true` flag).
+
+**And given** the `gameLost` flag is set to true in the game state
+**When** the player is in the game view
+**Then** the game should display a failure message
+**And** the game should show a "Try Again" option.
+
+**And given** the `GameAction` interface in the `data-transfer-objects` library
+**When** the project is built
+**Then** the interface should be updated to include optional `success` and `failure` properties, and the existing `setState` property should be marked as deprecated or for simple actions only.
+
 ## Epic 3: AI-Enhanced Experience
 
 Players experience dynamic AI-generated content that enhances the adventure with flavor text, hints, and UI enhancements.

@@ -1,5 +1,5 @@
 import { Component, input, output } from '@angular/core';
-import { TextNode } from '@adventure/data-transfer-objects';
+import { TextNode, PlayerState } from '@adventure/data-transfer-objects';
 import { JsonPipe } from '@angular/common';
 
 @Component({
@@ -13,29 +13,18 @@ import { JsonPipe } from '@angular/common';
       </div>
 
       @if (availableOptions().length > 0) {
-        <div class="node-options">
-          @for (option of availableOptions(); track $index) {
-            <button
-              class="option-button"
-              (click)="onOptionSelected($index)"
-            >
-              {{ option.text }}
-            </button>
-          }
-        </div>
+      <div class="node-options">
+        @for (option of availableOptions(); track $index) {
+        <button class="option-button" (click)="onOptionSelected($index)">
+          {{ option.text }}
+        </button>
+        }
+      </div>
       } @else {
-        <div class="game-over">
-          <p><strong>Game Over</strong></p>
-          <p>No more actions available.</p>
-        </div>
-      }
-
-      <!-- Debug info (optional, can be removed in production) -->
-      @if (showDebug()) {
-        <div class="debug-info">
-          <h4>Player State:</h4>
-          <pre>{{ playerState() | json }}</pre>
-        </div>
+      <div class="game-over">
+        <p><strong>Game Over</strong></p>
+        <p>No more actions available.</p>
+      </div>
       }
     </div>
   `,
@@ -135,8 +124,8 @@ import { JsonPipe } from '@angular/common';
 })
 export class TextNodeDisplayComponent {
   node = input.required<TextNode>();
-  playerState = input.required<Record<string, any>>();
-  availableOptions = input.required<any[]>();
+  playerState = input.required<PlayerState>();
+  availableOptions = input.required<TextNode['options']>();
   optionSelected = output<number>();
   showDebug = input<boolean>(true); // Set to true to see player state
 

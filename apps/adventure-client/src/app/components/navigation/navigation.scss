@@ -1,0 +1,58 @@
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 5px;
+  width: fit-content;
+  margin: 10px auto; /* Center the navigation */
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #f9f9f9;
+}
+
+.direction-button {
+  padding: 10px 15px;
+  font-size: 1.2em;
+  font-weight: bold;
+  background-color: #e0e0e0;
+  border: 1px solid #c0c0c0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.direction-button:hover:not(:disabled) {
+  background-color: #d0d0d0;
+}
+
+.direction-button:active:not(:disabled) {
+  background-color: #c0c0c0;
+}
+
+.direction-button:disabled {
+  background-color: #f0f0f0;
+  color: #a0a0a0;
+  cursor: not-allowed;
+}
+
+/* Positioning for arrow keys layout */
+.direction-button:nth-child(1) { /* Up */
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.direction-button:nth-child(2) { /* Left */
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.direction-button:nth-child(3) { /* Right */
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.direction-button:nth-child(4) { /* Down */
+  grid-column: 2;
+  grid-row: 2;
+}

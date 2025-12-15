@@ -10,6 +10,10 @@
   </div>
 
   <app-game-scene />
+  <app-navigation
+    [availableDirections]="gameStore.availableDirections()"
+    (navigate)="onNavigate($event)"
+  />
 </div>
 }
 
