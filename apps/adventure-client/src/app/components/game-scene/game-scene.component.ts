@@ -100,6 +100,7 @@ export class GameSceneComponent {
       playerX: position.x,
       playerY: position.y,
       visitedRooms: this.gameStore.visitedRooms(),
+      gridSize: this.gameStore.gridSize(),
     };
   });
 

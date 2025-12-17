@@ -53,18 +53,6 @@ export interface AdventureGraph {
   scenes: Record<string, GameScene>;
 }
 
-/**
- * Represents the current state of a player's game session
- */
-export interface PlayerState {
-  /** ID of the current scene the player is in */
-  currentSceneId: string;
-  /** Items collected by the player */
-  inventory: string[];
-  /** Timestamp when the game session started */
-  sessionStartTime: Date;
-}
-
 // ============================================================================
 // NEW STRUCTURED GAME PLAN SYSTEM
 // ============================================================================
@@ -159,8 +147,8 @@ export type Option = {
  */
 export type Room = {
   id: number; // stable numeric id
-  x: number; // 0..3
-  y: number; // 0..3
+  x: number; // 0..(width-1)
+  y: number; // 0..(height-1)
 
   // Declared interactables: prose is only allowed to mention these
   itemsHere: string[]; // item ids
@@ -178,8 +166,8 @@ export type Room = {
  * Complete game plan - mechanics defined by TS, descriptions by AI
  */
 export type GamePlan = {
-  width: 4;
-  height: 4;
+  width: number;
+  height: number;
   startRoomId: number;
   manifest: Manifest;
   rooms: Room[];
@@ -195,9 +183,9 @@ export type TextNode = {
   options: Array<{
     text: string;
     nextText: number;
-    setState?: Record<string, any>; // To be deprecated
+    setState?: Record<string, unknown>;
     requires?: Condition;
-    success?: { setState: Record<string, any> };
-    failure?: { setState: Record<string, any> };
+    success?: { setState: Record<string, unknown> };
+    failure?: { setState: Record<string, unknown> };
   }>;
 };

@@ -21,53 +21,57 @@ interface GameState {
   playerState: PlayerState; // Dynamic state (items, flags, etc.)
   visitedRooms: Array<{ x: number; y: number }>; // Track visited room coordinates
   roomIdScheme: 'legacy' | 'rowcol';
+  gridSize: number;
   loading: boolean;
   error: string | null;
   gameLost: boolean;
   gameWon: boolean;
 }
 
-const GRID_SIZE = 4;
+const detectGridSize = (textNodes: TextNode[]): number => {
+  // Default to 4 if the graph isn't a perfect square.
+  const n = textNodes.length;
+  if (n <= 0) return 4;
+  const root = Math.round(Math.sqrt(n));
+  return root * root === n ? root : 4;
+};
 
-const detectRoomIdScheme = (textNodes: TextNode[]): 'legacy' | 'rowcol' => {
-  // Legacy adventures used contiguous ids 0..15 (4x4). Row/col scheme uses 11..44.
-  // If we see an id of 0, it's definitely legacy.
-  if (textNodes.some((n) => n.id === 0)) {
-    return 'legacy';
-  }
-
-  // If all ids are within the legacy range, assume legacy.
-  if (
-    textNodes.length > 0 &&
-    textNodes.every((n) => n.id < GRID_SIZE * GRID_SIZE)
-  ) {
-    return 'legacy';
-  }
-
-  return 'rowcol';
+const detectRoomIdScheme = (
+  textNodes: TextNode[],
+  gridSize: number
+): 'legacy' | 'rowcol' => {
+  // Legacy adventures typically use contiguous ids 0..(N*N-1).
+  // Row/col encoding (11.., 101.. etc) quickly exceeds N*N.
+  const maxId = textNodes.reduce((m, n) => Math.max(m, n.id), -Infinity);
+  return maxId >= gridSize * gridSize ? 'rowcol' : 'legacy';
 };
 
 const roomIdToCoords = (
   roomId: number,
-  scheme: 'legacy' | 'rowcol'
+  scheme: 'legacy' | 'rowcol',
+  gridSize: number
 ): { x: number; y: number } => {
   if (!Number.isFinite(roomId)) {
     return { x: 0, y: 0 };
   }
 
   if (scheme === 'legacy') {
-    if (roomId >= 0 && roomId < GRID_SIZE * GRID_SIZE) {
-      return { x: roomId % GRID_SIZE, y: Math.floor(roomId / GRID_SIZE) };
+    if (roomId >= 0 && roomId < gridSize * gridSize) {
+      return { x: roomId % gridSize, y: Math.floor(roomId / gridSize) };
     }
     return { x: 0, y: 0 };
   }
 
-  const row = Math.floor(roomId / 10);
-  const col = roomId % 10;
+  // Row/col encoding base grows with grid size.
+  const digits = Math.ceil(Math.log10(gridSize + 1));
+  const base = Math.pow(10, Math.max(1, digits));
+
+  const row = Math.floor(roomId / base);
+  const col = roomId % base;
   const x = col - 1;
   const y = row - 1;
 
-  if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) {
+  if (x < 0 || x >= gridSize || y < 0 || y >= gridSize) {
     return { x: 0, y: 0 };
   }
 
@@ -81,6 +85,7 @@ const initialState: GameState = {
   playerState: { roomId: 11 },
   visitedRooms: [],
   roomIdScheme: 'rowcol',
+  gridSize: 4,
   loading: false,
   error: null,
   gameLost: false,
@@ -187,8 +192,13 @@ export const GameStore = signalStore(
           switchMap(() => apiService.fetchNewAdventure()),
           switchMap((textNodes) => {
             const startNodeId = textNodes[0]?.id ?? 11;
-            const roomIdScheme = detectRoomIdScheme(textNodes);
-            const startCoords = roomIdToCoords(startNodeId, roomIdScheme);
+            const gridSize = detectGridSize(textNodes);
+            const roomIdScheme = detectRoomIdScheme(textNodes, gridSize);
+            const startCoords = roomIdToCoords(
+              startNodeId,
+              roomIdScheme,
+              gridSize
+            );
             patchState(store, {
               textNodes,
               originalTextNodes: textNodes, // Store for restart
@@ -196,6 +206,7 @@ export const GameStore = signalStore(
               playerState: { roomId: startNodeId },
               visitedRooms: [startCoords],
               roomIdScheme,
+              gridSize,
               loading: false,
               gameLost: false,
               gameWon: false,
@@ -223,8 +234,9 @@ export const GameStore = signalStore(
         }
 
         const startNodeId = originalNodes[0]?.id ?? 11;
-        const roomIdScheme = detectRoomIdScheme(originalNodes);
-        const startCoords = roomIdToCoords(startNodeId, roomIdScheme);
+        const gridSize = detectGridSize(originalNodes);
+        const roomIdScheme = detectRoomIdScheme(originalNodes, gridSize);
+        const startCoords = roomIdToCoords(startNodeId, roomIdScheme, gridSize);
 
         patchState(store, {
           textNodes: originalNodes,
@@ -232,6 +244,7 @@ export const GameStore = signalStore(
           playerState: { roomId: startNodeId },
           visitedRooms: [startCoords],
           roomIdScheme,
+          gridSize,
           gameLost: false,
           gameWon: false,
         });
@@ -281,7 +294,7 @@ export const GameStore = signalStore(
         // New conditional logic
         if (selectedOption.success && selectedOption.failure) {
           if (_evaluateConditions(selectedOption.requires, playerState)) {
-            newState = { ...newState, ...selectedOption.success.setState };
+            newState = { ...newState, ...selectedOption.success.setState } as PlayerState;
             // Check if success sets gameWon or bossDefeated flags
             if (
               selectedOption.success.setState?.['gameWon'] === true ||
@@ -290,7 +303,7 @@ export const GameStore = signalStore(
               gameWonFlag = true;
             }
           } else {
-            newState = { ...newState, ...selectedOption.failure.setState };
+            newState = { ...newState, ...selectedOption.failure.setState } as PlayerState;
             // Check if failure sets gameLost flag
             if (selectedOption.failure.setState?.['gameLost'] === true) {
               gameLostFlag = true;
@@ -298,12 +311,17 @@ export const GameStore = signalStore(
           }
         } else if (selectedOption.setState) {
           // Legacy logic
-          newState = { ...newState, ...selectedOption.setState };
+          newState = { ...newState, ...selectedOption.setState } as PlayerState;
         }
 
         const nextRoomId = selectedOption.nextText;
         const roomIdScheme = store.roomIdScheme();
-        const { x: nextX, y: nextY } = roomIdToCoords(nextRoomId, roomIdScheme);
+        const gridSize = store.gridSize();
+        const { x: nextX, y: nextY } = roomIdToCoords(
+          nextRoomId,
+          roomIdScheme,
+          gridSize
+        );
         const visitedRooms = [...store.visitedRooms()];
         if (
           !visitedRooms.some((room) => room.x === nextX && room.y === nextY)
@@ -363,7 +381,12 @@ export const GameStore = signalStore(
         const newState = { ...store.playerState(), roomId: nextNodeId };
 
         const roomIdScheme = store.roomIdScheme();
-        const { x: nextX, y: nextY } = roomIdToCoords(nextNodeId, roomIdScheme);
+        const gridSize = store.gridSize();
+        const { x: nextX, y: nextY } = roomIdToCoords(
+          nextNodeId,
+          roomIdScheme,
+          gridSize
+        );
         const visitedRooms = [...store.visitedRooms()];
         if (
           !visitedRooms.some((room) => room.x === nextX && room.y === nextY)
@@ -383,7 +406,7 @@ export const GameStore = signalStore(
        */
       getCurrentPosition: (): { x: number; y: number } => {
         const roomId = store.currentNodeId();
-        return roomIdToCoords(roomId, store.roomIdScheme());
+        return roomIdToCoords(roomId, store.roomIdScheme(), store.gridSize());
       },
 
       /**

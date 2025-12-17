@@ -18,19 +18,23 @@ describe('StoryService', () => {
 
   describe('LLM Connectivity', () => {
     it('should report health status', async () => {
-      const health = await service.checkHealth();
+      // This is a unit test: we don't require real network connectivity.
+      // Ensure deterministic behavior regardless of the machine's env.
+      const originalApiKey = process.env['OPENAI_API_KEY'];
 
-      expect(health).toBeDefined();
-      expect(health).toHaveProperty('connected');
+      try {
+        delete process.env['OPENAI_API_KEY'];
 
-      // If OPENAI_API_KEY is set, should be connected
-      if (process.env['OPENAI_API_KEY']) {
-        expect(health.connected).toBe(true);
-        expect(health.model).toBeDefined();
-      } else {
-        // Otherwise, should report not connected with helpful error
+        const health = await service.checkHealth();
+
+        expect(health).toBeDefined();
+        expect(health).toHaveProperty('connected');
         expect(health.connected).toBe(false);
         expect(health.error).toContain('OPENAI_API_KEY');
+      } finally {
+        if (originalApiKey) {
+          process.env['OPENAI_API_KEY'] = originalApiKey;
+        }
       }
     });
 

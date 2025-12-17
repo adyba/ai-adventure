@@ -1036,9 +1036,21 @@ Return ONLY valid JSON, no additional text.`;
   async generateGamePlan(): Promise<GamePlan> {
     this.logger.log('Generating game plan (Step A: mechanics only)...');
 
-    // For now, use the predefined treasure hunt
-    // Later, you can add LLM-based mechanics generation or more builders
-    const plan = GamePlanBuilder.createTreasureHunt();
+    const configuredGridSizeRaw =
+      process.env['ADVENTURE_GRID_SIZE'] ?? process.env['GRID_SIZE'];
+    const configuredGridSize = configuredGridSizeRaw
+      ? Number(configuredGridSizeRaw)
+      : 4;
+    const gridSize =
+      Number.isFinite(configuredGridSize) && configuredGridSize >= 2
+        ? Math.floor(configuredGridSize)
+        : 4;
+
+    // Use the dynamic generator by default (4x4 unless configured otherwise).
+    // This keeps mechanics deterministic when a seed is provided, but varies by default.
+    const plan = GamePlanBuilder.createDynamicAdventure({
+      gridSize,
+    });
 
     // Validate the plan
     const errors = validatePlan(plan);

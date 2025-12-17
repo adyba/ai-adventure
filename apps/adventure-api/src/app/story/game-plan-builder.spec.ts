@@ -205,4 +205,23 @@ describe('GamePlanBuilder', () => {
       expect(victoryOption?.requires?.flagsTrue).toContain('bossDefeated');
     });
   });
+
+  describe('createDynamicAdventure', () => {
+    it('should use cube-root default NPC count for 4x4 (boss + 2 extra)', () => {
+      const plan = GamePlanBuilder.createDynamicAdventure({
+        gridSize: 4,
+        bossNpcId: 'dragon',
+        seed: 123,
+      });
+
+      const totalNpcPlacements = plan.rooms.reduce(
+        (sum, r) => sum + r.npcsHere.length,
+        0
+      );
+
+      // With default npcCount = round(cbrt(4+1)) = 2
+      // => 1 boss + 2 sprinkled NPCs.
+      expect(totalNpcPlacements).toBe(3);
+    });
+  });
 });

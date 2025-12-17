@@ -8,9 +8,9 @@ import type {
 /**
  * Convert a condition object to a runtime function
  */
-function effectsToSetState(e?: Effects): Record<string, any> | undefined {
+function effectsToSetState(e?: Effects): Record<string, unknown> | undefined {
   if (!e) return undefined;
-  const setState: Record<string, any> = {};
+  const setState: Record<string, unknown> = {};
   for (const id of e.giveItems ?? []) setState[id] = true;
   for (const id of e.takeItems ?? []) setState[id] = false;
   for (const [k, v] of Object.entries(e.setFlags ?? {})) setState[k] = v;
@@ -63,7 +63,7 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
         };
       } else {
         // Handle simple effects (legacy)
-        const setState: Record<string, any> = {
+        const setState: Record<string, unknown> = {
           ...(effectsToSetState(opt.effects as Effects | undefined) ?? {}),
         };
 

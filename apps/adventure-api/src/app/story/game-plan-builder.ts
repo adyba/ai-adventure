@@ -25,29 +25,55 @@ export class GamePlanBuilder {
   };
 
   private rooms: Room[] = [];
-  private startRoomId = 11;
+  private gridSize = 4;
+  private startRoomId = this.roomIdFromCoords(0, 0);
+
+  private roomIdBase(): number {
+    // Preserves 11..44 for 4x4, but supports larger grids too.
+    // Example: gridSize=12 => digits=2 => base=100 => ids like 101..1212
+    const digits = Math.ceil(Math.log10(this.gridSize + 1));
+    return Math.pow(10, Math.max(1, digits));
+  }
 
   private roomIdFromCoords(x: number, y: number): number {
-    return (y + 1) * 10 + (x + 1);
+    const base = this.roomIdBase();
+    return (y + 1) * base + (x + 1);
   }
 
   /**
-   * Create a basic 4x4 grid with movement options
+   * Set map size (NxN). Defaults to 4.
+   */
+  setGridSize(size: number): this {
+    if (!Number.isFinite(size) || size < 2) {
+      throw new Error(`Invalid grid size: ${String(size)}`);
+    }
+
+    this.gridSize = Math.floor(size);
+    // If start was never explicitly set, keep it at (0,0) for the new grid.
+    this.startRoomId = this.roomIdFromCoords(0, 0);
+    return this;
+  }
+
+  /**
+   * Create a basic NxN grid (N defaults to 4). Exits are generated; movement options are handled by the client.
    */
   createBasicGrid(): this {
-    const opposite: Record<Dir, Dir> = { N: 'S', S: 'N', E: 'W', W: 'E' };
+    const size = this.gridSize;
 
-    // Create all 16 rooms
-    for (let y = 0; y < 4; y++) {
-      for (let x = 0; x < 4; x++) {
+    // Reset rooms if called multiple times.
+    this.rooms = [];
+
+    // Create all rooms
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
         const roomId = this.roomIdFromCoords(x, y);
         const exits: Partial<Record<Dir, number>> = {};
 
         // Add exits (with reciprocal connections)
         if (y > 0) exits.N = this.roomIdFromCoords(x, y - 1); // North
-        if (y < 3) exits.S = this.roomIdFromCoords(x, y + 1); // South
+        if (y < size - 1) exits.S = this.roomIdFromCoords(x, y + 1); // South
         if (x > 0) exits.W = this.roomIdFromCoords(x - 1, y); // West
-        if (x < 3) exits.E = this.roomIdFromCoords(x + 1, y); // East
+        if (x < size - 1) exits.E = this.roomIdFromCoords(x + 1, y); // East
 
         const room: Room = {
           id: roomId,
@@ -72,7 +98,7 @@ export class GamePlanBuilder {
   /**
    * Add an item to the game
    */
-  addItem(id: string, name: string, canTake: boolean = true): this {
+  addItem(id: string, name: string, canTake = true): this {
     this.manifest.items.push({ id, name, canTake });
     return this;
   }
@@ -141,10 +167,15 @@ export class GamePlanBuilder {
     const npc = this.manifest.npcs.find((n) => n.id === npcId);
     if (npc) {
       for (const interaction of npc.interactions) {
+        // Generic trade options are not generated because a trade action requires
+        // concrete give/get item ids.
+        if (interaction === 'trade') {
+          continue;
+        }
         room.options.push({
           id: `${interaction}-${npcId}-${roomId}`,
           label: `${interaction} with ${npc.name}`, // AI will rephrase
-          action: { type: interaction, npcId } as any,
+          action: { type: interaction, npcId },
         });
       }
     }
@@ -175,7 +206,7 @@ export class GamePlanBuilder {
       id: option.id || `custom-${roomId}-${room.options.length}`,
     };
 
-    room.options.push(finalOption as any);
+    room.options.push(finalOption as Room['options'][0]);
     return this;
   }
 
@@ -184,8 +215,8 @@ export class GamePlanBuilder {
    */
   build(): GamePlan {
     return {
-      width: 4,
-      height: 4,
+      width: this.gridSize,
+      height: this.gridSize,
       startRoomId: this.startRoomId,
       manifest: this.manifest,
       rooms: this.rooms,
@@ -310,6 +341,151 @@ export class GamePlanBuilder {
       });
 
       builder.addFlag('gameWon');
+    }
+
+    return builder.build();
+  }
+
+  /**
+   * Create a more dynamic NxN game:
+   * - gridSize: NxN (default 4)
+   * - bossNpcId: selected boss NPC (placed in a random room)
+   * - sprinkles additional NPCs and items
+   * - startRoomId: optional explicit start room; otherwise random (not boss room)
+   * - seed: optional for deterministic generation
+   */
+  static createDynamicAdventure(options?: {
+    gridSize?: number;
+    bossNpcId?: 'dragon' | 'troll' | 'guard' | 'fairy';
+    startRoomId?: number;
+    seed?: number;
+    npcCount?: number;
+    itemCount?: number;
+  }): GamePlan {
+    const gridSize = options?.gridSize ?? 4;
+    const bossNpcId = options?.bossNpcId ?? 'dragon';
+    // Reduce default NPC density for small maps.
+    // For 4x4: cube_root(4+1) => ~1.7 => 2 extra NPCs (plus the boss).
+    const defaultNpcCount = Math.max(0, Math.round(Math.cbrt(gridSize + 1)));
+    const npcCount = options?.npcCount ?? defaultNpcCount;
+    const itemCount = options?.itemCount ?? 4;
+
+    // Deterministic RNG (Mulberry32) for testability.
+    const seed = options?.seed ?? Date.now();
+    let t = seed >>> 0;
+    const rand = () => {
+      t += 0x6d2b79f5;
+      let r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+    const pick = <T>(arr: T[]): T => {
+      if (arr.length === 0) {
+        throw new Error('Cannot pick from empty array');
+      }
+      return arr[Math.floor(rand() * arr.length)];
+    };
+
+    const builder = new GamePlanBuilder();
+    builder.setGridSize(gridSize).createBasicGrid();
+
+    // Define NPCs
+    builder
+      .addNpc('dragon', 'ancient dragon', ['talk', 'fight'])
+      .addNpc('troll', 'bridge troll', ['talk', 'fight'])
+      .addNpc('guard', 'stern guard', ['talk', 'fight'])
+      .addNpc('fairy', 'mischievous fairy', ['talk', 'trade']);
+
+    // Define items (collectables)
+    builder
+      .addItem('rustyKey', 'rusty key', true)
+      .addItem('torch', 'torch', true)
+      .addItem('goldCoin', 'gold coin', true)
+      .addItem('magicGem', 'magic gem', true);
+
+    // Flags used for win/lose
+    builder.addFlag('bossDefeated');
+    builder.addFlag('gameWon');
+    builder.addFlag('gameLost');
+
+    const allRoomIds = builder.rooms.map((r) => r.id);
+    if (allRoomIds.length === 0) {
+      return builder.build();
+    }
+
+    // Pick boss room
+    const bossRoomId = pick(allRoomIds);
+    builder.placeNpcInRoom(bossRoomId, bossNpcId);
+
+    // Make boss interactions meaningful
+    const bossRoom = builder.rooms.find((r) => r.id === bossRoomId);
+    if (bossRoom) {
+      bossRoom.options = bossRoom.options.map((opt) => {
+        if (
+          (opt.action.type === 'fight' || opt.action.type === 'talk') &&
+          opt.action.npcId === bossNpcId
+        ) {
+          return {
+            ...opt,
+            label:
+              opt.action.type === 'fight'
+                ? 'Confront the boss'
+                : 'Try to negotiate with the boss',
+            requires: { hasItems: ['magicGem'] },
+            effects: {
+              success: { setFlags: { bossDefeated: true } },
+              failure: { setFlags: { gameLost: true } },
+            },
+          };
+        }
+        return opt;
+      });
+
+      bossRoom.options.push({
+        id: `victory-${bossRoomId}`,
+        label: 'Claim your victory',
+        action: { type: 'inspect' },
+        requires: { flagsTrue: ['bossDefeated'] },
+        effects: { setFlags: { gameWon: true } },
+      });
+    }
+
+    // Sprinkle other NPCs (excluding the boss NPC)
+    const allNpcIds = ['troll', 'guard', 'fairy', 'dragon'] as const;
+    type NpcId = (typeof allNpcIds)[number];
+    const otherNpcIds: NpcId[] = allNpcIds.filter((id) => id !== bossNpcId);
+
+    const usedRoomIds = new Set<number>([bossRoomId]);
+    for (let i = 0; i < Math.min(npcCount, allRoomIds.length - 1); i++) {
+      const remaining = allRoomIds.filter((id) => !usedRoomIds.has(id));
+      if (remaining.length === 0) break;
+      const roomId = pick(remaining);
+      usedRoomIds.add(roomId);
+      builder.placeNpcInRoom(roomId, pick(otherNpcIds));
+    }
+
+    // Sprinkle items (avoid boss room and try to avoid NPC rooms too)
+    const itemIds = ['rustyKey', 'torch', 'goldCoin', 'magicGem'];
+    const availableItemIds = itemIds.slice(
+      0,
+      Math.min(itemCount, itemIds.length)
+    );
+
+    for (const itemId of availableItemIds) {
+      const remaining = allRoomIds.filter((id) => id !== bossRoomId);
+      if (remaining.length === 0) break;
+      builder.placeItemInRoom(pick(remaining), itemId);
+    }
+
+    // Pick start room
+    const startRoomId = options?.startRoomId;
+    if (startRoomId !== undefined) {
+      builder.setStartRoom(startRoomId);
+    } else {
+      const startCandidates = allRoomIds.filter((id) => id !== bossRoomId);
+      builder.setStartRoom(
+        pick(startCandidates.length > 0 ? startCandidates : allRoomIds)
+      );
     }
 
     return builder.build();

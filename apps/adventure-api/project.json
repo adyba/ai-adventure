@@ -59,18 +59,39 @@
     "serve": {
       "executor": "nx:run-commands",
       "defaultConfiguration": "development",
-      "dependsOn": [
-        "build"
-      ],
       "options": {
-        "command": "node dist/adventure-api/main.js"
+        "parallel": true,
+        "commands": [
+          {
+            "command": "cd apps/adventure-api && webpack-cli build --node-env=development --watch"
+          },
+          {
+            "command": "node --watch dist/adventure-api/main.js"
+          }
+        ]
       },
       "configurations": {
         "development": {
-          "command": "node dist/adventure-api/main.js"
+          "parallel": true,
+          "commands": [
+            {
+              "command": "cd apps/adventure-api && webpack-cli build --node-env=development --watch"
+            },
+            {
+              "command": "node --watch dist/adventure-api/main.js"
+            }
+          ]
         },
         "production": {
-          "command": "node dist/adventure-api/main.js"
+          "parallel": true,
+          "commands": [
+            {
+              "command": "cd apps/adventure-api && webpack-cli build --node-env=production --watch"
+            },
+            {
+              "command": "node --watch dist/adventure-api/main.js"
+            }
+          ]
         }
       }
     },

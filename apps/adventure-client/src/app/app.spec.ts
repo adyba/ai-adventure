@@ -17,6 +17,7 @@ describe('App', () => {
       playerState: signal<any>({ roomId: 11 }),
       availableDirections: signal<string[]>([]),
       visitedRooms: signal<Array<{ x: number; y: number }>>([]),
+      gridSize: signal<number>(4),
       initializeGame: jest.fn(),
       navigate: jest.fn(),
       getCurrentNode: jest.fn(),
