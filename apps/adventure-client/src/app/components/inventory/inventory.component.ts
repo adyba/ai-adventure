@@ -8,15 +8,31 @@ import { CommonModule } from '@angular/common';
     <div class="inventory">
       <div class="inventory-title">Inventory</div>
       <div class="inventory-content">
-        @if (items().length > 0) {
-        <ul class="item-list">
-          @for (item of items(); track item) {
-          <li class="item">
-            <span class="item-icon">📦</span>
-            <span class="item-name">{{ item }}</span>
-          </li>
+        @if (items().length > 0 || coinCount() > 0) {
+        <div class="inventory-sections">
+          @if (items().length > 0) {
+          <div class="items-section">
+            <h3 class="section-title">Items</h3>
+            <ul class="item-list">
+              @for (item of items(); track item) {
+              <li class="item">
+                <span class="item-icon">📦</span>
+                <span class="item-name">{{ item }}</span>
+              </li>
+              }
+            </ul>
+          </div>
           }
-        </ul>
+          @if (coinCount() > 0) {
+          <div class="coins-section">
+            <h3 class="section-title">Coins</h3>
+            <div class="coin-display">
+              <span class="coin-icon">💰</span>
+              <span class="coin-count">{{ coinCount() }}</span>
+            </div>
+          </div>
+          }
+        </div>
         } @else {
         <div class="empty-inventory">
           <span class="empty-icon">🎒</span>
@@ -110,9 +126,52 @@ import { CommonModule } from '@angular/common';
         font-size: 14px;
         font-style: italic;
       }
+      
+      .inventory-sections {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      
+      .section-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #5d4037;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+      
+      .coins-section {
+        padding: 12px;
+        background-color: #fff8dc;
+        border: 1px solid #daa520;
+        border-radius: 4px;
+      }
+      
+      .coin-display {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: bold;
+        color: #FFD700;
+      }
+      
+      .coin-icon {
+        font-size: 24px;
+      }
+      
+      .coin-count {
+        font-size: 24px;
+        min-width: 30px;
+        text-align: center;
+      }
     `,
   ],
 })
 export class InventoryComponent {
   items = input.required<string[]>();
+  coinCount = input.required<number>();
 }

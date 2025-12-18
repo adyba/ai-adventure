@@ -224,129 +224,6 @@ export class GamePlanBuilder {
   }
 
   /**
-   * Create a sample treasure hunt game
-   */
-  static createTreasureHunt(): GamePlan {
-    const builder = new GamePlanBuilder();
-
-    builder
-      .createBasicGrid()
-      .setStartRoom(11) // Top-left corner
-      // Add quest items
-      .addItem('rustyKey', 'rusty key', true)
-      .addItem('torch', 'torch', true)
-      .addItem('goldCoin', 'gold coin', true)
-      .addItem('magicGem', 'magic gem', true)
-      .addFlag('doorUnlocked')
-      .addFlag('bossDefeated')
-      // Add NPCs
-      .addNpc('merchant', 'traveling merchant', ['talk', 'trade'])
-      .addNpc('dragon', 'ancient dragon', ['talk', 'fight'])
-      // Place items
-      .placeItemInRoom(13, 'rustyKey') // Room (2,0)
-      .placeItemInRoom(22, 'torch') // Room (1,1)
-      .placeItemInRoom(33, 'goldCoin') // Room (2,2)
-      // Place NPCs
-      .placeNpcInRoom(24, 'merchant') // Room (3,1)
-      .placeNpcInRoom(44, 'dragon'); // Room (3,3) - bottom-right
-
-    // Replace the generic trade option with a specific one
-    const merchantRoom = builder.rooms.find((r) => r.id === 24);
-    if (merchantRoom) {
-      // Remove the generic trade option added by placeNpcInRoom
-      merchantRoom.options = merchantRoom.options.filter(
-        (opt) =>
-          !(opt.action.type === 'trade' && opt.action.npcId === 'merchant')
-      );
-
-      // Add specific trade option
-      merchantRoom.options.push({
-        id: 'trade-merchant-potion',
-        label: 'Trade gold coin for magic gem',
-        action: {
-          type: 'trade',
-          npcId: 'merchant',
-          giveItemId: 'goldCoin',
-          getItemId: 'magicGem',
-        },
-        requires: { hasItems: ['goldCoin'] },
-        effects: { takeItems: ['goldCoin'], giveItems: ['magicGem'] },
-      });
-    }
-
-    // Add locked door mechanism (room 33 -> 43, going south)
-    const room33 = builder.rooms.find((r) => r.id === 33);
-    if (room33) {
-      // Remove the default move-S option and replace with conditional ones
-      room33.options = room33.options.filter(
-        (opt) => !(opt.action.type === 'move' && opt.action.dir === 'S')
-      );
-
-      // Add unlock door action
-      room33.options.push({
-        id: 'unlock-door-33',
-        label: 'Use rusty key to unlock the locked southern door',
-        action: { type: 'use', itemId: 'rustyKey' },
-        requires: { hasItems: ['rustyKey'], flagsFalse: ['doorUnlocked'] },
-        effects: { setFlags: { doorUnlocked: true }, takeItems: ['rustyKey'] },
-      });
-
-      // Add conditional movement option
-      room33.options.push({
-        id: 'move-S-33',
-        label: 'Go south through the unlocked door',
-        action: { type: 'move', dir: 'S' },
-        requires: { flagsTrue: ['doorUnlocked'] },
-      });
-    }
-
-    // Win condition: defeat dragon with magic gem
-    const dragonRoom = builder.rooms.find((r) => r.id === 44);
-    if (dragonRoom) {
-      dragonRoom.options = dragonRoom.options.map((opt) => {
-        // Make fight option conditional: success with gem, death without
-        if (opt.action.type === 'fight' && opt.action.npcId === 'dragon') {
-          return {
-            ...opt,
-            label: 'Fight the dragon',
-            requires: { hasItems: ['magicGem'] },
-            effects: {
-              success: { setFlags: { bossDefeated: true } }, // Has gem = victory
-              failure: { setFlags: { gameLost: true } }, // No gem = death
-            },
-          };
-        }
-        // Make talk option same as fight: success with gem, death without
-        if (opt.action.type === 'talk' && opt.action.npcId === 'dragon') {
-          return {
-            ...opt,
-            label: 'Attempt to reason with the dragon',
-            requires: { hasItems: ['magicGem'] }, // Same requirement as fight
-            effects: {
-              success: { setFlags: { bossDefeated: true } }, // Has gem = victory (negotiation succeeds)
-              failure: { setFlags: { gameLost: true } }, // No gem = death
-            },
-          };
-        }
-        return opt;
-      });
-
-      // Add win state option
-      dragonRoom.options.push({
-        id: 'victory-44',
-        label: 'Claim your victory',
-        action: { type: 'inspect' },
-        requires: { flagsTrue: ['bossDefeated'] },
-        effects: { setFlags: { gameWon: true } },
-      });
-
-      builder.addFlag('gameWon');
-    }
-
-    return builder.build();
-  }
-
-  /**
    * Create a more dynamic NxN game:
    * - gridSize: NxN (default 4)
    * - bossNpcId: selected boss NPC (placed in a random room)
@@ -394,14 +271,16 @@ export class GamePlanBuilder {
       .addNpc('dragon', 'ancient dragon', ['talk', 'fight'])
       .addNpc('troll', 'bridge troll', ['talk', 'fight'])
       .addNpc('guard', 'stern guard', ['talk', 'fight'])
-      .addNpc('fairy', 'mischievous fairy', ['talk', 'trade']);
+      .addNpc('fairy', 'mischievous fairy', ['talk'])
+      .addNpc('merchant', 'friendly merchant', ['talk', 'trade']);
 
     // Define items (collectables)
     builder
       .addItem('rustyKey', 'rusty key', true)
       .addItem('torch', 'torch', true)
       .addItem('goldCoin', 'gold coin', true)
-      .addItem('magicGem', 'magic gem', true);
+      .addItem('magicGem', 'magic gem', true)
+      .addItem('coin', 'coin', true);
 
     // Flags used for win/lose
     builder.addFlag('bossDefeated');
@@ -451,11 +330,48 @@ export class GamePlanBuilder {
     }
 
     // Sprinkle other NPCs (excluding the boss NPC)
-    const allNpcIds = ['troll', 'guard', 'fairy', 'dragon'] as const;
+    const allNpcIds = ['troll', 'guard', 'fairy', 'dragon', 'merchant'] as const;
     type NpcId = (typeof allNpcIds)[number];
-    const otherNpcIds: NpcId[] = allNpcIds.filter((id) => id !== bossNpcId);
+    const otherNpcIds: NpcId[] = allNpcIds.filter((id) => id !== bossNpcId && id !== 'merchant');
 
     const usedRoomIds = new Set<number>([bossRoomId]);
+
+    // Place merchant in a separate room (not boss room)
+    const merchantRoomCandidates = allRoomIds.filter((id) => id !== bossRoomId);
+    if (merchantRoomCandidates.length > 0) {
+      const merchantRoomId = pick(merchantRoomCandidates);
+      usedRoomIds.add(merchantRoomId);
+      builder.placeNpcInRoom(merchantRoomId, 'merchant');
+
+      // Add merchant trade functionality
+      const merchantRoom = builder.rooms.find((r) => r.id === merchantRoomId);
+      if (merchantRoom) {
+        // Merchant sells items for 1 coin each
+        const itemsForSale = ['rustyKey', 'torch', 'magicGem'];
+        for (const itemId of itemsForSale) {
+          merchantRoom.options.push({
+            id: `buy-${itemId}-${merchantRoomId}`,
+            label: `Buy ${builder.manifest.items.find(i => i.id === itemId)?.name || itemId} (1 coin)`,
+            action: { type: 'trade', npcId: 'merchant', giveItemId: 'coin', getItemId: itemId },
+            requires: { minCoins: 1 },
+            effects: { giveItems: [itemId], takeCoins: 1 },
+          });
+        }
+
+        // Merchant buys items from player for 1 coin each
+        const itemsMerchantBuys = ['rustyKey', 'torch', 'magicGem', 'goldCoin'];
+        for (const itemId of itemsMerchantBuys) {
+          merchantRoom.options.push({
+            id: `sell-${itemId}-${merchantRoomId}`,
+            label: `Sell ${builder.manifest.items.find(i => i.id === itemId)?.name || itemId} (1 coin)`,
+            action: { type: 'trade', npcId: 'merchant', giveItemId: itemId, getItemId: 'coin' },
+            requires: { hasItems: [itemId] },
+            effects: { giveCoins: 1, takeItems: [itemId] },
+          });
+        }
+      }
+    }
+
     for (let i = 0; i < Math.min(npcCount, allRoomIds.length - 1); i++) {
       const remaining = allRoomIds.filter((id) => !usedRoomIds.has(id));
       if (remaining.length === 0) break;

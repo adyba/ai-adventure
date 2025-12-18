@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { AdventureGraph, TextNode } from '@adventure/data-transfer-objects';
+import { TextNode } from '@adventure/data-transfer-objects';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -17,26 +17,11 @@ export class ApiService {
       const textNodes = await firstValueFrom(
         this.http.get<TextNode[]>(`${this.apiUrl}/game/textnodes`)
       );
+      debugger;
       return textNodes;
     } catch (error) {
       console.error('Failed to fetch adventure:', error);
       throw new Error('Failed to fetch adventure');
-    }
-  }
-
-  /**
-   * @deprecated Use fetchNewAdventure() instead
-   * Legacy endpoint - may contain AI hallucinations
-   */
-  async fetchLegacyAdventure(): Promise<AdventureGraph> {
-    try {
-      const adventure = await firstValueFrom(
-        this.http.get<AdventureGraph>(`${this.apiUrl}/new`)
-      );
-      return adventure;
-    } catch (error) {
-      console.error('Failed to fetch legacy adventure:', error);
-      throw new Error('Failed to fetch adventure graph');
     }
   }
 

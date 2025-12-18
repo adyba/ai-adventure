@@ -1,9 +1,4 @@
-import type {
-  GamePlan,
-  TextNode,
-  Condition,
-  Effects,
-} from './data-transfer-objects';
+import type { GamePlan, TextNode, Effects } from './data-transfer-objects';
 
 /**
  * Convert a condition object to a runtime function
@@ -22,8 +17,6 @@ function effectsToSetState(e?: Effects): Record<string, unknown> | undefined {
  * This converts the structured plan into the format expected by the game engine
  */
 export function compileToTextNodes(plan: GamePlan): TextNode[] {
-  const roomById = new Map(plan.rooms.map((r) => [r.id, r] as const));
-
   const nodes: TextNode[] = [];
 
   for (const room of plan.rooms) {
@@ -33,13 +26,19 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
       let nextText = room.id; // default: stay in the same room node
 
       // Check if effects is conditional (success/failure) format
-      const isConditional = opt.effects && 'success' in opt.effects && 'failure' in opt.effects;
+      const isConditional =
+        opt.effects && 'success' in opt.effects && 'failure' in opt.effects;
 
       if (isConditional) {
         // Handle conditional effects
-        const conditionalEffects = opt.effects as { success: Effects; failure: Effects };
-        const successState = effectsToSetState(conditionalEffects.success) ?? {};
-        const failureState = effectsToSetState(conditionalEffects.failure) ?? {};
+        const conditionalEffects = opt.effects as {
+          success: Effects;
+          failure: Effects;
+        };
+        const successState =
+          effectsToSetState(conditionalEffects.success) ?? {};
+        const failureState =
+          effectsToSetState(conditionalEffects.failure) ?? {};
 
         // Handle move action for success path
         if (opt.action.type === 'move') {

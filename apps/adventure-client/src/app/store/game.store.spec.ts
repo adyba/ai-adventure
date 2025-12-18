@@ -127,5 +127,53 @@ describe('GameStore', () => {
         done();
       }, 100);
     });
+
+    describe('selectOption bounds checking', () => {
+      it('should handle invalid option index gracefully', () => {
+        // Mock console.error to capture the error
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        // Set up a node with only 1 option
+        patchState(store, {
+          textNodes: [mockConditionalNode],
+          currentNodeId: 1,
+          playerState: { sword: true },
+        });
+
+        // Try to select an option index that is out of bounds
+        store.selectOption(999); // Invalid index
+
+        // Verify that console.error was called with the expected error message
+        expect(consoleErrorSpy).toHaveBeenCalledWith('🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨', expect.any(Object));
+
+        // Verify that the game state was not changed
+        expect(store.currentNodeId()).toBe(1); // Should still be at the same node
+
+        consoleErrorSpy.mockRestore();
+      });
+
+      it('should handle negative option index gracefully', () => {
+        // Mock console.error to capture the error
+        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        // Set up a node with only 1 option
+        patchState(store, {
+          textNodes: [mockConditionalNode],
+          currentNodeId: 1,
+          playerState: { sword: true },
+        });
+
+        // Try to select a negative option index
+        store.selectOption(-1); // Invalid index
+
+        // Verify that console.error was called with the expected error message
+        expect(consoleErrorSpy).toHaveBeenCalledWith('🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨', expect.any(Object));
+
+        // Verify that the game state was not changed
+        expect(store.currentNodeId()).toBe(1); // Should still be at the same node
+
+        consoleErrorSpy.mockRestore();
+      });
+    });
   });
 });

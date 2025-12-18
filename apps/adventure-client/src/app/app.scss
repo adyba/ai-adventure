@@ -4,12 +4,65 @@ body {
   flex-direction: column;
   min-height: 100vh;
   font-family: 'Courier New', monospace;
+  margin: 0;
+  padding: 0;
+  background-color: #f0f0f0;
 }
 
 #adventure {
   display: flex;
-  justify-self: normal;
   flex-direction: column;
-  height: 100vh;
+  flex: 1;
+  padding: 20px;
+  gap: 20px;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.game-stats {
+  display: flex;
   justify-content: center;
+  gap: 20px;
+  color: #5d4037;
+  font-size: 14px;
+}
+
+.game-layout {
+  display: flex;
+  flex: 1;
+  gap: 20px;
+  overflow: hidden;
+  flex-direction: row-reverse;
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 250px;
+  min-width: 250px;
+}
+
+.loading-indicator,
+.error-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-size: 18px;
+  color: #5d4037;
+}
+
+.error-message {
+  color: #d32f2f;
 }

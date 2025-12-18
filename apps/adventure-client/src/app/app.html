@@ -4,12 +4,47 @@
 <div class="error-message">Error: {{ gameStore.error() }}</div>
 } @else if (gameStore.textNodes().length > 0) {
 <div id="adventure">
-  <div class="game-info">
+  <div class="game-header">
     <h1>Text Adventure Game</h1>
-    <p>Room: {{ gameStore.playerState()['roomId'] }}</p>
+    <div class="game-stats">
+      <p>Room: {{ gameStore.playerState()['roomId'] }}</p>
+      <p>Position: {{ gameStore.getCurrentPosition().x }}, {{ gameStore.getCurrentPosition().y }}</p>
+    </div>
   </div>
 
-  <app-game-scene />
+  <div class="game-layout">
+    <div class="main-content">
+      @if (gameStore.getCurrentNode()) {
+      <app-scene-display
+        [scene]="gameStore.getCurrentNode()!"
+        [inventory]="gameStore.getCollectedItems()"
+        [availableOptions]="gameStore.getAvailableOptions()"
+        (actionSelected)="gameStore.selectOption($event)"
+      />
+      }
+    </div>
+
+    <div class="sidebar">
+      <app-minimap
+        [data]="{
+          playerX: gameStore.getCurrentPosition().x,
+          playerY: gameStore.getCurrentPosition().y,
+          visitedRooms: gameStore.visitedRooms(),
+          gridSize: gameStore.gridSize()
+        }"
+      />
+
+      <app-inventory
+        [items]="gameStore.getCollectedItems()"
+        [coinCount]="gameStore.getCoinCount()"
+      />
+
+      <app-navigation
+        [availableDirections]="gameStore.availableDirections()"
+        (navigate)="gameStore.navigate($event)"
+      />
+    </div>
+  </div>
 </div>
 }
 

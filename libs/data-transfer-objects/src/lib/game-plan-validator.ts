@@ -1,10 +1,4 @@
-import type {
-  GamePlan,
-  Dir,
-  Room,
-  Condition,
-  Effects,
-} from './data-transfer-objects';
+import type { GamePlan, Dir, Room } from './data-transfer-objects';
 
 /**
  * Validate a GamePlan for structural integrity and game logic consistency

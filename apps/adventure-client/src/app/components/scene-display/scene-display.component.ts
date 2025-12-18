@@ -1,5 +1,5 @@
-import { Component, input, output } from '@angular/core';
-import { GameScene, GameAction } from '@adventure/data-transfer-objects';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { TextNode } from '@adventure/data-transfer-objects';
 
 @Component({
   selector: 'app-scene-display',
@@ -7,23 +7,22 @@ import { GameScene, GameAction } from '@adventure/data-transfer-objects';
   template: `
     <div class="scene-container">
       <div class="scene-description">
-        {{ scene().description }}
+        {{ scene.text }}
       </div>
 
-      @if (scene().actions.length > 0) {
+      @if (availableOptions.length > 0) {
       <div class="scene-actions">
-        @for (action of scene().actions; track action.id) {
+        @for (option of availableOptions; track option.text; let i = $index) {
+        @let requiredItems = option.requires?.hasItems || [];
         <button
           class="action-button"
-          (click)="onActionSelected(action.targetSceneId)"
-          [disabled]="
-            action.requiredItem && !hasRequiredItem(action.requiredItem)
-          "
+          (click)="onActionSelected(i)"
+          [disabled]="requiredItems.length > 0 && !hasRequiredItems(requiredItems)"
         >
-          {{ action.description }}
-          @if (action.requiredItem) {
+          {{ option.text }}
+          @if (requiredItems.length > 0) {
           <span class="required-item"
-            >(Requires: {{ action.requiredItem }})</span
+            >(Requires: {{ requiredItems.join(', ') }})</span
           >
           }
         </button>
@@ -95,15 +94,27 @@ import { GameScene, GameAction } from '@adventure/data-transfer-objects';
   ],
 })
 export class SceneDisplayComponent {
-  scene = input.required<GameScene>();
-  inventory = input.required<string[]>();
-  actionSelected = output<string>();
+  @Input() scene!: TextNode;
+  @Input() inventory!: string[];
+  @Input() availableOptions!: Array<TextNode['options'][number]>;
+  @Output() actionSelected = new EventEmitter<number>();
 
-  onActionSelected(targetSceneId: string): void {
-    this.actionSelected.emit(targetSceneId);
+  onActionSelected(optionIndex: number): void {
+    this.actionSelected.emit(optionIndex);
   }
 
-  hasRequiredItem(requiredItem: string): boolean {
-    return this.inventory().includes(requiredItem);
+  hasRequiredItems(requiredItems: string[]): boolean {
+    // Convert friendly inventory names to IDs for comparison
+    const itemIdToName: Record<string, string> = {
+      'rustyKey': 'rusty key',
+      'torch': 'torch',
+      'goldCoin': 'gold coin',
+      'magicGem': 'magic gem'
+    };
+    
+    return requiredItems.every(requiredItemId => {
+      const friendlyName = itemIdToName[requiredItemId];
+      return friendlyName ? this.inventory.includes(friendlyName) : false;
+    });
   }
 }

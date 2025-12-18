@@ -1,12 +1,18 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { GameSceneComponent } from './components/game-scene/game-scene.component';
+import { SceneDisplayComponent } from './components/scene-display/scene-display.component';
+import { InventoryComponent } from './components/inventory/inventory.component';
+import { MinimapComponent } from './components/minimap/minimap.component';
+import { NavigationComponent } from './components/navigation/navigation';
 import { GameStore } from './store/game.store';
 
 @Component({
   imports: [
     RouterModule,
-    GameSceneComponent,
+    SceneDisplayComponent,
+    InventoryComponent,
+    MinimapComponent,
+    NavigationComponent,
   ],
   selector: 'app-root',
   templateUrl: './app.html',

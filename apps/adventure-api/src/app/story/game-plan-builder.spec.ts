@@ -152,62 +152,8 @@ describe('GamePlanBuilder', () => {
     });
   });
 
-  describe('createTreasureHunt', () => {
-    it('should create a valid treasure hunt game', () => {
-      const plan = GamePlanBuilder.createTreasureHunt();
-
-      // Validate the plan
-      const errors = validatePlan(plan);
-      expect(errors).toEqual([]);
-    });
-
-    it('should have key items', () => {
-      const plan = GamePlanBuilder.createTreasureHunt();
-
-      const keyItem = plan.manifest.items.find((i) => i.id === 'rustyKey');
-      const gemItem = plan.manifest.items.find((i) => i.id === 'magicGem');
-
-      expect(keyItem).toBeDefined();
-      expect(gemItem).toBeDefined();
-    });
-
-    it('should have NPCs', () => {
-      const plan = GamePlanBuilder.createTreasureHunt();
-
-      const merchant = plan.manifest.npcs.find((n) => n.id === 'merchant');
-      const dragon = plan.manifest.npcs.find((n) => n.id === 'dragon');
-
-      expect(merchant).toBeDefined();
-      expect(dragon).toBeDefined();
-    });
-
-    it('should have locked door mechanism', () => {
-      const plan = GamePlanBuilder.createTreasureHunt();
-
-      const room33 = plan.rooms.find((r) => r.id === 33);
-      const unlockOption = room33?.options.find(
-        (opt) => opt.id === 'unlock-door-33'
-      );
-
-      expect(unlockOption).toBeDefined();
-      expect(unlockOption?.requires?.hasItems).toContain('rustyKey');
-    });
-
-    it('should have win condition', () => {
-      const plan = GamePlanBuilder.createTreasureHunt();
-
-      const dragonRoom = plan.rooms.find((r) => r.id === 44);
-      const victoryOption = dragonRoom?.options.find(
-        (opt) => opt.id === 'victory-44'
-      );
-
-      expect(victoryOption).toBeDefined();
-      expect(victoryOption?.requires?.flagsTrue).toContain('bossDefeated');
-    });
-  });
-
   describe('createDynamicAdventure', () => {
-    it('should use cube-root default NPC count for 4x4 (boss + 2 extra)', () => {
+    it('should use cube-root default NPC count for 4x4 (boss + merchant + 2 extra)', () => {
       const plan = GamePlanBuilder.createDynamicAdventure({
         gridSize: 4,
         bossNpcId: 'dragon',
@@ -220,8 +166,57 @@ describe('GamePlanBuilder', () => {
       );
 
       // With default npcCount = round(cbrt(4+1)) = 2
-      // => 1 boss + 2 sprinkled NPCs.
-      expect(totalNpcPlacements).toBe(3);
+      // => 1 boss + 1 merchant + 2 sprinkled NPCs.
+      expect(totalNpcPlacements).toBe(4);
+    });
+
+    it('should include merchant NPC with trade functionality', () => {
+      const plan = GamePlanBuilder.createDynamicAdventure({
+        gridSize: 4,
+        bossNpcId: 'dragon',
+        seed: 123,
+      });
+
+      // Check merchant NPC exists
+      const merchantNpc = plan.manifest.npcs.find(npc => npc.id === 'merchant');
+      expect(merchantNpc).toBeDefined();
+      expect(merchantNpc?.interactions).toContain('trade');
+
+      // Check coin item exists
+      const coinItem = plan.manifest.items.find(item => item.id === 'coin');
+      expect(coinItem).toBeDefined();
+      expect(coinItem?.canTake).toBe(true);
+
+      // Find merchant room
+      const merchantRoom = plan.rooms.find(room => room.npcsHere.includes('merchant'));
+      expect(merchantRoom).toBeDefined();
+
+      if (merchantRoom) {
+        // Check trade options exist
+        const buyOptions = merchantRoom.options.filter(opt => opt.id.startsWith('buy-'));
+        const sellOptions = merchantRoom.options.filter(opt => opt.id.startsWith('sell-'));
+
+        expect(buyOptions.length).toBeGreaterThan(0);
+        expect(sellOptions.length).toBeGreaterThan(0);
+
+        // Check buy options require coins
+        buyOptions.forEach(option => {
+          expect(option.requires?.hasItems).toContain('coin');
+          const effects = 'success' in option.effects! ? option.effects?.success : option.effects;
+          expect(effects?.takeItems).toContain('coin');
+        });
+
+        // Check sell options give coins
+        sellOptions.forEach(option => {
+          const effects = 'success' in option.effects! ? option.effects?.success : option.effects;
+          expect(effects?.giveItems).toContain('coin');
+        });
+      }
+
+      // Verify merchant is the only NPC with trade functionality
+      const tradeNpcs = plan.manifest.npcs.filter(npc => npc.interactions.includes('trade'));
+      expect(tradeNpcs).toHaveLength(1);
+      expect(tradeNpcs[0].id).toBe('merchant');
     });
   });
 });

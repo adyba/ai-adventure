@@ -1,59 +1,4 @@
 // ============================================================================
-// LEGACY INTERFACES (kept for backward compatibility)
-// ============================================================================
-
-/**
- * @deprecated Use new GamePlan-based system instead
- * Represents a single action that a player can take in a game scene
- */
-export interface GameAction {
-  /** Unique identifier for the action */
-  id: string;
-  /** Description of the action displayed to the player */
-  description: string;
-  /** ID of the scene this action leads to */
-  targetSceneId: string;
-  /** Optional item required in inventory to enable this action */
-  requiredItem?: string;
-}
-
-/**
- * @deprecated Use new GamePlan-based system instead
- * Represents a single scene/node in the adventure game
- */
-export interface GameScene {
-  /** Unique identifier for the scene */
-  id: string;
-  /** Descriptive text shown to the player for this scene */
-  description: string;
-  /** Available actions the player can take from this scene */
-  actions: GameAction[];
-  /** Optional item that can be collected in this scene */
-  itemToCollect?: string;
-  /** Indicates if this scene is a win condition */
-  isWinState: boolean;
-  /** Indicates if this scene is a lose condition */
-  isLoseState: boolean;
-}
-
-/**
- * @deprecated Use new GamePlan-based system instead
- * Represents the complete adventure graph structure
- */
-export interface AdventureGraph {
-  /** Unique identifier for this adventure */
-  id: string;
-  /** Title of the adventure */
-  title: string;
-  /** Introductory story text that sets the scene */
-  intro?: string;
-  /** ID of the starting scene */
-  startSceneId: string;
-  /** All scenes in the adventure, keyed by scene ID */
-  scenes: Record<string, GameScene>;
-}
-
-// ============================================================================
 // NEW STRUCTURED GAME PLAN SYSTEM
 // ============================================================================
 
@@ -111,6 +56,7 @@ export type Condition = {
   lacksItems?: string[];
   flagsTrue?: string[];
   flagsFalse?: string[];
+  minCoins?: number; // minimum number of coins required
 };
 
 /**
@@ -120,6 +66,8 @@ export type Effects = {
   giveItems?: string[];
   takeItems?: string[];
   setFlags?: Record<string, boolean>;
+  giveCoins?: number; // number of coins to give
+  takeCoins?: number; // number of coins to take
 };
 
 /**
@@ -188,4 +136,50 @@ export type TextNode = {
     success?: { setState: Record<string, unknown> };
     failure?: { setState: Record<string, unknown> };
   }>;
+};
+
+// ============================================================================
+// LEGACY ADVENTURE GRAPH SYSTEM (for backward compatibility)
+// ============================================================================
+
+/**
+ * Game action in the legacy adventure graph system
+ */
+export type GameAction = {
+  id: string;
+  description: string;
+  targetSceneId: string;
+  requiredItem?: string;
+};
+
+/**
+ * Game scene in the legacy adventure graph system
+ */
+export type GameScene = {
+  id: string;
+  description: string;
+  actions: GameAction[];
+  itemToCollect?: string;
+  isWinState: boolean;
+  isLoseState: boolean;
+};
+
+/**
+ * Player state in the legacy adventure graph system
+ */
+export type PlayerState = {
+  currentSceneId: string;
+  inventory: string[];
+  visitedScenes: string[];
+};
+
+/**
+ * Adventure graph - the legacy text adventure structure
+ */
+export type AdventureGraph = {
+  id: string;
+  title: string;
+  startSceneId: string;
+  scenes: Record<string, GameScene>;
+  intro?: string;
 };

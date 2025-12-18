@@ -14,6 +14,9 @@ import { pipe, switchMap, tap, catchError, of } from 'rxjs';
 type PlayerStateValue = boolean | number | string | null | undefined;
 type PlayerState = Record<string, PlayerStateValue>;
 
+// Special handling for coins - they use numeric quantities instead of boolean
+const COIN_ITEM_ID = 'coin';
+
 interface GameState {
   textNodes: TextNode[];
   originalTextNodes: TextNode[]; // Store initial graph for restart
@@ -148,7 +151,10 @@ export const GameStore = signalStore(
       const ff = (conditions.flagsFalse ?? []).every(
         (f: string) => !playerState[f]
       );
-      return has && lacks && ft && ff;
+      // Special handling for coin quantity requirements
+      const hasEnoughCoins = conditions.minCoins === undefined ||
+        (typeof playerState[COIN_ITEM_ID] === 'number' && playerState[COIN_ITEM_ID] >= conditions.minCoins);
+      return has && lacks && ft && ff && hasEnoughCoins;
     };
 
     // Private helper to get filtered available options
@@ -267,6 +273,27 @@ export const GameStore = signalStore(
           currentNode,
           playerState
         );
+        // Add bounds checking to prevent invalid option indices
+        if (optionIndex < 0 || optionIndex >= allAvailableOptions.length) {
+          console.error('🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨', {
+            optionIndex,
+            availableOptionsLength: allAvailableOptions.length,
+            allAvailableOptions,
+            currentNodeId: store.currentNodeId(),
+            playerState: store.playerState(),
+          });
+           
+          // Log additional debugging information
+          console.error('Current node options:', {
+            currentNodeId: store.currentNodeId(),
+            availableOptionsLength: allAvailableOptions.length,
+            allAvailableOptions,
+          });
+           
+          // Early return to prevent accessing invalid array index
+          return;
+        }
+
         const selectedOption = allAvailableOptions[optionIndex];
 
         if (!selectedOption) {
@@ -295,6 +322,15 @@ export const GameStore = signalStore(
         if (selectedOption.success && selectedOption.failure) {
           if (_evaluateConditions(selectedOption.requires, playerState)) {
             newState = { ...newState, ...selectedOption.success.setState } as PlayerState;
+            // Handle coin quantities in success effects
+            if (selectedOption.success.setState?.['giveCoins']) {
+              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
+              newState[COIN_ITEM_ID] = currentCoins + (selectedOption.success.setState['giveCoins'] as number);
+            }
+            if (selectedOption.success.setState?.['takeCoins']) {
+              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
+              newState[COIN_ITEM_ID] = Math.max(0, currentCoins - (selectedOption.success.setState['takeCoins'] as number));
+            }
             // Check if success sets gameWon or bossDefeated flags
             if (
               selectedOption.success.setState?.['gameWon'] === true ||
@@ -304,6 +340,15 @@ export const GameStore = signalStore(
             }
           } else {
             newState = { ...newState, ...selectedOption.failure.setState } as PlayerState;
+            // Handle coin quantities in failure effects
+            if (selectedOption.failure.setState?.['giveCoins']) {
+              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
+              newState[COIN_ITEM_ID] = currentCoins + (selectedOption.failure.setState['giveCoins'] as number);
+            }
+            if (selectedOption.failure.setState?.['takeCoins']) {
+              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
+              newState[COIN_ITEM_ID] = Math.max(0, currentCoins - (selectedOption.failure.setState['takeCoins'] as number));
+            }
             // Check if failure sets gameLost flag
             if (selectedOption.failure.setState?.['gameLost'] === true) {
               gameLostFlag = true;
@@ -312,6 +357,15 @@ export const GameStore = signalStore(
         } else if (selectedOption.setState) {
           // Legacy logic
           newState = { ...newState, ...selectedOption.setState } as PlayerState;
+          // Handle coin quantities in legacy effects
+          if (selectedOption.setState?.['giveCoins']) {
+            const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
+            newState[COIN_ITEM_ID] = currentCoins + (selectedOption.setState['giveCoins'] as number);
+          }
+          if (selectedOption.setState?.['takeCoins']) {
+            const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
+            newState[COIN_ITEM_ID] = Math.max(0, currentCoins - (selectedOption.setState['takeCoins'] as number));
+          }
         }
 
         const nextRoomId = selectedOption.nextText;
@@ -415,9 +469,17 @@ export const GameStore = signalStore(
        */
       getCollectedItems: (): string[] => {
         const state = store.playerState();
-        return KNOWN_ITEMS.filter((item) => state[item.id] === true).map(
-          (item) => item.name
-        );
+        return KNOWN_ITEMS.filter((item) =>
+          item.id !== COIN_ITEM_ID && state[item.id] === true
+        ).map((item) => item.name);
+      },
+      
+      /**
+       * Get coin count from player state
+       */
+      getCoinCount: (): number => {
+        const state = store.playerState();
+        return typeof state[COIN_ITEM_ID] === 'number' ? state[COIN_ITEM_ID] : 0;
       },
     };
   })
