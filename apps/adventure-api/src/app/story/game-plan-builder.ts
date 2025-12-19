@@ -212,6 +212,23 @@ export class GamePlanBuilder {
   }
 
   /**
+   * Add state-dependent changes to a room
+   */
+  addStatefulChange(
+    roomId: number,
+    change: NonNullable<Room['statefulChanges']>[number]
+  ): this {
+    const room = this.rooms.find((r) => r.id === roomId);
+    if (!room) throw new Error(`Room ${roomId} not found`);
+
+    if (!room.statefulChanges) {
+      room.statefulChanges = [];
+    }
+    room.statefulChanges.push(change);
+    return this;
+  }
+
+  /**
    * Build the final GamePlan
    */
   build(): GamePlan {
@@ -288,6 +305,7 @@ export class GamePlanBuilder {
     builder.addFlag('bossDefeated');
     builder.addFlag('gameWon');
     builder.addFlag('gameLost');
+    builder.addFlag('chest-opened');
 
     const allRoomIds = builder.rooms.map((r) => r.id);
     if (allRoomIds.length === 0) {
@@ -495,6 +513,13 @@ export class GamePlanBuilder {
             message: 'The chest remains locked. You need a key to open it.',
           },
         },
+      });
+
+      // Add stateful change for when the chest is open
+      builder.addStatefulChange(chestRoomId, {
+        requires: { flagsTrue: ['chest-opened'] },
+        text: 'The chest is open and empty. Whatever was inside is gone now.',
+        options: [], // Remove all options
       });
     }
 

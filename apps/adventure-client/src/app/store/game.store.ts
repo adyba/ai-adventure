@@ -1,4 +1,4 @@
-import { inject, computed } from '@angular/core';
+import { inject, computed, Signal } from '@angular/core';
 import {
   signalStore,
   withState,
@@ -6,7 +6,7 @@ import {
   patchState,
   withComputed,
 } from '@ngrx/signals';
-import { TextNode, Dir } from '@adventure/data-transfer-objects';
+import { TextNode, Dir, Condition } from '@adventure/data-transfer-objects';
 import { ApiService } from '../services/api.service';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { pipe, switchMap, tap, catchError, of } from 'rxjs';
@@ -30,6 +30,7 @@ interface GameState {
   gameLost: boolean;
   gameWon: boolean;
   merchantInventory: Record<string, number>; // Merchant's limited stock (e.g., { rustyKey: 1, coin: 2 })
+  lastOutcome: string | null; // To display result of conditional actions
 }
 
 const detectGridSize = (textNodes: TextNode[]): number => {
@@ -95,6 +96,7 @@ const initialState: GameState = {
   gameLost: false,
   gameWon: false,
   merchantInventory: {}, // Empty initially, populated from API
+  lastOutcome: null,
 };
 
 const KNOWN_ITEMS = [
@@ -151,11 +153,6 @@ function getFilteredOptions(
   merchantInventory: Record<string, number>
 ): Array<TextNode['options'][number]> {
   const storyOptions = currentNode.options.filter((opt) => {
-    // If it's a conditional action, always show it.
-    if (opt.success && opt.failure) {
-      return true;
-    }
-
     // Filter trade options based on merchant inventory
     if (opt.action?.type === 'trade') {
       const isPlayerBuying = opt.action.getItemId !== 'coin';
@@ -195,6 +192,9 @@ function getFilteredOptions(
   return [...storyOptions];
 }
 
+// Define the full type of the GameStore for explicit typing within withComputed
+// This was causing issues, letting TypeScript infer the type is better.
+
 export const GameStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
@@ -211,17 +211,49 @@ export const GameStore = signalStore(
     }),
     // Move availableOptions to computed for reactivity
     availableOptions: computed<Array<TextNode['options'][number]>>(() => {
-      const currentNode = store
+      // Workaround for withComputed dependency issue: re-calculate currentScene logic here
+      const node = store
         .textNodes()
-        .find((node: TextNode) => node.id === store.currentNodeId());
-      if (!currentNode) return [];
+        .find((n: TextNode) => n.id === store.currentNodeId());
+      if (!node) return [];
 
       const playerState = store.playerState();
+      const statefulMatch = node.statefulChanges?.find((st) =>
+        evaluateConditions(st.requires, playerState)
+      );
+
+      const currentScene = statefulMatch ? { ...node, ...statefulMatch } : node;
+      // End of workaround
+
       return getFilteredOptions(
-        currentNode,
+        currentScene,
         playerState,
         store.merchantInventory()
       );
+    }),
+    currentNode: computed(() => {
+      const node = store
+        .textNodes()
+        .find((node: TextNode) => node.id === store.currentNodeId());
+      return node;
+    }),
+    currentScene: computed(() => {
+      const node = store
+        .textNodes()
+        .find((n: TextNode) => n.id === store.currentNodeId());
+      if (!node) return undefined;
+
+      const playerState = store.playerState();
+      const statefulMatch = node.statefulChanges?.find((st) =>
+        evaluateConditions(st.requires, playerState)
+      );
+
+      if (statefulMatch) {
+        // If a stateful change matches, merge its properties (text, options)
+        return { ...node, ...statefulMatch };
+      }
+
+      return node;
     }),
   })),
   withMethods((store, apiService = inject(ApiService)) => {
@@ -255,6 +287,7 @@ export const GameStore = signalStore(
               gameLost: false,
               gameWon: false,
               merchantInventory: merchantInventory || {}, // Task 2.2: Initialize from backend
+              lastOutcome: null,
             });
             return of(void 0);
           }),
@@ -293,6 +326,7 @@ export const GameStore = signalStore(
           gameLost: false,
           gameWon: false,
           merchantInventory: {}, // Task 2.3: Reset on restart
+          lastOutcome: null,
         });
       },
 
@@ -358,75 +392,96 @@ export const GameStore = signalStore(
         let newState = { ...playerState };
         let gameLostFlag = false;
         let gameWonFlag = false;
+        let outcomeMessage: string | null = null;
 
         // New conditional logic
-        if (selectedOption.success && selectedOption.failure) {
+        if (selectedOption.success || selectedOption.failure) {
           if (evaluateConditions(selectedOption.requires, playerState)) {
-            newState = {
-              ...newState,
-              ...selectedOption.success.setState,
-            } as PlayerState;
-            // Handle coin quantities in success effects
-            if (selectedOption.success.setState?.['giveCoins']) {
-              const currentCoins =
-                typeof newState[COIN_ITEM_ID] === 'number'
-                  ? newState[COIN_ITEM_ID]
-                  : 0;
-              newState[COIN_ITEM_ID] =
-                currentCoins +
-                (selectedOption.success.setState['giveCoins'] as number);
-            }
-            if (selectedOption.success.setState?.['takeCoins']) {
-              const currentCoins =
-                typeof newState[COIN_ITEM_ID] === 'number'
-                  ? newState[COIN_ITEM_ID]
-                  : 0;
-              newState[COIN_ITEM_ID] = Math.max(
-                0,
-                currentCoins -
-                  (selectedOption.success.setState['takeCoins'] as number)
-              );
-            }
-            // Check if success sets gameWon or bossDefeated flags
-            if (
-              selectedOption.success.setState?.['gameWon'] === true ||
-              selectedOption.success.setState?.['bossDefeated'] === true
-            ) {
-              gameWonFlag = true;
-            }
-            if (selectedOption.success.text) {
-              console.log(`💬 OUTCOME: ${selectedOption.success.text}`);
-              // We could also add a temporary UI notification here
+            if (selectedOption.success) {
+              const successState = selectedOption.success.setState;
+              // Apply state changes, handling item removal via `delete`
+              for (const key in successState) {
+                if (successState[key] === false) {
+                  delete newState[key];
+                } else {
+                  newState[key] = successState[key] as PlayerStateValue;
+                }
+              }
+
+              // Handle coin quantities in success effects
+              if (selectedOption.success.setState?.['giveCoins']) {
+                const currentCoins =
+                  typeof newState[COIN_ITEM_ID] === 'number'
+                    ? newState[COIN_ITEM_ID]
+                    : 0;
+                newState[COIN_ITEM_ID] =
+                  currentCoins +
+                  (selectedOption.success.setState['giveCoins'] as number);
+              }
+              if (selectedOption.success.setState?.['takeCoins']) {
+                const currentCoins =
+                  typeof newState[COIN_ITEM_ID] === 'number'
+                    ? newState[COIN_ITEM_ID]
+                    : 0;
+                newState[COIN_ITEM_ID] = Math.max(
+                  0,
+                  currentCoins -
+                    (selectedOption.success.setState['takeCoins'] as number)
+                );
+              }
+              // Check if success sets gameWon or bossDefeated flags
+              if (
+                selectedOption.success.setState?.['gameWon'] === true ||
+                selectedOption.success.setState?.['bossDefeated'] === true
+              ) {
+                gameWonFlag = true;
+              }
+              if (selectedOption.success.text) {
+                outcomeMessage = selectedOption.success.text;
+                console.log(`💬 OUTCOME: ${outcomeMessage}`);
+              }
             }
           } else {
-            newState = {
-              ...newState,
-              ...selectedOption.failure.setState,
-            } as PlayerState;
-            // Handle coin quantities in failure effects
-            if (selectedOption.failure.setState?.['giveCoins']) {
-              const currentCoins =
-                typeof newState[COIN_ITEM_ID] === 'number'
-                  ? newState[COIN_ITEM_ID]
-                  : 0;
-              newState[COIN_ITEM_ID] =
-                currentCoins +
-                (selectedOption.failure.setState['giveCoins'] as number);
-            }
-            if (selectedOption.failure.setState?.['takeCoins']) {
-              const currentCoins =
-                typeof newState[COIN_ITEM_ID] === 'number'
-                  ? newState[COIN_ITEM_ID]
-                  : 0;
-              newState[COIN_ITEM_ID] = Math.max(
-                0,
-                currentCoins -
-                  (selectedOption.failure.setState['takeCoins'] as number)
-              );
-            }
-            // Check if failure sets gameLost flag
-            if (selectedOption.failure.setState?.['gameLost'] === true) {
-              gameLostFlag = true;
+            if (selectedOption.failure) {
+              const failureState = selectedOption.failure.setState;
+              // Apply state changes, handling item removal via `delete`
+              for (const key in failureState) {
+                if (failureState[key] === false) {
+                  delete newState[key];
+                } else {
+                  newState[key] = failureState[key] as PlayerStateValue;
+                }
+              }
+
+              // Handle coin quantities in failure effects
+              if (selectedOption.failure.setState?.['giveCoins']) {
+                const currentCoins =
+                  typeof newState[COIN_ITEM_ID] === 'number'
+                    ? newState[COIN_ITEM_ID]
+                    : 0;
+                newState[COIN_ITEM_ID] =
+                  currentCoins +
+                  (selectedOption.failure.setState['giveCoins'] as number);
+              }
+              if (selectedOption.failure.setState?.['takeCoins']) {
+                const currentCoins =
+                  typeof newState[COIN_ITEM_ID] === 'number'
+                    ? newState[COIN_ITEM_ID]
+                    : 0;
+                newState[COIN_ITEM_ID] = Math.max(
+                  0,
+                  currentCoins -
+                    (selectedOption.failure.setState['takeCoins'] as number)
+                );
+              }
+              // Check if failure sets gameLost flag
+              if (selectedOption.failure.setState?.['gameLost'] === true) {
+                gameLostFlag = true;
+              }
+              if (selectedOption.failure.text) {
+                outcomeMessage = selectedOption.failure.text;
+                console.log(`💬 OUTCOME: ${outcomeMessage}`);
+              }
             }
           }
         } else if (selectedOption.action?.type === 'trade') {
@@ -538,6 +593,7 @@ export const GameStore = signalStore(
 
         // Keep playerState.roomId consistent for UI/debug purposes.
         newState = { ...newState, roomId: nextRoomId };
+        console.log('DEBUG: selectOption - Final newState before patch:', newState);
 
         patchState(store, {
           currentNodeId: nextRoomId,
@@ -545,6 +601,7 @@ export const GameStore = signalStore(
           visitedRooms,
           gameLost: gameLostFlag,
           gameWon: gameWonFlag,
+          lastOutcome: outcomeMessage,
         });
       },
 
@@ -592,6 +649,7 @@ export const GameStore = signalStore(
           currentNodeId: nextNodeId,
           playerState: newState,
           visitedRooms,
+          lastOutcome: null,
         });
       },
 

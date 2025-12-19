@@ -17,9 +17,9 @@
 
   <div class="game-layout">
     <div class="main-content">
-      @if (gameStore.getCurrentNode()) {
+      @if (gameStore.currentScene()) {
       <app-scene-display
-        [scene]="gameStore.getCurrentNode()!"
+        [scene]="gameStore.currentScene()!"
         [inventory]="gameStore.getCollectedItems()"
         [availableOptions]="gameStore.availableOptions()"
         (actionSelected)="gameStore.selectOption($event)"

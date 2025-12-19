@@ -14,7 +14,7 @@ import { CommonModule } from '@angular/common';
           <div class="items-section">
             <h3 class="section-title">Items</h3>
             <ul class="item-list">
-              @for (item of items(); track item) {
+              @for (item of items(); track $index) {
               <li class="item">
                 <span class="item-icon">📦</span>
                 <span class="item-name">{{ item }}</span>

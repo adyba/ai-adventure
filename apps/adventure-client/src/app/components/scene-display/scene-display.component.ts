@@ -1,9 +1,11 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { TextNode } from '@adventure/data-transfer-objects';
 
 @Component({
   selector: 'app-scene-display',
   standalone: true,
+  imports: [CommonModule],
   template: `
     <div class="scene-container">
       <div class="scene-description">

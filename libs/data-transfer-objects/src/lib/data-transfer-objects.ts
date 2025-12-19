@@ -107,6 +107,11 @@ export type Room = {
 
   // Text is generated later (Step B) and MUST NOT introduce new interactables
   text?: string;
+  statefulChanges?: Array<{
+    requires: Condition;
+    text?: string;
+    options?: Option[];
+  }>;
 
   options: Option[];
 };
@@ -129,6 +134,11 @@ export type GamePlan = {
 export type TextNode = {
   id: number;
   text: string;
+  statefulChanges?: Array<{
+    requires: Condition;
+    text?: string;
+    options?: Array<TextNode['options'][number]>;
+  }>;
   exits?: Partial<Record<Dir, number>>; // Optional exits from this node
   options: Array<{
     text: string;

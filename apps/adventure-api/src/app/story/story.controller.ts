@@ -34,6 +34,7 @@ export class StoryController {
   async generateNewAdventure(): Promise<AdventureGraph> {
     try {
       const adventureGraph = await this.storyService.generateAdventureGraph();
+      console.log(adventureGraph);
       return adventureGraph;
     } catch (error) {
       throw new Error(

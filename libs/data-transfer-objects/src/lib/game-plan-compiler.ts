@@ -1,4 +1,10 @@
-import type { GamePlan, TextNode, Effects } from './data-transfer-objects';
+import type {
+  GamePlan,
+  TextNode,
+  Effects,
+  Room,
+  Option,
+} from './data-transfer-objects';
 
 /**
  * Convert a condition object to a runtime function
@@ -19,18 +25,18 @@ function effectsToSetState(e?: Effects): Record<string, unknown> | undefined {
 export function compileToTextNodes(plan: GamePlan): TextNode[] {
   const nodes: TextNode[] = [];
 
-  for (const room of plan.rooms) {
-    const text = room.text ?? `You are in room (${room.x},${room.y}).`;
-
-    const options = room.options.map((opt) => {
+  // Helper to compile options for a given room
+  const compileOptions = (
+    options: Option[],
+    room: Room
+  ): TextNode['options'] => {
+    return options.map((opt) => {
       let nextText = room.id; // default: stay in the same room node
 
-      // Check if effects is conditional (success/failure) format
       const isConditional =
         opt.effects && 'success' in opt.effects && 'failure' in opt.effects;
 
       if (isConditional) {
-        // Handle conditional effects
         const conditionalEffects = opt.effects as {
           success: Effects;
           failure: Effects;
@@ -40,7 +46,6 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
         const failureState =
           effectsToSetState(conditionalEffects.failure) ?? {};
 
-        // Handle move action for success path
         if (opt.action.type === 'move') {
           const destId = room.exits[opt.action.dir];
           nextText = destId ?? room.id;
@@ -48,7 +53,6 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
           failureState['roomId'] = nextText;
         }
 
-        // Handle take action for success path
         if (opt.action.type === 'take') {
           successState[opt.action.itemId] = true;
         }
@@ -56,7 +60,7 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
         return {
           text: opt.label,
           nextText,
-          action: opt.action, // Pass through action for conditional effects
+          action: opt.action,
           ...(opt.requires ? { requires: opt.requires } : {}),
           success: {
             setState: successState,
@@ -72,7 +76,6 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
           },
         };
       } else {
-        // Handle simple effects (legacy)
         const setState: Record<string, unknown> = {
           ...(effectsToSetState(opt.effects as Effects | undefined) ?? {}),
         };
@@ -84,22 +87,37 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
         }
 
         if (opt.action.type === 'take') {
-          // Taking also sets the item true even if effects omitted (safety)
           setState[opt.action.itemId] = true;
         }
 
         return {
           text: opt.label,
           nextText,
-          action: opt.action, // Pass through action for trade logic
-          effects: opt.effects as Effects | undefined, // Pass through effects for coin updates
+          action: opt.action,
+          effects: opt.effects as Effects | undefined,
           ...(Object.keys(setState).length ? { setState } : {}),
           ...(opt.requires ? { requires: opt.requires } : {}),
         };
       }
     });
+  };
 
-    nodes.push({ id: room.id, text, options, exits: room.exits });
+  for (const room of plan.rooms) {
+    const text = room.text ?? `You are in room (${room.x},${room.y}).`;
+    const options = compileOptions(room.options, room);
+
+    const statefulChanges = room.statefulChanges?.map((change) => ({
+      ...change,
+      options: change.options ? compileOptions(change.options, room) : undefined,
+    }));
+
+    nodes.push({
+      id: room.id,
+      text,
+      options,
+      exits: room.exits,
+      statefulChanges,
+    });
   }
 
   return nodes;

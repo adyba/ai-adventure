@@ -23,6 +23,7 @@ describe('App', () => {
       getCurrentNode: jest
         .fn()
         .mockReturnValue({ id: 11, text: 'mock scene', options: [] }),
+      currentScene: signal({ id: 11, text: 'mock scene', options: [] }),
       availableOptions: jest.fn().mockReturnValue([]),
       getCurrentPosition: jest.fn().mockReturnValue({ x: 0, y: 0 }),
       getCollectedItems: jest.fn().mockReturnValue([]),

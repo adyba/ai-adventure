@@ -440,6 +440,46 @@ I want the merchant to have limited inventory that changes based on our trades,
 8. **Given** the merchant has insufficient coins for a sell transaction, **when** I view trade options, **then** sell options requiring more coins than the merchant has should be disabled or hidden.
 9. **Given** I move to a different room and return to the merchant, **when** I view trade options, **then** the merchant's inventory should reflect previous transactions (state persists).
 
+### Story 2.16: Golden Token as Premium Tradeable
+
+**Dependencies:** Story 2.14 (Merchant Trading System) MUST be complete. Story 2.15 (Merchant Inventory State) MUST be complete.
+
+**As a Player,**
+I want the "gold coin" collectible to be clearly distinct from regular currency and tradeable for premium value,
+**So that** I understand its purpose and can make strategic trading decisions.
+
+**Acceptance Criteria:**
+
+1. **Given** the game contains a collectible item, **when** it is named "goldCoin," **then** it should be renamed to "goldenToken" (or similar non-currency name) throughout the codebase to avoid confusion with regular coins.
+2. **Given** I find a golden token in the adventure, **when** I collect it, **then** it should be added to my inventory as a collectible item, NOT directly to my coin count.
+3. **Given** I visit the merchant with a golden token in my inventory, **when** I view trade options, **then** I should see a "Sell Golden Token" option.
+4. **Given** I sell a golden token to the merchant, **when** the trade completes, **then** I should receive 2 regular coins (premium value).
+5. **Given** merchant inventory tracking is implemented, **when** I sell a golden token, **then** the merchant's inventory should increase by 1 golden token and decrease by 2 coins.
+6. **Given** the rename is complete, **when** I run all existing tests, **then** they should pass with the new "goldenToken" naming.
+7. **Given** the premium trade is implemented, **when** I run tests, **then** there should be comprehensive test coverage validating golden token trades for 2 coins.
+
+### Story 2.17: Treasure Chest Mechanic
+
+**Dependencies:** Story 2.16 (Golden Token as Premium Tradeable) SHOULD be complete before starting this story (for golden nugget/token naming consistency).
+
+**As a Player,**
+I want to discover a locked treasure chest that requires a key to open and contains random valuable loot,
+**So that** I experience risk/reward tension and strategic resource management.
+
+**Acceptance Criteria:**
+
+1. **Given** a new adventure is generated, **when** the backend creates the adventure graph, **then** exactly one room should contain a locked treasure chest.
+2. **Given** a chest is initialized, **when** the backend generates its contents, **then** it should randomly select one of three outcomes: empty, golden nugget (goldenToken), or magic gem.
+3. **Given** the chest contains a collectible item (golden nugget or magic gem), **when** the adventure is generated, **then** that specific item should NOT appear as a collectible in any other room (chest loot is exclusive).
+4. **Given** the player encounters a locked chest, **when** they view available actions AND possess any key item (rustyKey, goldenKey, etc.), **then** they should see an "Open the chest" action.
+5. **Given** the player does NOT possess a key, **when** they view available actions at the chest, **then** the "Open the chest" action should be disabled or hidden (requirements not met).
+6. **Given** the player opens a chest with a key, **when** the action executes, **then** the key should be consumed (removed from inventory) regardless of chest contents.
+7. **Given** the chest was empty, **when** the player opens it, **then** they should see a message like "The chest was empty" or "The chest has been robbed before" with no item reward.
+8. **Given** the chest contains a golden nugget, **when** the player opens it, **then** they should receive the golden nugget in their inventory and see a "Take golden nugget" result message.
+9. **Given** the chest contains a magic gem, **when** the player opens it, **then** they should receive the magic gem in their inventory and see a "Take magic gem" result message.
+10. **Given** a chest has been opened, **when** the player views the chest room again, **then** the chest should show as already opened with no further interaction options.
+11. **Given** chest loot items are exclusive to the chest, **when** the player visits the merchant, **then** both golden nugget and magic gem should still be available for purchase regardless of chest contents.
+
 ## Epic 3: AI-Enhanced Experience
 
 Players experience dynamic AI-generated content that enhances the adventure with flavor text, hints, and UI enhancements.

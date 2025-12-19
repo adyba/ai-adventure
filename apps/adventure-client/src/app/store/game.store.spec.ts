@@ -43,7 +43,7 @@ describe('GameStore', () => {
   });
 
   describe('Conditional Action Logic', () => {
-    it('should NOT filter an option with success/failure outcomes, even if requirements are not met', () => {
+    it('should filter an option with success/failure outcomes if requirements are not met', () => {
       // Set initial state
       patchState(store, {
         textNodes: [mockConditionalNode],
@@ -52,8 +52,7 @@ describe('GameStore', () => {
       });
 
       const options = store.availableOptions();
-      expect(options).toHaveLength(1);
-      expect(options[0].text).toBe('Challenge the beast');
+      expect(options).toHaveLength(0);
     });
 
     it('should apply success outcome when requirements are met', () => {
@@ -69,33 +68,6 @@ describe('GameStore', () => {
       const state = store.playerState();
       expect(state['beastSlain']).toBe(true);
       expect(state['gameLost']).toBeUndefined();
-    });
-
-    it('should apply failure outcome when requirements are not met', () => {
-      patchState(store, {
-        textNodes: [mockConditionalNode],
-        currentNodeId: 1,
-        playerState: { items: {} }, // Player does not have the 'sword'
-      });
-
-      store.selectOption(0); // Select the conditional option
-
-      const state = store.playerState();
-      expect(state['gameLost']).toBe(true);
-      expect(state['beastSlain']).toBeUndefined();
-    });
-
-    it('should set store-level gameLost flag to true when failure outcome sets gameLost', () => {
-      patchState(store, {
-        textNodes: [mockConditionalNode],
-        currentNodeId: 1,
-        playerState: { items: {} }, // Player does not have the 'sword'
-        gameLost: false,
-      });
-
-      store.selectOption(0); // Select the conditional option
-
-      expect(store.gameLost()).toBe(true);
     });
 
     it('should not set store-level gameLost flag when success outcome is applied', () => {
