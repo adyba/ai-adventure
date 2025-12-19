@@ -29,10 +29,7 @@ describe('GameStore', () => {
     };
 
     TestBed.configureTestingModule({
-      providers: [
-        GameStore,
-        { provide: ApiService, useValue: apiServiceMock },
-      ],
+      providers: [GameStore, { provide: ApiService, useValue: apiServiceMock }],
     });
 
     store = TestBed.inject(GameStore);
@@ -131,7 +128,9 @@ describe('GameStore', () => {
     describe('selectOption bounds checking', () => {
       it('should handle invalid option index gracefully', () => {
         // Mock console.error to capture the error
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleErrorSpy = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {});
 
         // Set up a node with only 1 option
         patchState(store, {
@@ -144,7 +143,10 @@ describe('GameStore', () => {
         store.selectOption(999); // Invalid index
 
         // Verify that console.error was called with the expected error message
-        expect(consoleErrorSpy).toHaveBeenCalledWith('🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨', expect.any(Object));
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          '🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨',
+          expect.any(Object)
+        );
 
         // Verify that the game state was not changed
         expect(store.currentNodeId()).toBe(1); // Should still be at the same node
@@ -154,7 +156,9 @@ describe('GameStore', () => {
 
       it('should handle negative option index gracefully', () => {
         // Mock console.error to capture the error
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+        const consoleErrorSpy = jest
+          .spyOn(console, 'error')
+          .mockImplementation(() => {});
 
         // Set up a node with only 1 option
         patchState(store, {
@@ -167,12 +171,182 @@ describe('GameStore', () => {
         store.selectOption(-1); // Invalid index
 
         // Verify that console.error was called with the expected error message
-        expect(consoleErrorSpy).toHaveBeenCalledWith('🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨', expect.any(Object));
+        expect(consoleErrorSpy).toHaveBeenCalledWith(
+          '🚨 INVALID OPTION INDEX - OUT OF BOUNDS 🚨',
+          expect.any(Object)
+        );
 
         // Verify that the game state was not changed
         expect(store.currentNodeId()).toBe(1); // Should still be at the same node
 
         consoleErrorSpy.mockRestore();
+      });
+    });
+
+    describe('Merchant Trading System', () => {
+      const mockMerchantNode: TextNode = {
+        id: 22,
+        text: 'A merchant offers trades',
+        options: [
+          {
+            text: 'Buy rusty key (1 coin)',
+            nextText: 22,
+            action: {
+              type: 'trade',
+              npcId: 'merchant',
+              giveItemId: 'coin',
+              getItemId: 'rustyKey',
+            },
+            requires: { minCoins: 1 },
+            effects: { giveItems: ['rustyKey'], takeCoins: 1 },
+          },
+          {
+            text: 'Sell torch (1 coin)',
+            nextText: 22,
+            action: {
+              type: 'trade',
+              npcId: 'merchant',
+              giveItemId: 'torch',
+              getItemId: 'coin',
+            },
+            requires: { hasItems: ['torch'] },
+            effects: { giveCoins: 1, takeItems: ['torch'] },
+          },
+          {
+            text: 'Buy magic gem (3 coins)',
+            nextText: 22,
+            action: {
+              type: 'trade',
+              npcId: 'merchant',
+              giveItemId: 'coin',
+              getItemId: 'magicGem',
+            },
+            requires: { minCoins: 3 },
+            effects: { giveItems: ['magicGem'], takeCoins: 3 },
+          },
+          {
+            text: 'Sell magic gem (3 coins)',
+            nextText: 22,
+            action: {
+              type: 'trade',
+              npcId: 'merchant',
+              giveItemId: 'magicGem',
+              getItemId: 'coin',
+            },
+            requires: { hasItems: ['magicGem'] },
+            effects: { giveCoins: 3, takeItems: ['magicGem'] },
+          },
+        ],
+      };
+
+      // Task 4.1: Buy item with sufficient coins
+      it('should buy rustyKey with 1 coin', () => {
+        patchState(store, {
+          textNodes: [mockMerchantNode],
+          currentNodeId: 22,
+          playerState: { coin: 1 },
+          merchantInventory: { rustyKey: 1, coin: 2 },
+        });
+        store.selectOption(0); // Buy rustyKey
+        expect(store.playerState()['rustyKey']).toBe(true);
+        expect(store.getCoinCount()).toBe(0);
+      });
+
+      // Task 4.2: Buy item with insufficient coins (validation)
+      it('should hide magicGem buy option when player has < 3 coins', () => {
+        patchState(store, {
+          textNodes: [mockMerchantNode],
+          currentNodeId: 22,
+          playerState: { coin: 2 }, // Not enough for magicGem
+          merchantInventory: { magicGem: 1, coin: 2 },
+        });
+        const options = store.getAvailableOptions();
+        // magicGem buy option requires 3 coins, so it should be filtered out
+        const magicGemBuyOption = options.find((o) =>
+          o.text?.includes('Buy magic gem')
+        );
+        expect(magicGemBuyOption).toBeUndefined();
+      });
+
+      // Task 4.3: Sell item when player has it
+      it('should sell torch for 1 coin', () => {
+        patchState(store, {
+          textNodes: [mockMerchantNode],
+          currentNodeId: 22,
+          playerState: { coin: 0, torch: true },
+          merchantInventory: { coin: 2 },
+        });
+        store.selectOption(0); // Sell torch (first available option after filtering)
+        expect(store.playerState()['torch']).toBeUndefined();
+        expect(store.getCoinCount()).toBe(1);
+      });
+
+      // Task 4.4: Sell item when player doesn't have it (validation)
+      it('should hide sell options when player lacks item', () => {
+        patchState(store, {
+          textNodes: [mockMerchantNode],
+          currentNodeId: 22,
+          playerState: { coin: 0 }, // No items
+          merchantInventory: { coin: 2 },
+        });
+        const options = store.getAvailableOptions();
+        // All sell options require items, should be filtered out
+        const sellOptions = options.filter((o) => o.text?.includes('Sell'));
+        expect(sellOptions).toHaveLength(0);
+      });
+
+      // Task 4.5: MagicGem premium pricing - buy
+      it('should buy magicGem for 3 coins', () => {
+        patchState(store, {
+          textNodes: [mockMerchantNode],
+          currentNodeId: 22,
+          playerState: { coin: 3 },
+          merchantInventory: { magicGem: 1, coin: 2 },
+        });
+        // Find magicGem buy option index
+        const options = store.getAvailableOptions();
+        const magicGemIndex = options.findIndex((o) =>
+          o.text?.includes('Buy magic gem')
+        );
+        store.selectOption(magicGemIndex);
+        expect(store.playerState()['magicGem']).toBe(true);
+        expect(store.getCoinCount()).toBe(0);
+      });
+
+      // Task 4.5: MagicGem premium pricing - sell
+      it('should sell magicGem for 3 coins', () => {
+        patchState(store, {
+          textNodes: [mockMerchantNode],
+          currentNodeId: 22,
+          playerState: { coin: 0, magicGem: true },
+          merchantInventory: { coin: 3 },
+        });
+        const options = store.getAvailableOptions();
+        const sellMagicGemIndex = options.findIndex((o) =>
+          o.text?.includes('Sell magic gem')
+        );
+        store.selectOption(sellMagicGemIndex);
+        expect(store.playerState()['magicGem']).toBeUndefined();
+        expect(store.getCoinCount()).toBe(3);
+      });
+
+      // Task 5.3: Player starts with 1 coin on init
+      it('should initialize player with 1 coin', (done) => {
+        store.initializeGame();
+        setTimeout(() => {
+          expect(store.getCoinCount()).toBe(1);
+          done();
+        }, 100);
+      });
+
+      // Task 5.3: Player starts with 1 coin on restart
+      it('should restart player with 1 coin', () => {
+        patchState(store, {
+          originalTextNodes: [mockMerchantNode],
+          playerState: { coin: 0 }, // Spent all coins
+        });
+        store.restartCurrentAdventure();
+        expect(store.getCoinCount()).toBe(1);
       });
     });
   });

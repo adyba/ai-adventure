@@ -29,6 +29,7 @@ interface GameState {
   error: string | null;
   gameLost: boolean;
   gameWon: boolean;
+  merchantInventory: Record<string, number>; // Merchant's limited stock (e.g., { rustyKey: 1, coin: 2 })
 }
 
 const detectGridSize = (textNodes: TextNode[]): number => {
@@ -93,6 +94,7 @@ const initialState: GameState = {
   error: null,
   gameLost: false,
   gameWon: false,
+  merchantInventory: {}, // Empty initially, populated from API
 };
 
 const KNOWN_ITEMS = [
@@ -152,20 +154,42 @@ export const GameStore = signalStore(
         (f: string) => !playerState[f]
       );
       // Special handling for coin quantity requirements
-      const hasEnoughCoins = conditions.minCoins === undefined ||
-        (typeof playerState[COIN_ITEM_ID] === 'number' && playerState[COIN_ITEM_ID] >= conditions.minCoins);
+      const hasEnoughCoins =
+        conditions.minCoins === undefined ||
+        (typeof playerState[COIN_ITEM_ID] === 'number' &&
+          playerState[COIN_ITEM_ID] >= conditions.minCoins);
       return has && lacks && ft && ff && hasEnoughCoins;
     };
 
     // Private helper to get filtered available options
     const _getFilteredOptions = (
       currentNode: TextNode,
-      playerState: PlayerState
+      playerState: PlayerState,
+      merchantInventory: Record<string, number> // Task 4: Add merchant inventory
     ): Array<TextNode['options'][number]> => {
       const storyOptions = currentNode.options.filter((opt) => {
         // If it's a conditional action, always show it.
         if (opt.success && opt.failure) {
           return true;
+        }
+
+        // Task 4: Filter trade options based on merchant inventory
+        if (opt.action?.type === 'trade') {
+          const isPlayerBuying = opt.action.getItemId !== 'coin';
+          if (isPlayerBuying) {
+            // Player buying FROM merchant - check merchant has item
+            const itemId = opt.action.getItemId;
+            if ((merchantInventory[itemId] || 0) <= 0) {
+              return false; // Merchant out of stock
+            }
+          } else {
+            // Player selling TO merchant - check merchant has coins
+            const itemId = opt.action.giveItemId;
+            const price = itemId === 'magicGem' ? 3 : 1;
+            if ((merchantInventory['coin'] || 0) < price) {
+              return false; // Merchant can't afford
+            }
+          }
         }
 
         // Legacy filtering for simple actions
@@ -196,7 +220,8 @@ export const GameStore = signalStore(
         pipe(
           tap(() => patchState(store, { loading: true, error: null })),
           switchMap(() => apiService.fetchNewAdventure()),
-          switchMap((textNodes) => {
+          switchMap((response) => {
+            const { textNodes, merchantInventory } = response;
             const startNodeId = textNodes[0]?.id ?? 11;
             const gridSize = detectGridSize(textNodes);
             const roomIdScheme = detectRoomIdScheme(textNodes, gridSize);
@@ -209,13 +234,14 @@ export const GameStore = signalStore(
               textNodes,
               originalTextNodes: textNodes, // Store for restart
               currentNodeId: startNodeId,
-              playerState: { roomId: startNodeId },
+              playerState: { roomId: startNodeId, coin: 1 },
               visitedRooms: [startCoords],
               roomIdScheme,
               gridSize,
               loading: false,
               gameLost: false,
               gameWon: false,
+              merchantInventory: merchantInventory || {}, // Task 2.2: Initialize from backend
             });
             return of(void 0);
           }),
@@ -247,12 +273,13 @@ export const GameStore = signalStore(
         patchState(store, {
           textNodes: originalNodes,
           currentNodeId: startNodeId,
-          playerState: { roomId: startNodeId },
+          playerState: { roomId: startNodeId, coin: 1 },
           visitedRooms: [startCoords],
           roomIdScheme,
           gridSize,
           gameLost: false,
           gameWon: false,
+          merchantInventory: {}, // Task 2.3: Reset on restart
         });
       },
 
@@ -271,7 +298,8 @@ export const GameStore = signalStore(
         const playerState = store.playerState();
         const allAvailableOptions = _getFilteredOptions(
           currentNode,
-          playerState
+          playerState,
+          store.merchantInventory() // Task 4: Include merchant inventory
         );
         // Add bounds checking to prevent invalid option indices
         if (optionIndex < 0 || optionIndex >= allAvailableOptions.length) {
@@ -282,14 +310,14 @@ export const GameStore = signalStore(
             currentNodeId: store.currentNodeId(),
             playerState: store.playerState(),
           });
-           
+
           // Log additional debugging information
           console.error('Current node options:', {
             currentNodeId: store.currentNodeId(),
             availableOptionsLength: allAvailableOptions.length,
             allAvailableOptions,
           });
-           
+
           // Early return to prevent accessing invalid array index
           return;
         }
@@ -321,15 +349,30 @@ export const GameStore = signalStore(
         // New conditional logic
         if (selectedOption.success && selectedOption.failure) {
           if (_evaluateConditions(selectedOption.requires, playerState)) {
-            newState = { ...newState, ...selectedOption.success.setState } as PlayerState;
+            newState = {
+              ...newState,
+              ...selectedOption.success.setState,
+            } as PlayerState;
             // Handle coin quantities in success effects
             if (selectedOption.success.setState?.['giveCoins']) {
-              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
-              newState[COIN_ITEM_ID] = currentCoins + (selectedOption.success.setState['giveCoins'] as number);
+              const currentCoins =
+                typeof newState[COIN_ITEM_ID] === 'number'
+                  ? newState[COIN_ITEM_ID]
+                  : 0;
+              newState[COIN_ITEM_ID] =
+                currentCoins +
+                (selectedOption.success.setState['giveCoins'] as number);
             }
             if (selectedOption.success.setState?.['takeCoins']) {
-              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
-              newState[COIN_ITEM_ID] = Math.max(0, currentCoins - (selectedOption.success.setState['takeCoins'] as number));
+              const currentCoins =
+                typeof newState[COIN_ITEM_ID] === 'number'
+                  ? newState[COIN_ITEM_ID]
+                  : 0;
+              newState[COIN_ITEM_ID] = Math.max(
+                0,
+                currentCoins -
+                  (selectedOption.success.setState['takeCoins'] as number)
+              );
             }
             // Check if success sets gameWon or bossDefeated flags
             if (
@@ -339,32 +382,125 @@ export const GameStore = signalStore(
               gameWonFlag = true;
             }
           } else {
-            newState = { ...newState, ...selectedOption.failure.setState } as PlayerState;
+            newState = {
+              ...newState,
+              ...selectedOption.failure.setState,
+            } as PlayerState;
             // Handle coin quantities in failure effects
             if (selectedOption.failure.setState?.['giveCoins']) {
-              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
-              newState[COIN_ITEM_ID] = currentCoins + (selectedOption.failure.setState['giveCoins'] as number);
+              const currentCoins =
+                typeof newState[COIN_ITEM_ID] === 'number'
+                  ? newState[COIN_ITEM_ID]
+                  : 0;
+              newState[COIN_ITEM_ID] =
+                currentCoins +
+                (selectedOption.failure.setState['giveCoins'] as number);
             }
             if (selectedOption.failure.setState?.['takeCoins']) {
-              const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
-              newState[COIN_ITEM_ID] = Math.max(0, currentCoins - (selectedOption.failure.setState['takeCoins'] as number));
+              const currentCoins =
+                typeof newState[COIN_ITEM_ID] === 'number'
+                  ? newState[COIN_ITEM_ID]
+                  : 0;
+              newState[COIN_ITEM_ID] = Math.max(
+                0,
+                currentCoins -
+                  (selectedOption.failure.setState['takeCoins'] as number)
+              );
             }
             // Check if failure sets gameLost flag
             if (selectedOption.failure.setState?.['gameLost'] === true) {
               gameLostFlag = true;
             }
           }
+        } else if (selectedOption.action?.type === 'trade') {
+          // Task 1: Trade action handling
+          // Task 1.3: Apply trade effects
+          if (selectedOption.effects) {
+            const effects = selectedOption.effects;
+
+            // Handle giveItems (player receives items)
+            if (effects.giveItems) {
+              for (const itemId of effects.giveItems) {
+                newState[itemId] = true;
+              }
+            }
+
+            // Handle takeItems (player loses items)
+            if (effects.takeItems) {
+              for (const itemId of effects.takeItems) {
+                delete newState[itemId];
+              }
+            }
+
+            // Task 1.4: Handle giveCoins (player receives coins)
+            if (effects.giveCoins) {
+              const currentCoins =
+                typeof newState[COIN_ITEM_ID] === 'number'
+                  ? newState[COIN_ITEM_ID]
+                  : 0;
+              newState[COIN_ITEM_ID] = currentCoins + effects.giveCoins;
+            }
+
+            // Task 1.4: Handle takeCoins (player loses coins)
+            if (effects.takeCoins) {
+              const currentCoins =
+                typeof newState[COIN_ITEM_ID] === 'number'
+                  ? newState[COIN_ITEM_ID]
+                  : 0;
+              newState[COIN_ITEM_ID] = Math.max(
+                0,
+                currentCoins - effects.takeCoins
+              );
+            }
+
+            // Task 3: Update merchant inventory based on trade
+            const action = selectedOption.action;
+            const merchantInv = { ...store.merchantInventory() };
+
+            // Determine the item being traded and the price
+            const isPlayerBuying = action.getItemId !== 'coin';
+            const itemId = isPlayerBuying
+              ? action.getItemId
+              : action.giveItemId;
+            const price = itemId === 'magicGem' ? 3 : 1;
+
+            if (isPlayerBuying) {
+              // Player buying FROM merchant: merchant loses item, gains coins
+              merchantInv[itemId] = Math.max(0, (merchantInv[itemId] || 0) - 1);
+              merchantInv['coin'] = (merchantInv['coin'] || 0) + price;
+            } else {
+              // Player selling TO merchant: merchant gains item, loses coins
+              merchantInv[itemId] = (merchantInv[itemId] || 0) + 1;
+              merchantInv['coin'] = Math.max(
+                0,
+                (merchantInv['coin'] || 0) - price
+              );
+            }
+
+            // Update store with new merchant inventory
+            patchState(store, { merchantInventory: merchantInv });
+          }
         } else if (selectedOption.setState) {
           // Legacy logic
           newState = { ...newState, ...selectedOption.setState } as PlayerState;
           // Handle coin quantities in legacy effects
           if (selectedOption.setState?.['giveCoins']) {
-            const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
-            newState[COIN_ITEM_ID] = currentCoins + (selectedOption.setState['giveCoins'] as number);
+            const currentCoins =
+              typeof newState[COIN_ITEM_ID] === 'number'
+                ? newState[COIN_ITEM_ID]
+                : 0;
+            newState[COIN_ITEM_ID] =
+              currentCoins + (selectedOption.setState['giveCoins'] as number);
           }
           if (selectedOption.setState?.['takeCoins']) {
-            const currentCoins = typeof newState[COIN_ITEM_ID] === 'number' ? newState[COIN_ITEM_ID] : 0;
-            newState[COIN_ITEM_ID] = Math.max(0, currentCoins - (selectedOption.setState['takeCoins'] as number));
+            const currentCoins =
+              typeof newState[COIN_ITEM_ID] === 'number'
+                ? newState[COIN_ITEM_ID]
+                : 0;
+            newState[COIN_ITEM_ID] = Math.max(
+              0,
+              currentCoins - (selectedOption.setState['takeCoins'] as number)
+            );
           }
         }
 
@@ -414,7 +550,11 @@ export const GameStore = signalStore(
         if (!currentNode) return [];
 
         const playerState = store.playerState();
-        return _getFilteredOptions(currentNode, playerState);
+        return _getFilteredOptions(
+          currentNode,
+          playerState,
+          store.merchantInventory()
+        );
       },
 
       navigate: (direction: string) => {
@@ -469,17 +609,19 @@ export const GameStore = signalStore(
        */
       getCollectedItems: (): string[] => {
         const state = store.playerState();
-        return KNOWN_ITEMS.filter((item) =>
-          item.id !== COIN_ITEM_ID && state[item.id] === true
+        return KNOWN_ITEMS.filter(
+          (item) => item.id !== COIN_ITEM_ID && state[item.id] === true
         ).map((item) => item.name);
       },
-      
+
       /**
        * Get coin count from player state
        */
       getCoinCount: (): number => {
         const state = store.playerState();
-        return typeof state[COIN_ITEM_ID] === 'number' ? state[COIN_ITEM_ID] : 0;
+        return typeof state[COIN_ITEM_ID] === 'number'
+          ? state[COIN_ITEM_ID]
+          : 0;
       },
     };
   })

@@ -178,43 +178,59 @@ describe('GamePlanBuilder', () => {
       });
 
       // Check merchant NPC exists
-      const merchantNpc = plan.manifest.npcs.find(npc => npc.id === 'merchant');
+      const merchantNpc = plan.manifest.npcs.find(
+        (npc) => npc.id === 'merchant'
+      );
       expect(merchantNpc).toBeDefined();
       expect(merchantNpc?.interactions).toContain('trade');
 
       // Check coin item exists
-      const coinItem = plan.manifest.items.find(item => item.id === 'coin');
+      const coinItem = plan.manifest.items.find((item) => item.id === 'coin');
       expect(coinItem).toBeDefined();
       expect(coinItem?.canTake).toBe(true);
 
       // Find merchant room
-      const merchantRoom = plan.rooms.find(room => room.npcsHere.includes('merchant'));
+      const merchantRoom = plan.rooms.find((room) =>
+        room.npcsHere.includes('merchant')
+      );
       expect(merchantRoom).toBeDefined();
 
       if (merchantRoom) {
         // Check trade options exist
-        const buyOptions = merchantRoom.options.filter(opt => opt.id.startsWith('buy-'));
-        const sellOptions = merchantRoom.options.filter(opt => opt.id.startsWith('sell-'));
+        const buyOptions = merchantRoom.options.filter((opt) =>
+          opt.id.startsWith('buy-')
+        );
+        const sellOptions = merchantRoom.options.filter((opt) =>
+          opt.id.startsWith('sell-')
+        );
 
         expect(buyOptions.length).toBeGreaterThan(0);
         expect(sellOptions.length).toBeGreaterThan(0);
 
         // Check buy options require coins
-        buyOptions.forEach(option => {
-          expect(option.requires?.hasItems).toContain('coin');
-          const effects = 'success' in option.effects! ? option.effects?.success : option.effects;
-          expect(effects?.takeItems).toContain('coin');
+        buyOptions.forEach((option) => {
+          expect(option.requires?.minCoins).toBeGreaterThan(0);
+          const effects =
+            'success' in option.effects!
+              ? option.effects?.success
+              : option.effects;
+          expect(effects?.takeCoins).toBeGreaterThan(0);
         });
 
         // Check sell options give coins
-        sellOptions.forEach(option => {
-          const effects = 'success' in option.effects! ? option.effects?.success : option.effects;
-          expect(effects?.giveItems).toContain('coin');
+        sellOptions.forEach((option) => {
+          const effects =
+            'success' in option.effects!
+              ? option.effects?.success
+              : option.effects;
+          expect(effects?.giveCoins).toBeGreaterThan(0);
         });
       }
 
       // Verify merchant is the only NPC with trade functionality
-      const tradeNpcs = plan.manifest.npcs.filter(npc => npc.interactions.includes('trade'));
+      const tradeNpcs = plan.manifest.npcs.filter((npc) =>
+        npc.interactions.includes('trade')
+      );
       expect(tradeNpcs).toHaveLength(1);
       expect(tradeNpcs[0].id).toBe('merchant');
     });

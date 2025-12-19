@@ -12,13 +12,19 @@ export class ApiService {
    * Fetch a new adventure as TextNodes (recommended)
    * Uses the new two-step generation system with validated mechanics
    */
-  async fetchNewAdventure(): Promise<TextNode[]> {
+  async fetchNewAdventure(): Promise<{
+    textNodes: TextNode[];
+    merchantInventory?: Record<string, number>;
+  }> {
     try {
-      const textNodes = await firstValueFrom(
-        this.http.get<TextNode[]>(`${this.apiUrl}/game/textnodes`)
+      const response = await firstValueFrom(
+        this.http.get<{
+          textNodes: TextNode[];
+          merchantInventory?: Record<string, number>;
+        }>(`${this.apiUrl}/game/textnodes`)
       );
       debugger;
-      return textNodes;
+      return response;
     } catch (error) {
       console.error('Failed to fetch adventure:', error);
       throw new Error('Failed to fetch adventure');

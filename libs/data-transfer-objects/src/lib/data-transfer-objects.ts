@@ -119,6 +119,7 @@ export type GamePlan = {
   startRoomId: number;
   manifest: Manifest;
   rooms: Room[];
+  merchantInventory?: Record<string, number>; // Limited merchant stock (e.g., { rustyKey: 1, torch: 1, coin: 2 })
 };
 
 /**
@@ -131,8 +132,10 @@ export type TextNode = {
   options: Array<{
     text: string;
     nextText: number;
+    action?: Option['action']; // Support for trade and other action types
     setState?: Record<string, unknown>;
     requires?: Condition;
+    effects?: Effects; // Support for trade effects
     success?: { setState: Record<string, unknown> };
     failure?: { setState: Record<string, unknown> };
   }>;

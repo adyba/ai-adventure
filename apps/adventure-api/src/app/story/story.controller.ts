@@ -100,10 +100,16 @@ export class StoryController {
     description: 'Failed to generate game',
   })
   @HttpCode(HttpStatus.OK)
-  async generateGameTextNodes(): Promise<TextNode[]> {
+  async generateGameTextNodes(): Promise<{
+    textNodes: TextNode[];
+    merchantInventory?: Record<string, number>;
+  }> {
     try {
       const plan = await this.storyService.generateCompleteGame();
-      return this.storyService.compileGamePlan(plan);
+      return {
+        textNodes: this.storyService.compileGamePlan(plan),
+        merchantInventory: plan.merchantInventory, // Include merchant inventory
+      };
     } catch (error) {
       throw new Error(
         'Failed to generate game text nodes: ' +

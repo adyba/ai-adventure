@@ -27,6 +27,7 @@ export class GamePlanBuilder {
   private rooms: Room[] = [];
   private gridSize = 4;
   private startRoomId = this.roomIdFromCoords(0, 0);
+  merchantInventory?: Record<string, number>; // Merchant's limited stock
 
   private roomIdBase(): number {
     // Preserves 11..44 for 4x4, but supports larger grids too.
@@ -220,6 +221,7 @@ export class GamePlanBuilder {
       startRoomId: this.startRoomId,
       manifest: this.manifest,
       rooms: this.rooms,
+      merchantInventory: this.merchantInventory, // Include merchant inventory
     };
   }
 
@@ -330,9 +332,17 @@ export class GamePlanBuilder {
     }
 
     // Sprinkle other NPCs (excluding the boss NPC)
-    const allNpcIds = ['troll', 'guard', 'fairy', 'dragon', 'merchant'] as const;
+    const allNpcIds = [
+      'troll',
+      'guard',
+      'fairy',
+      'dragon',
+      'merchant',
+    ] as const;
     type NpcId = (typeof allNpcIds)[number];
-    const otherNpcIds: NpcId[] = allNpcIds.filter((id) => id !== bossNpcId && id !== 'merchant');
+    const otherNpcIds: NpcId[] = allNpcIds.filter(
+      (id) => id !== bossNpcId && id !== 'merchant'
+    );
 
     const usedRoomIds = new Set<number>([bossRoomId]);
 
@@ -343,30 +353,64 @@ export class GamePlanBuilder {
       usedRoomIds.add(merchantRoomId);
       builder.placeNpcInRoom(merchantRoomId, 'merchant');
 
+      // Task 1.2-1.3: Initialize merchant inventory with 2 random items + 2 coins
+      const itemPool = ['rustyKey', 'torch', 'magicGem'];
+      const merchantInventory: Record<string, number> = { coin: 2 };
+
+      // Pick 2 random items (duplicates allowed = higher stock)
+      for (let i = 0; i < 2; i++) {
+        const itemId = pick(itemPool);
+        merchantInventory[itemId] = (merchantInventory[itemId] || 0) + 1;
+      }
+
+      builder.merchantInventory = merchantInventory;
+
       // Add merchant trade functionality
       const merchantRoom = builder.rooms.find((r) => r.id === merchantRoomId);
       if (merchantRoom) {
-        // Merchant sells items for 1 coin each
+        // Merchant sells items - variable pricing
         const itemsForSale = ['rustyKey', 'torch', 'magicGem'];
         for (const itemId of itemsForSale) {
+          // magicGem costs 3 coins, others cost 1 coin
+          const price = itemId === 'magicGem' ? 3 : 1;
+          const coinText = price === 1 ? '1 coin' : `${price} coins`;
           merchantRoom.options.push({
             id: `buy-${itemId}-${merchantRoomId}`,
-            label: `Buy ${builder.manifest.items.find(i => i.id === itemId)?.name || itemId} (1 coin)`,
-            action: { type: 'trade', npcId: 'merchant', giveItemId: 'coin', getItemId: itemId },
-            requires: { minCoins: 1 },
-            effects: { giveItems: [itemId], takeCoins: 1 },
+            label: `Buy ${
+              builder.manifest.items.find((i) => i.id === itemId)?.name ||
+              itemId
+            } (${coinText})`,
+            action: {
+              type: 'trade',
+              npcId: 'merchant',
+              giveItemId: 'coin',
+              getItemId: itemId,
+            },
+            requires: { minCoins: price },
+            effects: { giveItems: [itemId], takeCoins: price },
           });
         }
 
-        // Merchant buys items from player for 1 coin each
+        // Merchant buys items from player - variable pricing
         const itemsMerchantBuys = ['rustyKey', 'torch', 'magicGem', 'goldCoin'];
         for (const itemId of itemsMerchantBuys) {
+          // magicGem sells for 3 coins, others sell for 1 coin
+          const price = itemId === 'magicGem' ? 3 : 1;
+          const coinText = price === 1 ? '1 coin' : `${price} coins`;
           merchantRoom.options.push({
             id: `sell-${itemId}-${merchantRoomId}`,
-            label: `Sell ${builder.manifest.items.find(i => i.id === itemId)?.name || itemId} (1 coin)`,
-            action: { type: 'trade', npcId: 'merchant', giveItemId: itemId, getItemId: 'coin' },
+            label: `Sell ${
+              builder.manifest.items.find((i) => i.id === itemId)?.name ||
+              itemId
+            } (${coinText})`,
+            action: {
+              type: 'trade',
+              npcId: 'merchant',
+              giveItemId: itemId,
+              getItemId: 'coin',
+            },
             requires: { hasItems: [itemId] },
-            effects: { giveCoins: 1, takeItems: [itemId] },
+            effects: { giveCoins: price, takeItems: [itemId] },
           });
         }
       }
