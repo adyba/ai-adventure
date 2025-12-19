@@ -19,12 +19,14 @@ describe('InventoryComponent', () => {
 
   it('should create', () => {
     componentRef.setInput('items', []);
+    componentRef.setInput('coinCount', 0);
     fixture.detectChanges();
     expect(component).toBeTruthy();
   });
 
   it('should display empty state when no items', () => {
     componentRef.setInput('items', []);
+    componentRef.setInput('coinCount', 0);
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
     expect(compiled.querySelector('.empty-inventory')).toBeTruthy();
@@ -33,6 +35,7 @@ describe('InventoryComponent', () => {
   it('should display items when provided', () => {
     const testItems = ['rusty key', 'torch', 'gold coin'];
     componentRef.setInput('items', testItems);
+    componentRef.setInput('coinCount', 0);
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
     const itemElements = compiled.querySelectorAll('.item-name');
@@ -44,6 +47,7 @@ describe('InventoryComponent', () => {
 
   it('should show inventory title', () => {
     componentRef.setInput('items', []);
+    componentRef.setInput('coinCount', 0);
     fixture.detectChanges();
     const compiled = fixture.nativeElement;
     const title = compiled.querySelector('.inventory-title');

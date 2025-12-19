@@ -4,8 +4,8 @@ import { Component, input, output } from '@angular/core';
   selector: 'app-navigation',
   standalone: true,
   imports: [],
-  templateUrl: './navigation.html',
-  styleUrl: './navigation.scss',
+  templateUrl: './navigation.component.html',
+  styleUrl: './navigation.component.scss',
 })
 export class NavigationComponent {
   availableDirections = input<string[]>([]);

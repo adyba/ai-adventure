@@ -3,7 +3,7 @@ import { RouterModule } from '@angular/router';
 import { SceneDisplayComponent } from './components/scene-display/scene-display.component';
 import { InventoryComponent } from './components/inventory/inventory.component';
 import { MinimapComponent } from './components/minimap/minimap.component';
-import { NavigationComponent } from './components/navigation/navigation';
+import { NavigationComponent } from './components/navigation/navigation.component';
 import { GameStore } from './store/game.store';
 
 @Component({

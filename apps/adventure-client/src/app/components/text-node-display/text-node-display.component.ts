@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { TextNode } from '@adventure/data-transfer-objects';
-import { NavigationComponent } from '../navigation/navigation';
+import { NavigationComponent } from '../navigation/navigation.component';
 
 @Component({
   selector: 'app-text-node-display',
