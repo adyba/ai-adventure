@@ -58,8 +58,18 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
           nextText,
           action: opt.action, // Pass through action for conditional effects
           ...(opt.requires ? { requires: opt.requires } : {}),
-          success: { setState: successState },
-          failure: { setState: failureState },
+          success: {
+            setState: successState,
+            ...(conditionalEffects.success.message
+              ? { text: conditionalEffects.success.message }
+              : {}),
+          },
+          failure: {
+            setState: failureState,
+            ...(conditionalEffects.failure.message
+              ? { text: conditionalEffects.failure.message }
+              : {}),
+          },
         };
       } else {
         // Handle simple effects (legacy)

@@ -25,7 +25,9 @@ describe('GameStore', () => {
 
   beforeEach(() => {
     const apiServiceMock = {
-      fetchNewAdventure: jest.fn().mockReturnValue(of([mockConditionalNode])),
+      fetchNewAdventure: jest
+        .fn()
+        .mockReturnValue(of({ textNodes: [mockConditionalNode] })),
     };
 
     TestBed.configureTestingModule({
@@ -262,7 +264,7 @@ describe('GameStore', () => {
         });
         const options = store.availableOptions();
         // magicGem buy option requires 3 coins, so it should be filtered out
-        const magicGemBuyOption = options.find((o) =>
+        const magicGemBuyOption = options.find((o: any) =>
           o.text?.includes('Buy magic gem')
         );
         expect(magicGemBuyOption).toBeUndefined();
@@ -291,7 +293,9 @@ describe('GameStore', () => {
         });
         const options = store.availableOptions();
         // All sell options require items, should be filtered out
-        const sellOptions = options.filter((o) => o.text?.includes('Sell'));
+        const sellOptions = options.filter((o: any) =>
+          o.text?.includes('Sell')
+        );
         expect(sellOptions).toHaveLength(0);
       });
 
@@ -305,7 +309,7 @@ describe('GameStore', () => {
         });
         // Find magicGem buy option index
         const options = store.availableOptions();
-        const magicGemIndex = options.findIndex((o) =>
+        const magicGemIndex = options.findIndex((o: any) =>
           o.text?.includes('Buy magic gem')
         );
         store.selectOption(magicGemIndex);
@@ -322,12 +326,92 @@ describe('GameStore', () => {
           merchantInventory: { coin: 3 },
         });
         const options = store.availableOptions();
-        const sellMagicGemIndex = options.findIndex((o) =>
+        const sellMagicGemIndex = options.findIndex((o: any) =>
           o.text?.includes('Sell magic gem')
         );
         store.selectOption(sellMagicGemIndex);
         expect(store.playerState()['magicGem']).toBeUndefined();
         expect(store.getCoinCount()).toBe(3);
+      });
+
+      // New Task for Story 2.16: GoldenToken premium pricing
+      it('should sell goldenToken for 2 coins', () => {
+        const mockMerchantNodeWithToken = {
+          ...mockMerchantNode,
+          options: [
+            ...mockMerchantNode.options,
+            {
+              text: 'Sell golden nugget',
+              action: {
+                type: 'trade',
+                npcId: 'merchant',
+                giveItemId: 'goldenToken',
+                getItemId: 'coin',
+              },
+              requires: { hasItems: ['goldenToken'] },
+              effects: { giveCoins: 2, takeItems: ['goldenToken'] },
+            },
+          ],
+        };
+        patchState(store, {
+          textNodes: [mockMerchantNodeWithToken],
+          currentNodeId: 22,
+          playerState: { coin: 0, goldenToken: true },
+          merchantInventory: { coin: 2 },
+        });
+        const options = store.availableOptions();
+        const sellTokenIndex = options.findIndex((o: any) =>
+          o.text?.includes('Sell golden nugget')
+        );
+        store.selectOption(sellTokenIndex);
+        expect(store.playerState()['goldenToken']).toBeUndefined();
+        expect(store.getCoinCount()).toBe(2);
+      });
+
+      // New Task for Story 2.17: Treasure Chest opening
+      it('should open chest, consume key, and give loot with message', () => {
+        const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
+        const mockChestNode: TextNode = {
+          id: 33,
+          text: 'You see a locked chest.',
+          options: [
+            {
+              text: 'Open the locked chest',
+              nextText: 33,
+              action: { type: 'inspect' },
+              requires: {
+                hasItems: ['rustyKey'],
+                flagsFalse: ['chest-opened'],
+              },
+              success: {
+                setState: {
+                  'chest-opened': true,
+                  goldenToken: true,
+                  rustyKey: false,
+                },
+                text: 'Inside you find a heavy golden nugget!',
+              },
+            },
+          ],
+        };
+
+        patchState(store, {
+          textNodes: [mockChestNode],
+          currentNodeId: 33,
+          playerState: { rustyKey: true },
+        });
+
+        store.selectOption(0); // Open chest
+
+        expect(store.playerState()['chest-opened']).toBe(true);
+        expect(store.playerState()['goldenToken']).toBe(true);
+        expect(store.playerState()['rustyKey']).toBeUndefined();
+        expect(consoleSpy).toHaveBeenCalledWith(
+          expect.stringContaining(
+            'OUTCOME: Inside you find a heavy golden nugget!'
+          )
+        );
+        consoleSpy.mockRestore();
       });
 
       // Task 5.3: Player starts with 1 coin on init

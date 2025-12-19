@@ -68,6 +68,7 @@ export type Effects = {
   setFlags?: Record<string, boolean>;
   giveCoins?: number; // number of coins to give
   takeCoins?: number; // number of coins to take
+  message?: string; // Feedback message for the player
 };
 
 /**
@@ -136,8 +137,8 @@ export type TextNode = {
     setState?: Record<string, unknown>;
     requires?: Condition;
     effects?: Effects; // Support for trade effects
-    success?: { setState: Record<string, unknown> };
-    failure?: { setState: Record<string, unknown> };
+    success?: { setState: Record<string, unknown>; text?: string };
+    failure?: { setState: Record<string, unknown>; text?: string };
   }>;
 };
 

@@ -280,7 +280,7 @@ export class GamePlanBuilder {
     builder
       .addItem('rustyKey', 'rusty key', true)
       .addItem('torch', 'torch', true)
-      .addItem('goldCoin', 'gold coin', true)
+      .addItem('goldenToken', 'golden nugget', true)
       .addItem('magicGem', 'magic gem', true)
       .addItem('coin', 'coin', true);
 
@@ -392,7 +392,12 @@ export class GamePlanBuilder {
         }
 
         // Merchant buys items from player - variable pricing
-        const itemsMerchantBuys = ['rustyKey', 'torch', 'magicGem', 'goldCoin'];
+        const itemsMerchantBuys = [
+          'rustyKey',
+          'torch',
+          'magicGem',
+          'goldenToken',
+        ];
         for (const itemId of itemsMerchantBuys) {
           // magicGem sells for 3 coins, others sell for 1 coin
           const price = itemId === 'magicGem' ? 3 : 1;
@@ -424,17 +429,73 @@ export class GamePlanBuilder {
       builder.placeNpcInRoom(roomId, pick(otherNpcIds));
     }
 
-    // Sprinkle items (avoid boss room and try to avoid NPC rooms too)
-    const itemIds = ['rustyKey', 'torch', 'goldCoin', 'magicGem'];
-    const availableItemIds = itemIds.slice(
+    // --- Treasure Chest Mechanic (Story 2.17) ---
+    // 1. Determine random chest contents
+    const chestLootPool = ['goldenToken', 'magicGem', 'empty'] as const;
+    const chestContents = pick([...chestLootPool]);
+
+    // 2. Pick a Chest Room (not boss room, not starting room, preferably not NPC room)
+    const chestRoomCandidates = allRoomIds.filter(
+      (id) => id !== bossRoomId && id !== (merchantRoomCandidates[0] || -1) // Avoid merchant if possible
+    );
+    const chestRoomId = pick(
+      chestRoomCandidates.length > 0 ? chestRoomCandidates : allRoomIds
+    );
+    usedRoomIds.add(chestRoomId);
+
+    // 3. Setup items pool (exclude chest item from "wild" spawns)
+    const itemIds = ['rustyKey', 'torch', 'goldenToken', 'magicGem'];
+    const wildItemIds = itemIds.filter((id) => id !== chestContents);
+    const availableItemIds = wildItemIds.slice(
       0,
-      Math.min(itemCount, itemIds.length)
+      Math.min(itemCount, wildItemIds.length)
     );
 
     for (const itemId of availableItemIds) {
-      const remaining = allRoomIds.filter((id) => id !== bossRoomId);
+      const remaining = allRoomIds.filter(
+        (id) => id !== bossRoomId && id !== chestRoomId
+      );
       if (remaining.length === 0) break;
       builder.placeItemInRoom(pick(remaining), itemId);
+    }
+
+    // 4. Add Chest Interaction to Chest Room
+    const chestRoom = builder.rooms.find((r) => r.id === chestRoomId);
+    if (chestRoom) {
+      // Define outcomes
+      const outcomes = {
+        empty: 'The chest is empty. It looks like it was looted long ago.',
+        goldenToken:
+          'Inside you find a heavy golden nugget! It looks valuable.',
+        magicGem:
+          'You discover a shimmering magic gem! It pulses with strange energy.',
+      };
+
+      const resultText = outcomes[chestContents as keyof typeof outcomes];
+      const successEffects: any = {
+        takeItems: ['rustyKey'],
+        setFlags: { 'chest-opened': true },
+        message: resultText,
+      };
+      if (chestContents !== 'empty') {
+        successEffects.giveItems = [chestContents];
+      }
+
+      chestRoom.options.push({
+        id: `open-chest-${chestRoomId}`,
+        label: 'Open the locked chest',
+        action: { type: 'inspect' },
+        requires: {
+          hasItems: ['rustyKey'],
+          flagsFalse: ['chest-opened'],
+        },
+        effects: {
+          success: successEffects,
+          failure: {
+            message: 'The chest remains locked. You need a key to open it.',
+          },
+        },
+      });
     }
 
     // Pick start room

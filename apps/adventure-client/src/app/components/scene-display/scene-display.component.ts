@@ -17,7 +17,9 @@ import { TextNode } from '@adventure/data-transfer-objects';
         <button
           class="action-button"
           (click)="onActionSelected(i)"
-          [disabled]="requiredItems.length > 0 && !hasRequiredItems(requiredItems)"
+          [disabled]="
+            requiredItems.length > 0 && !hasRequiredItems(requiredItems)
+          "
         >
           {{ option.text }}
           @if (requiredItems.length > 0) {
@@ -106,13 +108,13 @@ export class SceneDisplayComponent {
   hasRequiredItems(requiredItems: string[]): boolean {
     // Convert friendly inventory names to IDs for comparison
     const itemIdToName: Record<string, string> = {
-      'rustyKey': 'rusty key',
-      'torch': 'torch',
-      'goldCoin': 'gold coin',
-      'magicGem': 'magic gem'
+      rustyKey: 'rusty key',
+      torch: 'torch',
+      goldenToken: 'golden nugget',
+      magicGem: 'magic gem',
     };
-    
-    return requiredItems.every(requiredItemId => {
+
+    return requiredItems.every((requiredItemId) => {
       const friendlyName = itemIdToName[requiredItemId];
       return friendlyName ? this.inventory.includes(friendlyName) : false;
     });

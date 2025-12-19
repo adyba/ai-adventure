@@ -2,6 +2,51 @@ import { GamePlanBuilder } from './game-plan-builder';
 import { validatePlan } from '@adventure/data-transfer-objects';
 
 describe('GamePlanBuilder', () => {
+  describe('Treasure Chest Mechanic', () => {
+    it('should generate exactly one chest room with an open option', () => {
+      const plan = GamePlanBuilder.createDynamicAdventure({ seed: 12345 });
+      const chestRooms = plan.rooms.filter((r) =>
+        r.options.some((opt) => opt.id.startsWith('open-chest-'))
+      );
+
+      expect(chestRooms).toHaveLength(1);
+      const chestOption = chestRooms[0].options.find((opt) =>
+        opt.id.startsWith('open-chest-')
+      );
+      expect(chestOption?.requires?.hasItems).toContain('rustyKey');
+      expect(chestOption?.effects).toBeDefined();
+      // Check for branched effects
+      const effects = chestOption!.effects as any;
+      expect(effects.success).toBeDefined();
+      expect(effects.success.setFlags).toHaveProperty('chest-opened', true);
+    });
+
+    it('should remove chest contents from wild room spawns', () => {
+      // We use a seed where we know contents are not empty if possible,
+      // or just verify the logic across multiple seeds if needed.
+      const plan = GamePlanBuilder.createDynamicAdventure({
+        seed: 999,
+        itemCount: 10,
+      });
+
+      // Find chest room and its contents from the success effect
+      const chestRoom = plan.rooms.find((r) =>
+        r.options.some((opt) => opt.id.startsWith('open-chest-'))
+      );
+      const chestOption = chestRoom!.options.find((opt) =>
+        opt.id.startsWith('open-chest-')
+      ) as any;
+      const chestItem = chestOption.effects.success.giveItems?.[0];
+
+      if (chestItem) {
+        // Verify the item is NOT found in any other room's itemsHere
+        const otherRoomsWithItem = plan.rooms.filter(
+          (r) => r.id !== chestRoom?.id && r.itemsHere.includes(chestItem)
+        );
+        expect(otherRoomsWithItem).toHaveLength(0);
+      }
+    });
+  });
   describe('createBasicGrid', () => {
     it('should create a 4x4 grid with 16 rooms', () => {
       const builder = new GamePlanBuilder();
@@ -97,15 +142,16 @@ describe('GamePlanBuilder', () => {
       const builder = new GamePlanBuilder();
       const plan = builder
         .createBasicGrid()
-        .addItem('coin', 'gold coin', true)
-        .placeItemInRoom(22, 'coin')
+        .addItem('goldenToken', 'golden nugget', true)
+        .placeItemInRoom(22, 'goldenToken')
         .build();
 
       const room22 = plan.rooms.find((r) => r.id === 22);
-      expect(room22?.itemsHere).toContain('coin');
+      expect(room22?.itemsHere).toContain('goldenToken');
 
       const takeOption = room22?.options.find(
-        (opt) => opt.action.type === 'take' && opt.action.itemId === 'coin'
+        (opt) =>
+          opt.action.type === 'take' && opt.action.itemId === 'goldenToken'
       );
       expect(takeOption).toBeDefined();
     });

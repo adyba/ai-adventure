@@ -100,7 +100,7 @@ const initialState: GameState = {
 const KNOWN_ITEMS = [
   { id: 'rustyKey', name: 'rusty key' },
   { id: 'torch', name: 'torch' },
-  { id: 'goldCoin', name: 'gold coin' },
+  { id: 'goldenToken', name: 'golden nugget' },
   { id: 'magicGem', name: 'magic gem' },
 ];
 const KNOWN_ITEM_IDS = new Set(KNOWN_ITEMS.map((item) => item.id));
@@ -393,6 +393,10 @@ export const GameStore = signalStore(
               selectedOption.success.setState?.['bossDefeated'] === true
             ) {
               gameWonFlag = true;
+            }
+            if (selectedOption.success.text) {
+              console.log(`💬 OUTCOME: ${selectedOption.success.text}`);
+              // We could also add a temporary UI notification here
             }
           } else {
             newState = {

@@ -33,16 +33,15 @@ describe('InventoryComponent', () => {
   });
 
   it('should display items when provided', () => {
-    const testItems = ['rusty key', 'torch', 'gold coin'];
+    const testItems = ['rusty key', 'torch', 'golden nugget'];
     componentRef.setInput('items', testItems);
     componentRef.setInput('coinCount', 0);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement;
-    const itemElements = compiled.querySelectorAll('.item-name');
+    const itemElements = fixture.nativeElement.querySelectorAll('.item');
     expect(itemElements.length).toBe(3);
     expect(itemElements[0].textContent).toContain('rusty key');
     expect(itemElements[1].textContent).toContain('torch');
-    expect(itemElements[2].textContent).toContain('gold coin');
+    expect(itemElements[2].textContent).toContain('golden nugget');
   });
 
   it('should show inventory title', () => {
