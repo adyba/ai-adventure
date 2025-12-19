@@ -8,7 +8,10 @@
     <h1>Text Adventure Game</h1>
     <div class="game-stats">
       <p>Room: {{ gameStore.playerState()['roomId'] }}</p>
-      <p>Position: {{ gameStore.getCurrentPosition().x }}, {{ gameStore.getCurrentPosition().y }}</p>
+      <p>
+        Position: {{ gameStore.getCurrentPosition().x }}, {{
+        gameStore.getCurrentPosition().y }}
+      </p>
     </div>
   </div>
 
@@ -18,7 +21,7 @@
       <app-scene-display
         [scene]="gameStore.getCurrentNode()!"
         [inventory]="gameStore.getCollectedItems()"
-        [availableOptions]="gameStore.getAvailableOptions()"
+        [availableOptions]="gameStore.availableOptions()"
         (actionSelected)="gameStore.selectOption($event)"
       />
       }

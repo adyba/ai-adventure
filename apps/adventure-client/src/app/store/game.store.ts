@@ -119,6 +119,82 @@ const REVERSE_DIRECTION_MAP_NAV: Record<'Up' | 'Down' | 'Left' | 'Right', Dir> =
     Right: 'E',
   };
 
+// Helper to evaluate conditions
+function evaluateConditions(
+  conditions: TextNode['options'][number]['requires'],
+  playerState: PlayerState
+): boolean {
+  if (!conditions) return true;
+  const has = (conditions.hasItems ?? []).every(
+    (id: string) => !!playerState[id]
+  );
+  const lacks = (conditions.lacksItems ?? []).every(
+    (id: string) => !playerState[id]
+  );
+  const ft = (conditions.flagsTrue ?? []).every(
+    (f: string) => !!playerState[f]
+  );
+  const ff = (conditions.flagsFalse ?? []).every(
+    (f: string) => !playerState[f]
+  );
+  const hasEnoughCoins =
+    conditions.minCoins === undefined ||
+    (typeof playerState[COIN_ITEM_ID] === 'number' &&
+      playerState[COIN_ITEM_ID] >= conditions.minCoins);
+  return has && lacks && ft && ff && hasEnoughCoins;
+}
+
+// Helper to get filtered available options
+function getFilteredOptions(
+  currentNode: TextNode,
+  playerState: PlayerState,
+  merchantInventory: Record<string, number>
+): Array<TextNode['options'][number]> {
+  const storyOptions = currentNode.options.filter((opt) => {
+    // If it's a conditional action, always show it.
+    if (opt.success && opt.failure) {
+      return true;
+    }
+
+    // Filter trade options based on merchant inventory
+    if (opt.action?.type === 'trade') {
+      const isPlayerBuying = opt.action.getItemId !== 'coin';
+      if (isPlayerBuying) {
+        // Player buying FROM merchant - check merchant has item
+        const itemId = opt.action.getItemId;
+        if ((merchantInventory[itemId] || 0) <= 0) {
+          return false; // Merchant out of stock
+        }
+      } else {
+        // Player selling TO merchant - check merchant has coins
+        const itemId = opt.action.giveItemId;
+        const price = itemId === 'magicGem' ? 3 : 1;
+        if ((merchantInventory['coin'] || 0) < price) {
+          return false; // Merchant can't afford
+        }
+      }
+    }
+
+    // Legacy filtering for simple actions
+    if (!evaluateConditions(opt.requires, playerState)) {
+      return false;
+    }
+
+    if (opt.setState) {
+      for (const key in opt.setState) {
+        if (opt.setState[key] === true && KNOWN_ITEM_IDS.has(key)) {
+          if (playerState[key] === true) {
+            return false;
+          }
+        }
+      }
+    }
+    return true;
+  });
+
+  return [...storyOptions];
+}
+
 export const GameStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
@@ -133,85 +209,22 @@ export const GameStore = signalStore(
         .map((dir) => DIRECTION_MAP_NAV[dir])
         .filter(Boolean);
     }),
+    // Move availableOptions to computed for reactivity
+    availableOptions: computed<Array<TextNode['options'][number]>>(() => {
+      const currentNode = store
+        .textNodes()
+        .find((node: TextNode) => node.id === store.currentNodeId());
+      if (!currentNode) return [];
+
+      const playerState = store.playerState();
+      return getFilteredOptions(
+        currentNode,
+        playerState,
+        store.merchantInventory()
+      );
+    }),
   })),
   withMethods((store, apiService = inject(ApiService)) => {
-    // Private helper to evaluate conditions on the client side
-    const _evaluateConditions = (
-      conditions: TextNode['options'][number]['requires'],
-      playerState: PlayerState
-    ): boolean => {
-      if (!conditions) return true;
-      const has = (conditions.hasItems ?? []).every(
-        (id: string) => !!playerState[id]
-      );
-      const lacks = (conditions.lacksItems ?? []).every(
-        (id: string) => !playerState[id]
-      );
-      const ft = (conditions.flagsTrue ?? []).every(
-        (f: string) => !!playerState[f]
-      );
-      const ff = (conditions.flagsFalse ?? []).every(
-        (f: string) => !playerState[f]
-      );
-      // Special handling for coin quantity requirements
-      const hasEnoughCoins =
-        conditions.minCoins === undefined ||
-        (typeof playerState[COIN_ITEM_ID] === 'number' &&
-          playerState[COIN_ITEM_ID] >= conditions.minCoins);
-      return has && lacks && ft && ff && hasEnoughCoins;
-    };
-
-    // Private helper to get filtered available options
-    const _getFilteredOptions = (
-      currentNode: TextNode,
-      playerState: PlayerState,
-      merchantInventory: Record<string, number> // Task 4: Add merchant inventory
-    ): Array<TextNode['options'][number]> => {
-      const storyOptions = currentNode.options.filter((opt) => {
-        // If it's a conditional action, always show it.
-        if (opt.success && opt.failure) {
-          return true;
-        }
-
-        // Task 4: Filter trade options based on merchant inventory
-        if (opt.action?.type === 'trade') {
-          const isPlayerBuying = opt.action.getItemId !== 'coin';
-          if (isPlayerBuying) {
-            // Player buying FROM merchant - check merchant has item
-            const itemId = opt.action.getItemId;
-            if ((merchantInventory[itemId] || 0) <= 0) {
-              return false; // Merchant out of stock
-            }
-          } else {
-            // Player selling TO merchant - check merchant has coins
-            const itemId = opt.action.giveItemId;
-            const price = itemId === 'magicGem' ? 3 : 1;
-            if ((merchantInventory['coin'] || 0) < price) {
-              return false; // Merchant can't afford
-            }
-          }
-        }
-
-        // Legacy filtering for simple actions
-        if (!_evaluateConditions(opt.requires, playerState)) {
-          return false;
-        }
-
-        if (opt.setState) {
-          for (const key in opt.setState) {
-            if (opt.setState[key] === true && KNOWN_ITEM_IDS.has(key)) {
-              if (playerState[key] === true) {
-                return false;
-              }
-            }
-          }
-        }
-        return true;
-      });
-
-      return [...storyOptions];
-    };
-
     return {
       /**
        * Initialize a new game by fetching TextNodes from API
@@ -296,7 +309,7 @@ export const GameStore = signalStore(
         }
 
         const playerState = store.playerState();
-        const allAvailableOptions = _getFilteredOptions(
+        const allAvailableOptions = getFilteredOptions(
           currentNode,
           playerState,
           store.merchantInventory() // Task 4: Include merchant inventory
@@ -348,7 +361,7 @@ export const GameStore = signalStore(
 
         // New conditional logic
         if (selectedOption.success && selectedOption.failure) {
-          if (_evaluateConditions(selectedOption.requires, playerState)) {
+          if (evaluateConditions(selectedOption.requires, playerState)) {
             newState = {
               ...newState,
               ...selectedOption.success.setState,
@@ -538,23 +551,6 @@ export const GameStore = signalStore(
         return store
           .textNodes()
           .find((node: TextNode) => node.id === store.currentNodeId());
-      },
-
-      /**
-       * Get available options for current node (filtered by requirements)
-       */
-      getAvailableOptions: (): Array<TextNode['options'][number]> => {
-        const currentNode = store
-          .textNodes()
-          .find((node: TextNode) => node.id === store.currentNodeId());
-        if (!currentNode) return [];
-
-        const playerState = store.playerState();
-        return _getFilteredOptions(
-          currentNode,
-          playerState,
-          store.merchantInventory()
-        );
       },
 
       navigate: (direction: string) => {

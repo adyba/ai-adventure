@@ -49,7 +49,7 @@ describe('GameStore', () => {
         playerState: { items: {} }, // Player does not have the 'sword'
       });
 
-      const options = store.getAvailableOptions();
+      const options = store.availableOptions();
       expect(options).toHaveLength(1);
       expect(options[0].text).toBe('Challenge the beast');
     });
@@ -260,7 +260,7 @@ describe('GameStore', () => {
           playerState: { coin: 2 }, // Not enough for magicGem
           merchantInventory: { magicGem: 1, coin: 2 },
         });
-        const options = store.getAvailableOptions();
+        const options = store.availableOptions();
         // magicGem buy option requires 3 coins, so it should be filtered out
         const magicGemBuyOption = options.find((o) =>
           o.text?.includes('Buy magic gem')
@@ -289,7 +289,7 @@ describe('GameStore', () => {
           playerState: { coin: 0 }, // No items
           merchantInventory: { coin: 2 },
         });
-        const options = store.getAvailableOptions();
+        const options = store.availableOptions();
         // All sell options require items, should be filtered out
         const sellOptions = options.filter((o) => o.text?.includes('Sell'));
         expect(sellOptions).toHaveLength(0);
@@ -304,7 +304,7 @@ describe('GameStore', () => {
           merchantInventory: { magicGem: 1, coin: 2 },
         });
         // Find magicGem buy option index
-        const options = store.getAvailableOptions();
+        const options = store.availableOptions();
         const magicGemIndex = options.findIndex((o) =>
           o.text?.includes('Buy magic gem')
         );
@@ -321,7 +321,7 @@ describe('GameStore', () => {
           playerState: { coin: 0, magicGem: true },
           merchantInventory: { coin: 3 },
         });
-        const options = store.getAvailableOptions();
+        const options = store.availableOptions();
         const sellMagicGemIndex = options.findIndex((o) =>
           o.text?.includes('Sell magic gem')
         );

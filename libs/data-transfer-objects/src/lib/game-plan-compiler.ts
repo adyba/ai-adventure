@@ -56,6 +56,7 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
         return {
           text: opt.label,
           nextText,
+          action: opt.action, // Pass through action for conditional effects
           ...(opt.requires ? { requires: opt.requires } : {}),
           success: { setState: successState },
           failure: { setState: failureState },
@@ -80,6 +81,8 @@ export function compileToTextNodes(plan: GamePlan): TextNode[] {
         return {
           text: opt.label,
           nextText,
+          action: opt.action, // Pass through action for trade logic
+          effects: opt.effects as Effects | undefined, // Pass through effects for coin updates
           ...(Object.keys(setState).length ? { setState } : {}),
           ...(opt.requires ? { requires: opt.requires } : {}),
         };
