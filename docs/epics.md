@@ -480,6 +480,24 @@ I want to discover a locked treasure chest that requires a key to open and conta
 10. **Given** a chest has been opened, **when** the player views the chest room again, **then** the chest should show as already opened with no further interaction options.
 11. **Given** chest loot items are exclusive to the chest, **when** the player visits the merchant, **then** both golden nugget and magic gem should still be available for purchase regardless of chest contents.
 
+### Story 2.19: Boss Combat Mechanics
+
+**Dependencies:** Randomized World Generation (Story 2.18) MUST be complete.
+
+**As a Player,**
+I want a challenging boss encounter that requires specific items to defeat,
+**So that** the game has a clear objective and winning strategy beyond just exploration.
+
+**Acceptance Criteria:**
+
+1. **Given** a new game starts, **when** the world is generated, **then** a "Boss" enemy (Ancient Guardian) should be placed in the Mountain room.
+2. **Given** the item pool, **when** the game initializes, **then** it should randomly select one weapon (Sword, Dagger, Battle Axe, Mace) and one specific magical item (Silver Bullet) required to defeat the boss.
+3. **Given** I am in the Mountain room, **when** I have both the required weapon and the Silver Bullet item, **then** I should see a "Fight Boss" button.
+4. **Given** I click "Fight Boss" with the correct items, **when** the combat resolves, **then** I should win the game and see a Victory screen with a "New Adventure" button.
+5. **Given** I click "Fight Boss" WITHOUT the correct items, **when** the combat resolves, **then** I should see a Loss screen explaining what I missed, with options to "Retry This Adventure" or start a "New Adventure".
+6. **Given** I click "New Adventure", **when** the action triggers, **then** the game should reload with a completely new randomized world layout and item set.
+7. **Given** I click "Retry This Adventure", **when** the action triggers, **then** I should respawn at the start room with reset inventory but the SAME world layout.
+
 ## Epic 3: AI-Enhanced Experience
 
 Players experience dynamic AI-generated content that enhances the adventure with flavor text, hints, and UI enhancements.

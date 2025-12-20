@@ -123,6 +123,16 @@
           </div>
         </div>
         }
+
+        <!-- STORY 2.19: Boss Fight Button -->
+        @if (gameStore.currentRoomInfo()?.hasBoss) {
+        <button
+          (click)="gameStore.fightBoss()"
+          class="w-full border-2 border-red-700 bg-red-950 hover:bg-red-900 text-red-300 py-3 px-4 transition-colors text-center font-bold"
+        >
+          ⚔️ FIGHT BOSS
+        </button>
+        }
       </div>
     </main>
 
@@ -152,7 +162,50 @@
     </aside>
   </div>
 
-  } @else {
+  <!-- STORY 2.19: Victory Modal -->
+  @if (gameStore.gameWon()) {
+  <div class="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div
+      class="border-4 border-green-500 bg-green-950 p-8 max-w-md text-center"
+    >
+      <div class="text-4xl font-bold text-green-400 mb-4">🏆 VICTORY! 🏆</div>
+      <p class="text-green-300 mb-2">{{ gameStore.lastOutcome() }}</p>
+      <p class="text-green-600 text-sm mb-6">
+        The ancient guardian has been defeated!
+      </p>
+      <button
+        (click)="gameStore.newAdventure()"
+        class="w-full bg-green-700 hover:bg-green-600 text-white py-3 px-6 font-bold transition-colors"
+      >
+        New Adventure
+      </button>
+    </div>
+  </div>
+  }
+
+  <!-- STORY 2.19: Loss Modal -->
+  @if (gameStore.gameLost()) {
+  <div class="fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="border-4 border-red-500 bg-red-950 p-8 max-w-md text-center">
+      <div class="text-4xl font-bold text-red-400 mb-4">💀 DEFEATED 💀</div>
+      <p class="text-red-300 mb-6">{{ gameStore.lastOutcome() }}</p>
+      <div class="space-y-3">
+        <button
+          (click)="gameStore.newAdventure()"
+          class="w-full bg-red-700 hover:bg-red-600 text-white py-3 px-6 font-bold transition-colors"
+        >
+          New Adventure
+        </button>
+        <button
+          (click)="gameStore.retryCurrentAdventure()"
+          class="w-full bg-yellow-700 hover:bg-yellow-600 text-white py-3 px-6 font-bold transition-colors"
+        >
+          Retry This Adventure
+        </button>
+      </div>
+    </div>
+  </div>
+  } } @else {
   <!-- Loading State -->
   <div class="flex items-center justify-center min-h-screen">
     <div class="text-green-400 text-xl animate-pulse">Loading adventure...</div>

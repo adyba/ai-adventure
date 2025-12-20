@@ -45,6 +45,7 @@ interface GameState {
   hybridPlayerState: HybridPlayerState | null; // New player state with Map inventory
   hybridMerchantState: MerchantState | null; // Merchant state for trading
   chestState: ChestState | null; // Chest opened/contents
+  silverBulletItem: string | null; // STORY 2.19: Which magical item defeats boss
 }
 
 const detectGridSize = (textNodes: TextNode[]): number => {
@@ -120,6 +121,7 @@ const initialState: GameState = {
   hybridPlayerState: null,
   hybridMerchantState: null,
   chestState: null,
+  silverBulletItem: null, // STORY 2.19
 };
 
 const KNOWN_ITEMS = [
@@ -356,7 +358,9 @@ export const GameStore = signalStore(
         description: room.description,
         hasChest: !!room.chestContents && !chestState?.opened,
         isMerchant: room.npcType === 'merchant',
+        hasBoss: room.npcType === 'enemy', // STORY 2.19: Enable boss fight button
         connections: room.connections,
+        npcType: room.npcType, // Include npcType for UI conditional rendering
       };
     }),
   })),
@@ -462,6 +466,7 @@ export const GameStore = signalStore(
           hybridPlayerState,
           hybridMerchantState,
           chestState,
+          silverBulletItem: worldData.silverBulletItem, // STORY 2.19
           loading: false,
           error: null,
           gameLost: false,
@@ -1005,6 +1010,150 @@ export const GameStore = signalStore(
             lastOutcome: requirementsMet
               ? 'Requirements met but no success outcome defined.'
               : 'Requirements not met and no failure outcome defined.',
+          });
+        }
+      },
+
+      /**
+       * STORY 2.19: Fight the boss
+       * Requires weapon + silver bullet to win
+       */
+      fightBoss: () => {
+        const state = store.hybridPlayerState();
+        const silverBullet = store.silverBulletItem();
+
+        if (!state || !silverBullet) {
+          patchState(store, {
+            lastOutcome: 'Game not initialized',
+          });
+          return;
+        }
+
+        const inventory = Array.from(state.inventory.keys());
+
+        // Check for weapon
+        const weapons = ['sword', 'dagger', 'battleAxe', 'mace'];
+        const hasWeapon = weapons.some((w) => inventory.includes(w));
+        const playerWeapon = weapons.find((w) => inventory.includes(w));
+
+        // Check for silver bullet
+        const hasSilverBullet = inventory.includes(silverBullet);
+
+        if (hasWeapon && hasSilverBullet) {
+          // WIN!
+          patchState(store, {
+            gameWon: true,
+            lastOutcome: `You defeated the ancient guardian with the ${playerWeapon} and ${silverBullet}! Victory!`,
+          });
+        } else {
+          // LOSS
+          const missing = [];
+          if (!hasWeapon) missing.push('a weapon');
+          if (!hasSilverBullet) missing.push('the right magical item');
+
+          patchState(store, {
+            gameLost: true,
+            lastOutcome: `You need ${missing.join(
+              ' and '
+            )} to defeat the boss!`,
+          });
+        }
+      },
+
+      /**
+       * STORY 2.19: Retrythe current adventure (reset player, keep world)
+       */
+      retryCurrentAdventure: () => {
+        const worldData = store.gameWorldData();
+        if (!worldData) return;
+
+        // Reset player state but keep same world
+        const initialInventory = new Map<string, number>();
+        const hybridPlayerState: HybridPlayerState = {
+          currentRoomId: worldData.startRoomId,
+          inventory: initialInventory,
+          coins: 1,
+          flags: {
+            bossDefeated: false,
+            gameLost: false,
+          },
+          visitedRooms: [worldData.startRoomId],
+        };
+
+        patchState(store, {
+          hybridPlayerState,
+          gameWon: false,
+          gameLost: false,
+          lastOutcome: null,
+        });
+      },
+
+      /**
+       * STORY 2.19: Start new adventure (fetch new world)
+       */
+      newAdventure: async () => {
+        patchState(store, {
+          loading: true,
+          gameWorldData: null, // Clear data to show loading screen
+        });
+
+        try {
+          const worldData = await apiService.fetchGameWorld();
+
+          // Initialize with new world data
+          const initialInventory = new Map<string, number>();
+          const hybridPlayerState: HybridPlayerState = {
+            currentRoomId: worldData.startRoomId,
+            inventory: initialInventory,
+            coins: 1,
+            flags: {
+              bossDefeated: false,
+              gameLost: false,
+            },
+            visitedRooms: [worldData.startRoomId],
+          };
+
+          // Initialize merchant
+          const merchantInventory = new Map<string, number>();
+          const availableItems = [
+            'torch',
+            'rustyKey',
+            'magicGem',
+            'goldenToken',
+          ];
+          const randomItems = availableItems
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 2);
+          randomItems.forEach((item) => merchantInventory.set(item, 1));
+
+          const hybridMerchantState: MerchantState = {
+            inventory: merchantInventory,
+            coins: 2,
+          };
+
+          // Initialize chest
+          const chestRoom = worldData.rooms.find((r) => r.chestContents);
+          const chestState: ChestState = {
+            opened: false,
+            contents: chestRoom?.chestContents || null,
+          };
+
+          patchState(store, {
+            gameWorldData: worldData,
+            hybridPlayerState,
+            hybridMerchantState,
+            chestState,
+            silverBulletItem: worldData.silverBulletItem,
+            loading: false,
+            gameWon: false,
+            gameLost: false,
+            lastOutcome: null,
+            error: null,
+          });
+        } catch (error) {
+          patchState(store, {
+            loading: false,
+            error: 'Failed to load new adventure',
           });
         }
       },

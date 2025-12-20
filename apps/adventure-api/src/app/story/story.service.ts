@@ -1335,7 +1335,7 @@ ${JSON.stringify(schema, null, 2)}`;
 
     this.logger.log('Generating lightweight game world data...');
 
-    // Simple 4x4 grid of rooms with basic structure
+    // RANDOMIZED WORLD GENERATION for replayability
     const rooms: GameRoom[] = [];
     const roomIds = [
       'start',
@@ -1348,76 +1348,79 @@ ${JSON.stringify(schema, null, 2)}`;
       'village',
     ];
 
-    // Define basic room structure (lightweight - no logic)
-    const roomTemplates: Array<{
-      id: string;
-      connections: Record<string, string>;
-      collectables: string[];
-      npcType?: 'merchant' | 'enemy' | null;
-      chestContents?: 'empty' | 'goldenToken' | 'magicGem' | null;
-    }> = [
-      {
-        id: 'start',
-        connections: { north: 'forest', east: 'cave' },
-        collectables: ['rustyKey'],
-        npcType: null,
-        chestContents: null,
-      },
-      {
-        id: 'forest',
-        connections: { south: 'start', east: 'merchant', north: 'river' },
-        collectables: [],
-        npcType: null,
-        chestContents: null,
-      },
-      {
-        id: 'cave',
-        connections: { west: 'start', north: 'merchant' },
-        collectables: ['torch'],
-        npcType: null,
-        chestContents: null,
-      },
-      {
-        id: 'merchant',
-        connections: {
-          south: 'cave',
-          west: 'forest',
-          east: 'chest',
-          north: 'mountain',
-        },
-        collectables: [],
-        npcType: 'merchant',
-        chestContents: null,
-      },
-      {
-        id: 'chest',
-        connections: { west: 'merchant' },
-        collectables: [],
-        npcType: null,
-        chestContents: 'magicGem', // chest contains magic gem
-      },
-      {
-        id: 'river',
-        connections: { south: 'forest', east: 'village' },
-        collectables: [],
-        npcType: null,
-        chestContents: null,
-      },
-      {
-        id: 'mountain',
-        connections: { south: 'merchant' },
-        collectables: [],
-        npcType: 'enemy', // BOSS encounter!
-        chestContents: null,
-      },
-      {
-        id: 'village',
-        connections: { west: 'river' },
-        collectables: ['goldenToken'],
-        npcType: null,
-        chestContents: null,
-      },
+    // Generate random connected graph
+    const roomGraph = this.generateRandomRoomGraph(roomIds);
+
+    // STORY 2.19: Weapon and Magical Item System
+    const weaponPool = ['sword', 'dagger', 'battleAxe', 'mace'];
+    const magicalItemPool = [
+      'magicGem',
+      'moonstone',
+      'crystalShard',
+      'ancientRelic',
+      'obsidianKey',
     ];
+
+    // Select 1 random weapon
+    const selectedWeapon =
+      weaponPool[Math.floor(Math.random() * weaponPool.length)];
+
+    // Select 1 magical item as silver bullet + 1 as decoy
+    const shuffledMagical = this.shuffleArray([...magicalItemPool]);
+    const silverBulletItem = shuffledMagical[0]; // The winning magical item
+    const decoyMagicalItem = shuffledMagical[1]; // Red herring
+
+    // Keep original collectables for backwards compatibility
+    const basicCollectables = ['rustyKey', 'torch', 'goldenToken'];
+    const shuffledBasicCollectables = this.shuffleArray([...basicCollectables]);
+
+    // Assign all items to randomized non-special rooms
+    // EXCLUDE 'start' room so players have to explore to find weapons/items
+    const regularRooms = roomIds.filter(
+      (id) =>
+        id !== 'merchant' &&
+        id !== 'mountain' &&
+        id !== 'chest' &&
+        id !== 'start'
+    );
+
+    const collectableAssignments: Record<string, string[]> = {};
+
+    // Assign weapon to first regular room
+    if (regularRooms[0]) {
+      collectableAssignments[regularRooms[0]] = [selectedWeapon];
+    }
+
+    // Assign silver bullet to second regular room
+    if (regularRooms[1]) {
+      collectableAssignments[regularRooms[1]] = [silverBulletItem];
+    }
+
+    // Assign decoy magical item to third regular room
+    if (regularRooms[2]) {
+      collectableAssignments[regularRooms[2]] = [decoyMagicalItem];
+    }
+
+    // Assign remaining basic collectables to remaining rooms
+    regularRooms.slice(3).forEach((roomId, idx) => {
+      if (shuffledBasicCollectables[idx]) {
+        collectableAssignments[roomId] = [shuffledBasicCollectables[idx]];
+      }
+    });
+
+    // Build room templates with randomized data
+    const roomTemplates = roomIds.map((id) => ({
+      id,
+      connections: roomGraph[id] || {},
+      collectables: collectableAssignments[id] || [],
+      npcType:
+        id === 'merchant'
+          ? ('merchant' as const)
+          : id === 'mountain'
+          ? ('enemy' as const)
+          : null,
+      chestContents: id === 'chest' ? ('magicGem' as const) : null,
+    }));
 
     // Generate LangChain descriptions for each room
     for (const template of roomTemplates) {
@@ -1447,6 +1450,7 @@ ${JSON.stringify(schema, null, 2)}`;
       rooms,
       startRoomId: 'start',
       narrative,
+      silverBulletItem, // STORY 2.19: Track which magical item defeats boss
     };
   }
 
@@ -1530,5 +1534,94 @@ Format as JSON: { "title": "...", "intro": "..." }`;
         intro: 'Your adventure begins in a mysterious land.',
       };
     }
+  }
+
+  /**
+   * Generate random connected room graph
+   * Ensures all rooms are reachable from start room
+   * @private
+   */
+  private generateRandomRoomGraph(
+    roomIds: string[]
+  ): Record<string, Record<string, string>> {
+    const directions = ['north', 'south', 'east', 'west'];
+    const opposites: Record<string, string> = {
+      north: 'south',
+      south: 'north',
+      east: 'west',
+      west: 'east',
+    };
+
+    // Initialize graph
+    const graph: Record<string, Record<string, string>> = {};
+    roomIds.forEach((id) => (graph[id] = {}));
+
+    // Start with 'start' room and build connected graph using BFS
+    const visited = new Set<string>(['start']);
+    const queue = ['start'];
+    const remaining = roomIds.filter((id) => id !== 'start');
+
+    while (queue.length > 0 && remaining.length > 0) {
+      const current = queue.shift()!;
+
+      // Connect 1-3 new rooms to current room
+      const numConnections = Math.floor(Math.random() * 3) + 1;
+      const shuffledRemaining = this.shuffleArray([...remaining]);
+
+      for (
+        let i = 0;
+        i < Math.min(numConnections, shuffledRemaining.length);
+        i++
+      ) {
+        const target = shuffledRemaining[i];
+        const availableDirections = directions.filter(
+          (dir) => !graph[current][dir]
+        );
+
+        if (availableDirections.length > 0) {
+          const direction =
+            availableDirections[
+              Math.floor(Math.random() * availableDirections.length)
+            ];
+          const opposite = opposites[direction];
+
+          // Create bidirectional connection
+          graph[current][direction] = target;
+          graph[target][opposite] = current;
+
+          visited.add(target);
+          queue.push(target);
+          remaining.splice(remaining.indexOf(target), 1);
+        }
+      }
+    }
+
+    // Ensure mountain (boss) is reachable
+    if (!visited.has('mountain')) {
+      const randomRoom = roomIds[Math.floor(Math.random() * roomIds.length)];
+      const availableDirections = directions.filter(
+        (dir) => !graph[randomRoom][dir]
+      );
+      if (availableDirections.length > 0) {
+        const direction = availableDirections[0];
+        graph[randomRoom][direction] = 'mountain';
+        graph['mountain'][opposites[direction]] = randomRoom;
+      }
+    }
+
+    return graph;
+  }
+
+  /**
+   * Fisher-Yates shuffle algorithm
+   * @private
+   */
+  private shuffleArray<T>(array: T[]): T[] {
+    const shuffled = [...array];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
   }
 }

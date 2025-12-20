@@ -67,6 +67,7 @@ export class App implements OnInit {
         title: 'Test Adventure',
         intro: 'A simple test quest.',
       },
+      silverBulletItem: 'magicGem', // STORY 2.19: Test world silver bullet
     };
   }
 }

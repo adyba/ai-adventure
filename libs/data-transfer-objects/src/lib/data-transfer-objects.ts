@@ -180,6 +180,7 @@ export interface GameWorldData {
     title: string;
     intro: string; // LangChain-generated introduction
   };
+  silverBulletItem: string; // STORY 2.19: Which magical item defeats the boss
 }
 
 /**
