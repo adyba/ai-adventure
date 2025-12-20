@@ -130,8 +130,10 @@ function evaluateConditions(
   playerState: PlayerState
 ): boolean {
   if (!conditions) return true;
-  const has = (conditions.hasItems ?? []).every(
-    (id: string) => !!playerState[id]
+  const has = (conditions.hasItems ?? []).every((id: string) =>
+    typeof playerState[id] === 'number'
+      ? playerState[id] > 0
+      : !!playerState[id]
   );
   const lacks = (conditions.lacksItems ?? []).every(
     (id: string) => !playerState[id]
@@ -183,7 +185,11 @@ function getFilteredOptions(
     if (opt.setState) {
       for (const key in opt.setState) {
         if (opt.setState[key] === true && KNOWN_ITEM_IDS.has(key)) {
-          if (playerState[key] === true) {
+          if (
+            typeof playerState[key] === 'number'
+              ? playerState[key] > 0
+              : playerState[key] === true
+          ) {
             return false;
           }
         }
@@ -481,17 +487,24 @@ export const GameStore = signalStore(
           if (selectedOption.effects) {
             const effects = selectedOption.effects;
 
-            // Handle giveItems (player receives items)
+            // Handle giveItems (player receives items) - use quantities for stacking
             if (effects.giveItems) {
               for (const itemId of effects.giveItems) {
-                newState[itemId] = true;
+                const currentQty =
+                  typeof newState[itemId] === 'number' ? newState[itemId] : 0;
+                newState[itemId] = currentQty + 1;
               }
             }
 
-            // Handle takeItems (player loses items)
+            // Handle takeItems (player loses items) - decrement quantities
             if (effects.takeItems) {
               for (const itemId of effects.takeItems) {
-                delete newState[itemId];
+                const currentQty =
+                  typeof newState[itemId] === 'number' ? newState[itemId] : 0;
+                newState[itemId] = Math.max(0, currentQty - 1);
+                if (newState[itemId] === 0) {
+                  delete newState[itemId];
+                }
               }
             }
 
@@ -584,7 +597,10 @@ export const GameStore = signalStore(
 
         // Keep playerState.roomId consistent for UI/debug purposes.
         newState = { ...newState, roomId: nextRoomId };
-        console.log('DEBUG: selectOption - Final newState before patch:', newState);
+        console.log(
+          'DEBUG: selectOption - Final newState before patch:',
+          newState
+        );
 
         patchState(store, {
           currentNodeId: nextRoomId,
@@ -650,9 +666,22 @@ export const GameStore = signalStore(
        */
       getCollectedItems: (): string[] => {
         const state = store.playerState();
-        return KNOWN_ITEMS.filter(
-          (item) => item.id !== COIN_ITEM_ID && state[item.id] === true
-        ).map((item) => item.name);
+        return KNOWN_ITEMS.filter((item) => {
+          const itemState = state[item.id];
+          if (item.id === COIN_ITEM_ID) {
+            return false;
+          }
+          if (typeof itemState === 'number') {
+            return itemState > 0;
+          }
+          return itemState === true;
+        }).map((item) => {
+          const qty = state[item.id];
+          if (typeof qty === 'number' && qty > 1) {
+            return `${item.name} (x${qty})`;
+          }
+          return item.name;
+        });
       },
 
       /**

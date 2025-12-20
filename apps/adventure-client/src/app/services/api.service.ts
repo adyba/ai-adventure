@@ -25,7 +25,6 @@ export class ApiService {
           merchantInventory?: Record<string, number>;
         }>(`${this.apiUrl}/game/textnodes`)
       );
-      debugger;
       return response;
     } catch (error) {
       console.error('Failed to fetch adventure:', error);
