@@ -77,6 +77,9 @@ const roomIdToCoords = (
   const y = row - 1;
 
   if (x < 0 || x >= gridSize || y < 0 || y >= gridSize) {
+    console.error(
+      `roomIdToCoords: Invalid coordinates for roomId ${roomId} (x: ${x}, y: ${y}, gridSize: ${gridSize}). Returning {0,0}.`
+    );
     return { x: 0, y: 0 };
   }
 
@@ -192,51 +195,10 @@ function getFilteredOptions(
   return [...storyOptions];
 }
 
-// Define the full type of the GameStore for explicit typing within withComputed
-// This was causing issues, letting TypeScript infer the type is better.
-
 export const GameStore = signalStore(
   withState(initialState),
   withComputed((store) => ({
-    availableDirections: computed(() => {
-      const currentNode = store
-        .textNodes()
-        .find((node: TextNode) => node.id === store.currentNodeId());
-      if (!currentNode || !currentNode.exits) {
-        return [];
-      }
-      return (Object.keys(currentNode.exits) as Dir[])
-        .map((dir) => DIRECTION_MAP_NAV[dir])
-        .filter(Boolean);
-    }),
-    // Move availableOptions to computed for reactivity
-    availableOptions: computed<Array<TextNode['options'][number]>>(() => {
-      // Workaround for withComputed dependency issue: re-calculate currentScene logic here
-      const node = store
-        .textNodes()
-        .find((n: TextNode) => n.id === store.currentNodeId());
-      if (!node) return [];
-
-      const playerState = store.playerState();
-      const statefulMatch = node.statefulChanges?.find((st) =>
-        evaluateConditions(st.requires, playerState)
-      );
-
-      const currentScene = statefulMatch ? { ...node, ...statefulMatch } : node;
-      // End of workaround
-
-      return getFilteredOptions(
-        currentScene,
-        playerState,
-        store.merchantInventory()
-      );
-    }),
-    currentNode: computed(() => {
-      const node = store
-        .textNodes()
-        .find((node: TextNode) => node.id === store.currentNodeId());
-      return node;
-    }),
+    // Define currentScene first, as it's a dependency for others
     currentScene: computed(() => {
       const node = store
         .textNodes()
@@ -256,6 +218,29 @@ export const GameStore = signalStore(
       return node;
     }),
   })),
+  withComputed((store) => ({
+    // Now availableDirections can safely depend on store.currentScene()
+    availableDirections: computed(() => {
+      const currentScene = store.currentScene(); // This should now work!
+      if (!currentScene || !currentScene.exits) {
+        return [];
+      }
+      return (Object.keys(currentScene.exits) as Dir[])
+        .map((dir) => DIRECTION_MAP_NAV[dir])
+        .filter(Boolean);
+    }),
+    // And availableOptions can safely depend on store.currentScene()
+    availableOptions: computed<Array<TextNode['options'][number]>>(() => {
+      const currentScene = store.currentScene(); // This should also work!
+      if (!currentScene) return [];
+
+      return getFilteredOptions(
+        currentScene,
+        store.playerState(),
+        store.merchantInventory()
+      );
+    }),
+  })),
   withMethods((store, apiService = inject(ApiService)) => {
     return {
       /**
@@ -266,8 +251,8 @@ export const GameStore = signalStore(
           tap(() => patchState(store, { loading: true, error: null })),
           switchMap(() => apiService.fetchNewAdventure()),
           switchMap((response) => {
-            const { textNodes, merchantInventory } = response;
-            const startNodeId = textNodes[0]?.id ?? 11;
+            const { startRoomId, textNodes, merchantInventory } = response;
+            const startNodeId = startRoomId ?? textNodes[0]?.id ?? 11;
             const gridSize = detectGridSize(textNodes);
             const roomIdScheme = detectRoomIdScheme(textNodes, gridSize);
             const startCoords = roomIdToCoords(
@@ -311,7 +296,15 @@ export const GameStore = signalStore(
           return;
         }
 
-        const startNodeId = originalNodes[0]?.id ?? 11;
+        const getRandomStartingNodeId = (textNodes: TextNode[]): number => {
+          if (textNodes.length === 0) {
+            return 11; // Fallback to a default if no nodes are available
+          }
+          const randomIndex = Math.floor(Math.random() * textNodes.length);
+          return textNodes[randomIndex].id;
+        };
+
+        const startNodeId = getRandomStartingNodeId(originalNodes);
         const gridSize = detectGridSize(originalNodes);
         const roomIdScheme = detectRoomIdScheme(originalNodes, gridSize);
         const startCoords = roomIdToCoords(startNodeId, roomIdScheme, gridSize);
@@ -334,17 +327,15 @@ export const GameStore = signalStore(
        * Select an option and navigate to next node
        */
       selectOption: (optionIndex: number) => {
-        const currentNode = store
-          .textNodes()
-          .find((node: TextNode) => node.id === store.currentNodeId());
-        if (!currentNode) {
-          console.error('Current node not found');
+        const currentScene = store.currentScene();
+        if (!currentScene) {
+          console.error('Current scene not found');
           return;
         }
 
         const playerState = store.playerState();
         const allAvailableOptions = getFilteredOptions(
-          currentNode,
+          currentScene,
           playerState,
           store.merchantInventory() // Task 4: Include merchant inventory
         );
@@ -608,12 +599,6 @@ export const GameStore = signalStore(
       /**
        * Get current node
        */
-      getCurrentNode: (): TextNode | undefined => {
-        return store
-          .textNodes()
-          .find((node: TextNode) => node.id === store.currentNodeId());
-      },
-
       navigate: (direction: string) => {
         const directionCode =
           REVERSE_DIRECTION_MAP_NAV[
@@ -621,12 +606,10 @@ export const GameStore = signalStore(
           ];
         if (!directionCode) return;
 
-        const currentNode = store
-          .textNodes()
-          .find((node: TextNode) => node.id === store.currentNodeId());
-        if (!currentNode || !currentNode.exits) return;
+        const currentScene = store.currentScene();
+        if (!currentScene || !currentScene.exits) return;
 
-        const nextNodeId = currentNode.exits[directionCode];
+        const nextNodeId = currentScene.exits[directionCode];
         if (nextNodeId === undefined) return;
 
         const newState = { ...store.playerState(), roomId: nextNodeId };

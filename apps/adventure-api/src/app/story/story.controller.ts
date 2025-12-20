@@ -102,12 +102,14 @@ export class StoryController {
   })
   @HttpCode(HttpStatus.OK)
   async generateGameTextNodes(): Promise<{
+    startRoomId: number;
     textNodes: TextNode[];
     merchantInventory?: Record<string, number>;
   }> {
     try {
       const plan = await this.storyService.generateCompleteGame();
       return {
+        startRoomId: plan.startRoomId,
         textNodes: this.storyService.compileGamePlan(plan),
         merchantInventory: plan.merchantInventory, // Include merchant inventory
       };

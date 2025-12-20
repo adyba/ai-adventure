@@ -13,12 +13,14 @@ export class ApiService {
    * Uses the new two-step generation system with validated mechanics
    */
   async fetchNewAdventure(): Promise<{
+    startRoomId: number;
     textNodes: TextNode[];
     merchantInventory?: Record<string, number>;
   }> {
     try {
       const response = await firstValueFrom(
         this.http.get<{
+          startRoomId: number;
           textNodes: TextNode[];
           merchantInventory?: Record<string, number>;
         }>(`${this.apiUrl}/game/textnodes`)

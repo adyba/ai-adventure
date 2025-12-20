@@ -267,7 +267,7 @@ export class GamePlanBuilder {
     const itemCount = options?.itemCount ?? 4;
 
     // Deterministic RNG (Mulberry32) for testability.
-    const seed = options?.seed ?? Date.now();
+    const seed = options?.seed ?? (Date.now() + Math.random() * 1000000);
     let t = seed >>> 0;
     const rand = () => {
       t += 0x6d2b79f5;
@@ -308,12 +308,14 @@ export class GamePlanBuilder {
     builder.addFlag('chest-opened');
 
     const allRoomIds = builder.rooms.map((r) => r.id);
+    console.log('DEBUG: allRoomIds:', allRoomIds);
     if (allRoomIds.length === 0) {
       return builder.build();
     }
 
     // Pick boss room
     const bossRoomId = pick(allRoomIds);
+    console.log('DEBUG: bossRoomId:', bossRoomId);
     builder.placeNpcInRoom(bossRoomId, bossNpcId);
 
     // Make boss interactions meaningful
@@ -529,9 +531,10 @@ export class GamePlanBuilder {
       builder.setStartRoom(startRoomId);
     } else {
       const startCandidates = allRoomIds.filter((id) => id !== bossRoomId);
-      builder.setStartRoom(
-        pick(startCandidates.length > 0 ? startCandidates : allRoomIds)
-      );
+      console.log('DEBUG: startCandidates:', startCandidates);
+      const pickedStartRoom = pick(startCandidates.length > 0 ? startCandidates : allRoomIds);
+      console.log('DEBUG: pickedStartRoom:', pickedStartRoom);
+      builder.setStartRoom(pickedStartRoom);
     }
 
     return builder.build();
