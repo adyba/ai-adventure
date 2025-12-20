@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { TextNode } from '@adventure/data-transfer-objects';
+import { TextNode, GameWorldData } from '@adventure/data-transfer-objects';
 import { firstValueFrom } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -43,6 +43,24 @@ export class ApiService {
     } catch (error) {
       console.error('API health check failed:', error);
       return { connected: false, error: 'API health check failed' };
+    }
+  }
+
+  /**
+   * HYBRID ARCHITECTURE: Fetch lightweight game world data
+   * Backend provides content only, frontend handles all logic
+   */
+  async fetchGameWorld(): Promise<GameWorldData> {
+    try {
+      const response = await firstValueFrom(
+        this.http.get<GameWorldData>(
+          'http://localhost:3000/api/adventures/story/new'
+        )
+      );
+      return response;
+    } catch (error) {
+      console.error('Failed to fetch game world:', error);
+      throw new Error('Failed to fetch game world data');
     }
   }
 }

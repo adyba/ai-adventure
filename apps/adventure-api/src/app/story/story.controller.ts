@@ -12,6 +12,7 @@ import {
   AdventureGraph,
   GamePlan,
   TextNode,
+  GameWorldData,
 } from '@adventure/data-transfer-objects';
 import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
@@ -126,5 +127,31 @@ export class StoryController {
   @ApiResponse({ status: 200, description: 'LLM health status' })
   async checkLLMHealth() {
     return this.storyService.checkHealth();
+  }
+
+  @Get('story/new')
+  @ApiOperation({
+    summary:
+      '[HYBRID ARCHITECTURE] Generate lightweight game world data for frontend logic',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'Successfully generated game world data (content only, no logic)',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Failed to generate game world data',
+  })
+  @HttpCode(HttpStatus.OK)
+  async generateGameWorld(): Promise<GameWorldData> {
+    try {
+      return await this.storyService.generateGameWorldData();
+    } catch (error) {
+      throw new Error(
+        'Failed to generate game world: ' +
+          (error instanceof Error ? error.message : 'Unknown error')
+      );
+    }
   }
 }

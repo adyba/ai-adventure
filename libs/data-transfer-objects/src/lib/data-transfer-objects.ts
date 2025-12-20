@@ -153,6 +153,65 @@ export type TextNode = {
 };
 
 // ============================================================================
+// HYBRID ARCHITECTURE - LIGHTWEIGHT BACKEND + FRONTEND LOGIC
+// ============================================================================
+
+/**
+ * Room definition for lightweight backend structure
+ * Backend provides data, frontend GameStore executes logic
+ */
+export interface GameRoom {
+  id: string;
+  description: string; // LangChain-generated narrative
+  connections: Record<string, string>; // direction -> roomId
+  collectables: string[]; // items that can be picked up
+  npcType?: 'merchant' | 'enemy' | null; // NPC present in room
+  chestContents?: 'empty' | 'goldenToken' | 'magicGem' | null; // chest loot if present
+}
+
+/**
+ * Game world data from backend - lightweight structure
+ * No game logic, no conditional branches - just content and data
+ */
+export interface GameWorldData {
+  rooms: GameRoom[];
+  startRoomId: string;
+  narrative: {
+    title: string;
+    intro: string; // LangChain-generated introduction
+  };
+}
+
+/**
+ * Player state managed by frontend GameStore
+ * Inventory uses Map for item stacking (itemName -> quantity)
+ */
+export interface PlayerState {
+  currentRoomId: string;
+  inventory: Map<string, number>; // itemName -> quantity (for stacking)
+  coins: number;
+  flags: Record<string, boolean>; // bossDefeated, gameLost, etc.
+  visitedRooms: string[];
+}
+
+/**
+ * Merchant state managed by frontend GameStore
+ * Tracks merchant inventory and coins for trading
+ */
+export interface MerchantState {
+  inventory: Map<string, number>; // itemName -> quantity
+  coins: number;
+}
+
+/**
+ * Chest state managed by frontend GameStore
+ */
+export interface ChestState {
+  opened: boolean;
+  contents: 'empty' | 'goldenToken' | 'magicGem' | null;
+}
+
+// ============================================================================
 // LEGACY ADVENTURE GRAPH SYSTEM (for backward compatibility)
 // ============================================================================
 
@@ -181,7 +240,7 @@ export type GameScene = {
 /**
  * Player state in the legacy adventure graph system
  */
-export type PlayerState = {
+export type LegacyPlayerState = {
   currentSceneId: string;
   inventory: string[];
   visitedScenes: string[];

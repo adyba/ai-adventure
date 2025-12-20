@@ -7,6 +7,8 @@ import type {
   GamePlan,
   Room,
   TextNode,
+  GameWorldData,
+  GameRoom,
 } from '@adventure/data-transfer-objects';
 import {
   validatePlan,
@@ -1319,5 +1321,209 @@ ${JSON.stringify(schema, null, 2)}`;
    */
   compileGamePlan(plan: GamePlan): TextNode[] {
     return compileToTextNodes(plan);
+  }
+
+  /**
+   * HYBRID ARCHITECTURE: Generate lightweight game world data
+   * Backend provides content only - no game logic, no conditional branches
+   * Frontend GameStore will handle all mechanics, inventory, trading, etc.
+   */
+  async generateGameWorldData(): Promise<GameWorldData> {
+    if (!this.isLLMReady()) {
+      throw new Error('LLM is not ready for game world generation');
+    }
+
+    this.logger.log('Generating lightweight game world data...');
+
+    // Simple 4x4 grid of rooms with basic structure
+    const rooms: GameRoom[] = [];
+    const roomIds = [
+      'start',
+      'forest',
+      'cave',
+      'merchant',
+      'river',
+      'chest',
+      'mountain',
+      'village',
+    ];
+
+    // Define basic room structure (lightweight - no logic)
+    const roomTemplates: Array<{
+      id: string;
+      connections: Record<string, string>;
+      collectables: string[];
+      npcType?: 'merchant' | 'enemy' | null;
+      chestContents?: 'empty' | 'goldenToken' | 'magicGem' | null;
+    }> = [
+      {
+        id: 'start',
+        connections: { north: 'forest', east: 'cave' },
+        collectables: ['rustyKey'],
+        npcType: null,
+        chestContents: null,
+      },
+      {
+        id: 'forest',
+        connections: { south: 'start', east: 'merchant' },
+        collectables: [],
+        npcType: null,
+        chestContents: null,
+      },
+      {
+        id: 'cave',
+        connections: { west: 'start', north: 'merchant' },
+        collectables: ['torch'],
+        npcType: null,
+        chestContents: null,
+      },
+      {
+        id: 'merchant',
+        connections: { south: 'cave', west: 'forest', east: 'chest' },
+        collectables: [],
+        npcType: 'merchant',
+        chestContents: null,
+      },
+      {
+        id: 'chest',
+        connections: { west: 'merchant' },
+        collectables: [],
+        npcType: null,
+        chestContents: 'magicGem', // chest contains magic gem
+      },
+      {
+        id: 'river',
+        connections: { east: 'village' },
+        collectables: [],
+        npcType: null,
+        chestContents: null,
+      },
+      {
+        id: 'mountain',
+        connections: { south: 'village' },
+        collectables: [],
+        npcType: 'enemy',
+        chestContents: null,
+      },
+      {
+        id: 'village',
+        connections: { west: 'river', north: 'mountain' },
+        collectables: [],
+        npcType: null,
+        chestContents: null,
+      },
+    ];
+
+    // Generate LangChain descriptions for each room
+    for (const template of roomTemplates) {
+      const description = await this.generateLightweightRoomDescription(
+        template.id,
+        template.npcType,
+        template.collectables,
+        template.chestContents
+      );
+
+      rooms.push({
+        id: template.id,
+        description,
+        connections: template.connections,
+        collectables: template.collectables,
+        npcType: template.npcType,
+        chestContents: template.chestContents,
+      });
+    }
+
+    // Generate title and intro using LangChain
+    const narrative = await this.generateGameNarrative();
+
+    this.logger.log('Game world data generated successfully');
+
+    return {
+      rooms,
+      startRoomId: 'start',
+      narrative,
+    };
+  }
+
+  /**
+   * Generate a room description using LangChain (lightweight version for hybrid architecture)
+   * Content only - no logic generation
+   * @private
+   */
+  private async generateLightweightRoomDescription(
+    roomId: string,
+    npcType: 'merchant' | 'enemy' | null | undefined,
+    collectables: string[],
+    chestContents: 'empty' | 'goldenToken' | 'magicGem' | null | undefined
+  ): Promise<string> {
+    const llm = this.getLLM();
+
+    let prompt = `Generate a SHORT atmospheric description (2-3 sentences) for a fantasy adventure game room called "${roomId}".`;
+
+    if (collectables.length > 0) {
+      prompt += ` Mention these items lying around: ${collectables.join(
+        ', '
+      )}.`;
+    }
+    if (npcType === 'merchant') {
+      prompt += ` A merchant NPC is here.`;
+    }
+    if (npcType === 'enemy') {
+      prompt += ` An enemy is guarding this area.`;
+    }
+    if (chestContents) {
+      prompt += ` There is a locked treasure chest here.`;
+    }
+
+    prompt += ` Write in 2nd person present tense. Keep it brief and immersive. NO game logic, just narrative description.`;
+
+    const response = await llm.invoke(prompt);
+    const description =
+      typeof response === 'string'
+        ? response
+        : typeof response.content === 'string'
+        ? response.content
+        : 'A mysterious room.';
+
+    return description.trim();
+  }
+
+  /**
+   * Generate title and intro narrative using LangChain
+   * @private
+   */
+  private async generateGameNarrative(): Promise<{
+    title: string;
+    intro: string;
+  }> {
+    const llm = this.getLLM();
+
+    const prompt = `Generate a SHORT fantasy adventure game title and introduction.
+    
+Title: A catchy 3-5 word title for a fantasy quest
+Intro: 2-3 sentences about the quest (find treasure, defeat enemy, etc.)
+
+Format as JSON: { "title": "...", "intro": "..." }`;
+
+    const response = await llm.invoke(prompt);
+    const content =
+      typeof response === 'string'
+        ? response
+        : typeof response.content === 'string'
+        ? response.content
+        : '{}';
+
+    try {
+      const parsed = JSON.parse(content);
+      return {
+        title: parsed.title || 'Adventure Quest',
+        intro: parsed.intro || 'Your adventure begins.',
+      };
+    } catch {
+      return {
+        title: 'Adventure Quest',
+        intro: 'Your adventure begins in a mysterious land.',
+      };
+    }
   }
 }
