@@ -8,11 +8,15 @@
   "targets": {
     "build": {
       "executor": "@angular/build:application",
-      "outputs": ["{options.outputPath}"],
+      "outputs": [
+        "{options.outputPath}"
+      ],
       "options": {
         "outputPath": "dist/apps/adventure-client",
         "browser": "apps/adventure-client/src/main.ts",
-        "polyfills": ["zone.js"],
+        "polyfills": [
+          "zone.js"
+        ],
         "tsConfig": "apps/adventure-client/tsconfig.app.json",
         "inlineStyleLanguage": "scss",
         "assets": [
@@ -21,12 +25,9 @@
             "input": "apps/adventure-client/public"
           }
         ],
-        "styles": ["apps/adventure-client/src/styles.scss"],
-        "server": "apps/adventure-client/src/main.server.ts",
-        "ssr": {
-          "entry": "apps/adventure-client/src/server.ts"
-        },
-        "outputMode": "server"
+        "styles": [
+          "apps/adventure-client/src/styles.scss"
+        ]
       },
       "configurations": {
         "production": {
@@ -76,7 +77,9 @@
     },
     "test": {
       "executor": "@nx/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "outputs": [
+        "{workspaceRoot}/coverage/{projectRoot}"
+      ],
       "options": {
         "jestConfig": "apps/adventure-client/jest.config.ts",
         "tsConfig": "apps/adventure-client/tsconfig.spec.json"

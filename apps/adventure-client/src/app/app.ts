@@ -1,21 +1,12 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { SceneDisplayComponent } from './components/scene-display/scene-display.component';
-import { InventoryComponent } from './components/inventory/inventory.component';
-import { MinimapComponent } from './components/minimap/minimap.component';
-import { NavigationComponent } from './components/navigation/navigation.component';
+import { CommonModule } from '@angular/common';
 import { GameStore } from './store/game.store';
 import { ApiService } from './services/api.service';
 import { GameWorldData } from '@adventure/data-transfer-objects';
 
 @Component({
-  imports: [
-    RouterModule,
-    SceneDisplayComponent,
-    InventoryComponent,
-    MinimapComponent,
-    NavigationComponent,
-  ],
+  imports: [RouterModule, CommonModule],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',

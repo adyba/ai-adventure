@@ -1365,7 +1365,7 @@ ${JSON.stringify(schema, null, 2)}`;
       },
       {
         id: 'forest',
-        connections: { south: 'start', east: 'merchant' },
+        connections: { south: 'start', east: 'merchant', north: 'river' },
         collectables: [],
         npcType: null,
         chestContents: null,
@@ -1379,7 +1379,12 @@ ${JSON.stringify(schema, null, 2)}`;
       },
       {
         id: 'merchant',
-        connections: { south: 'cave', west: 'forest', east: 'chest' },
+        connections: {
+          south: 'cave',
+          west: 'forest',
+          east: 'chest',
+          north: 'mountain',
+        },
         collectables: [],
         npcType: 'merchant',
         chestContents: null,
@@ -1393,22 +1398,22 @@ ${JSON.stringify(schema, null, 2)}`;
       },
       {
         id: 'river',
-        connections: { east: 'village' },
+        connections: { south: 'forest', east: 'village' },
         collectables: [],
         npcType: null,
         chestContents: null,
       },
       {
         id: 'mountain',
-        connections: { south: 'village' },
+        connections: { south: 'merchant' },
         collectables: [],
-        npcType: 'enemy',
+        npcType: 'enemy', // BOSS encounter!
         chestContents: null,
       },
       {
         id: 'village',
-        connections: { west: 'river', north: 'mountain' },
-        collectables: [],
+        connections: { west: 'river' },
+        collectables: ['goldenToken'],
         npcType: null,
         chestContents: null,
       },

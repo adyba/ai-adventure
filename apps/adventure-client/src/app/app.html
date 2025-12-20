@@ -1,54 +1,163 @@
-@if (gameStore.loading()) {
-<div class="loading-indicator">Loading adventure...</div>
-} @else if (gameStore.error()) {
-<div class="error-message">Error: {{ gameStore.error() }}</div>
-} @else if (gameStore.textNodes().length > 0) {
-<div id="adventure">
-  <div class="game-header">
-    <h1>Text Adventure Game</h1>
-    <div class="game-stats">
-      <p>Room: {{ gameStore.playerState()['roomId'] }}</p>
-      <p>
-        Position: {{ gameStore.getCurrentPosition().x }}, {{
-        gameStore.getCurrentPosition().y }}
-      </p>
-    </div>
-  </div>
+<!-- Adventure Game - Hybrid Architecture UI -->
+<div class="min-h-screen bg-black text-green-400 font-mono p-4">
+  @if (gameStore.gameWorldData()) {
 
-  <div class="game-layout">
-    <div class="main-content">
-      @if (gameStore.currentScene()) {
-      <app-scene-display
-        [scene]="gameStore.currentScene()!"
-        [inventory]="gameStore.getCollectedItems()"
-        [availableOptions]="gameStore.availableOptions()"
-        (actionSelected)="gameStore.selectOption($event)"
-      />
+  <!-- Header -->
+  <header class="border-b border-green-700 pb-4 mb-6">
+    <h1 class="text-2xl font-bold text-green-300 tracking-wider">
+      {{ gameStore.gameWorldData()!.narrative.title }}
+    </h1>
+    <p class="text-sm text-green-600 mt-1">
+      {{ gameStore.gameWorldData()!.narrative.intro }}
+    </p>
+  </header>
+
+  <!-- Main Layout: Grid Map + Content + Sidebar -->
+  <div class="grid grid-cols-12 gap-6">
+    <!-- Grid Map (Left, 3 cols) -->
+    <aside class="col-span-3">
+      <div class="border border-green-700 p-3 bg-black/50">
+        <h2
+          class="text-sm font-bold mb-3 text-green-300 uppercase tracking-wide"
+        >
+          Map
+        </h2>
+
+        <!-- Current Room & Exits (from backend data) -->
+        @if (gameStore.currentRoomInfo()) {
+        <div class="space-y-3">
+          <!-- Current Location -->
+          <div class="text-center">
+            <div class="text-xs text-green-600 mb-1">You are in:</div>
+            <div
+              class="text-lg font-bold text-yellow-400 bg-green-900/50 px-2 py-1 inline-block"
+            >
+              {{ gameStore.currentRoomInfo()!.id.toUpperCase() }}
+            </div>
+          </div>
+
+          <!-- Available Exits -->
+          <div>
+            <div class="text-xs text-green-600 mb-2">Available Exits:</div>
+            <div class="space-y-1">
+              @for (exit of gameStore.currentRoomInfo()!.connections | keyvalue;
+              track exit.key) {
+              <button
+                (click)="gameStore.moveToRoom(exit.value)"
+                class="w-full bg-green-950 hover:bg-green-900 border border-green-700 text-green-400 py-2 px-3 text-left text-sm transition-colors flex justify-between items-center"
+              >
+                <span class="font-bold">{{ exit.key.toUpperCase() }}</span>
+                <span class="text-green-600">→ {{ exit.value }}</span>
+              </button>
+              }
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </aside>
+
+    <!-- Main Content Area (Middle, 6 cols) -->
+    <main class="col-span-6">
+      <!-- Room Description -->
+      <div class="border border-green-700 p-4 mb-4 bg-black/50 min-h-[200px]">
+        <p class="text-green-400 leading-relaxed whitespace-pre-wrap">
+          {{ gameStore.currentRoomDescription() }}
+        </p>
+      </div>
+
+      <!-- Outcome Message (if any) -->
+      @if (gameStore.lastOutcome()) {
+      <div
+        class="border border-yellow-600 bg-yellow-900/20 p-3 mb-4 text-yellow-300 text-sm"
+      >
+        > {{ gameStore.lastOutcome() }}
+      </div>
       }
-    </div>
 
-    <div class="sidebar">
-      <app-minimap
-        [data]="{
-          playerX: gameStore.getCurrentPosition().x,
-          playerY: gameStore.getCurrentPosition().y,
-          visitedRooms: gameStore.visitedRooms(),
-          gridSize: gameStore.gridSize()
-        }"
-      />
+      <!-- Context Actions (Chest, Merchant, Boss) -->
+      <div class="space-y-2">
+        <!-- Chest Button (only if chest exists and not opened) -->
+        @if (gameStore.currentRoomInfo()?.hasChest) {
+        <button
+          (click)="gameStore.openChest(gameStore.currentRoomInfo()!.id)"
+          class="w-full border border-green-700 bg-green-950 hover:bg-green-900 text-green-300 py-2 px-4 transition-colors text-left"
+        >
+          > Open Chest
+        </button>
+        }
 
-      <app-inventory
-        [items]="gameStore.getCollectedItems()"
-        [coinCount]="gameStore.getCoinCount()"
-      />
+        <!-- Merchant Trading (only if merchant room) -->
+        @if (gameStore.currentRoomInfo()?.isMerchant) {
+        <div class="border border-green-700 p-3 bg-black/50">
+          <div class="text-sm font-bold text-green-300 mb-2">Merchant</div>
 
-      <app-navigation
-        [availableDirections]="gameStore.availableDirections()"
-        (navigate)="gameStore.navigate($event)"
-      />
-    </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <div class="text-green-600 mb-1">Buy:</div>
+              @for (item of gameStore.availableTrades().buy; track item) {
+              <button
+                (click)="gameStore.buyFromMerchant(item.split(' (')[0])"
+                class="w-full bg-green-950 hover:bg-green-900 border border-green-700 text-green-400 py-1 px-2 mb-1 text-left transition-colors"
+              >
+                {{ item }}
+              </button>
+              } @empty {
+              <div class="text-green-800 italic">None</div>
+              }
+            </div>
+
+            <div>
+              <div class="text-green-600 mb-1">Sell:</div>
+              @for (item of gameStore.availableTrades().sell; track item) {
+              <button
+                (click)="gameStore.sellToMerchant(item.split(' (')[0])"
+                class="w-full bg-green-950 hover:bg-green-900 border border-green-700 text-green-400 py-1 px-2 mb-1 text-left transition-colors"
+              >
+                {{ item }}
+              </button>
+              } @empty {
+              <div class="text-green-800 italic">None</div>
+              }
+            </div>
+          </div>
+        </div>
+        }
+      </div>
+    </main>
+
+    <!-- Sidebar: Inventory + Status (Right, 3 cols) -->
+    <aside class="col-span-3 space-y-4">
+      <!-- Coins -->
+      <div class="border border-green-700 p-3 bg-black/50">
+        <div class="text-sm font-bold text-green-300">Coins</div>
+        <div class="text-2xl text-yellow-400 font-bold mt-1">
+          {{ gameStore.hybridPlayerState()?.coins || 0 }}
+        </div>
+      </div>
+
+      <!-- Inventory -->
+      <div class="border border-green-700 p-3 bg-black/50">
+        <div class="text-sm font-bold mb-2 text-green-300">Inventory</div>
+        @if (gameStore.hybridInventoryDisplay().length > 0) {
+        <ul class="space-y-1 text-sm">
+          @for (item of gameStore.hybridInventoryDisplay(); track item) {
+          <li class="text-green-400">• {{ item }}</li>
+          }
+        </ul>
+        } @else {
+        <div class="text-green-800 text-sm italic">Empty</div>
+        }
+      </div>
+    </aside>
   </div>
+
+  } @else {
+  <!-- Loading State -->
+  <div class="flex items-center justify-center min-h-screen">
+    <div class="text-green-400 text-xl animate-pulse">Loading adventure...</div>
+  </div>
+  }
 </div>
-}
 
 <router-outlet></router-outlet>
