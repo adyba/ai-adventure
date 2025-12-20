@@ -518,40 +518,49 @@ So that the frontend can generate dynamic AI content locally.
 **And** the application should have a service wrapper for Hashbrown API calls
 **And** basic connectivity tests should verify Hashbrown is working
 
-### Story 3.2: Dynamic Flavor Text Generation
+### Story 3.2: Player Action Logging System
 
-As a Player,
-I want AI-generated flavor text that adds atmospheric details to scenes,
-So that the adventure feels more immersive and dynamic.
-
-**Acceptance Criteria:**
-
-**Given** Hashbrown is integrated and a game scene is displayed
-**When** I view a scene
-**Then** the UI should generate additional flavor text related to the scene context
-**And** the flavor text should appear within 3 seconds of scene load (NFR2)
-**And** the flavor text should be contextually relevant to the current scene description
-**And** the generation should happen client-side using Hashbrown
-**And** the UI should show a loading indicator while generating
-**And** if generation fails, the game should continue without flavor text
-
-### Story 3.3: Context-Aware Hints System
-
-As a Player,
-I want AI-generated hints based on my current situation,
-So that I can get help if I'm stuck without spoiling the entire solution.
+**As a System,**
+I want to log all relevant player interactions and state changes within the GameStore,
+**So that** I have a comprehensive narrative history to feed the AI context.
 
 **Acceptance Criteria:**
 
-**Given** I'm playing the game and viewing a scene
-**When** I request a hint (via a "Get Hint" button)
-**Then** the system should generate a contextual hint using Hashbrown
-**And** the hint should consider my current inventory and available actions
-**And** the hint should appear within 3 seconds of the request (NFR2)
-**And** the hint should be subtle and not reveal the complete solution
-**And** hints should be displayed in a distinct UI element
-**And** I should be able to request multiple hints for the same scene
-**And** each subsequent hint should provide progressively more detail
+1. **Given** the `GameStore` is active, **when** the player moves to a new room, **then** an entry should be added to the `actionLog` signal (timestamp, type: 'MOVE', description: "Player moved [Direction] to [RoomName]").
+2. **Given** the player performs an action, **when** the action changes state (e.g., uses key, drinks potion), **then** a log entry should be recorded (type: 'ACTION', description: "Player used [Item] on [Target]").
+3. **Given** the player trades, **when** a transaction completes, **then** a log entry should be recorded (type: 'TRADE', description: "Player [Bought/Sold] [Item] for [Cost] coins").
+4. **Given** the player combats, **when** the combat resolves, **then** a log entry should be recorded (type: 'COMBAT', description: "Player fought [Enemy] and [Outcome]").
+5. **Given** the player collects an item, **when** the inventory updates, **then** an entry should be recorded (type: 'COLLECT', description: "Player picked up [Item]").
+6. **Given** the log grows, **when** a new game starts, **then** the log should be cleared.
+
+### Story 3.3: Game Chat UI
+
+**As a Player,**
+I want a chat interface within the game screen,
+**So that** I can have a conversation with the game or ask questions about the world.
+
+**Acceptance Criteria:**
+
+1. **Given** the game main view, **when** the UI loads, **then** there should be a collapsible or persistent "Assistant" chat panel.
+2. **Given** the chat panel, **when** I type a message and press Enter, **then** the message should appear in the message history as 'User'.
+3. **Given** I send a message, **when** I am waiting for a response, **then** a typing indicator should be shown.
+4. **Given** the AI responds, **when** the response arrives, **then** it should appear in the message history as 'Assistant'.
+5. **Given** the chat history is long, **when** new messages arrive, **then** the view should auto-scroll to the bottom.
+6. **Given** the specific design style, **when** implemented, **then** it should match the retro/adventure aesthetic of the game.
+
+### Story 3.4: Context-Aware AI Brain
+
+**As a Player,**
+I want the AI assistant to know about my current situation and history,
+**So that** it can answer questions like "What did I just buy?" or "Have I been here before?" accurately.
+
+**Acceptance Criteria:**
+
+1. **Given** the user sends a chat message, **when** the request is prepared, **then** the system should retrieve the current **Game State** (Current Room, Inventory) and **Action Log History**.
+2. **Given** the state and log, **when** building the prompt for Hashbrown, **then** this context should be injected into the System Prompt.
+3. **Given** the prompt is sent, **when** Hashbrown generates a response, **then** the response should demonstrate knowledge of the injected context (e.g., referencing an item in inventory).
+4. **Given** the user asks a specific history question ("Did I open the chest?"), **when** the AI answers, **then** it should be consistent with the Action Log.
+5. **Given** reliability requirements, **when** the context is too large (token limit), **then** the log should be truncated or summarized (basic truncation acceptable for MVP).
 
 ## Epic 4: Continuous Integration & Deployment
 

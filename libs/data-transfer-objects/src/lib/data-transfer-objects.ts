@@ -212,6 +212,16 @@ export interface ChestState {
   contents: 'empty' | 'goldenToken' | 'magicGem' | null;
 }
 
+/**
+ * Log entry for player actions to feed AI context
+ */
+export interface ActionLogEntry {
+  timestamp: Date;
+  type: 'MOVE' | 'ACTION' | 'TRADE' | 'COMBAT' | 'COLLECT' | 'SYSTEM';
+  description: string;
+  metadata?: any;
+}
+
 // ============================================================================
 // LEGACY ADVENTURE GRAPH SYSTEM (for backward compatibility)
 // ============================================================================

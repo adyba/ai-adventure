@@ -13,21 +13,49 @@ describe('App', () => {
     mockGameStore = {
       loading: signal(false),
       error: signal<string | null>(null),
-      textNodes: signal<any[]>([]), // Initialize empty to test conditional logic
-      playerState: signal<any>({ roomId: 11 }),
-      availableDirections: signal<string[]>([]),
-      visitedRooms: signal<Array<{ x: number; y: number }>>([]),
-      gridSize: signal<number>(4),
+      gameWorldData: signal<any>({
+        startRoomId: 'start',
+        narrative: { title: 'Test Game', intro: 'Intro' },
+        rooms: [
+          {
+            id: 'start',
+            description: 'Start Room',
+            connections: { N: 'north' },
+            collectables: [],
+          },
+        ],
+        silverBulletItem: 'magicGem',
+      }),
+      hybridPlayerState: signal<any>({
+        currentRoomId: 'start',
+        inventory: new Map(),
+        coins: 10,
+        flags: {},
+        visitedRooms: ['start'],
+      }),
+      hybridMerchantState: signal<any>(null),
+      chestState: signal<any>(null),
+      silverBulletItem: signal<string | null>('magicGem'),
+      gameWon: signal(false),
+      gameLost: signal(false),
+      currentRoomDescription: signal('Start Room'),
+      hybridInventoryDisplay: signal([]),
+      availableTrades: signal({ buy: [], sell: [] }),
+      lastOutcome: signal<string | null>(null),
+      actionLog: signal([]),
+
       initializeGame: jest.fn(),
-      navigate: jest.fn(),
-      getCurrentNode: jest
-        .fn()
-        .mockReturnValue({ id: 11, text: 'mock scene', options: [] }),
-      currentScene: signal({ id: 11, text: 'mock scene', options: [] }),
-      availableOptions: jest.fn().mockReturnValue([]),
-      getCurrentPosition: jest.fn().mockReturnValue({ x: 0, y: 0 }),
-      getCollectedItems: jest.fn().mockReturnValue([]),
-      getCoinCount: jest.fn().mockReturnValue(0),
+      initializeGameWithWorldData: jest.fn(), // Missing method used in AppComponent
+      moveToRoom: jest.fn(),
+      buyFromMerchant: jest.fn(),
+      sellToMerchant: jest.fn(),
+      openChest: jest.fn(),
+      evaluateAction: jest.fn(),
+      fightBoss: jest.fn(),
+      retryCurrentAdventure: jest.fn(),
+      newAdventure: jest.fn(),
+      availableDirections: signal<string[]>([]), // Still used by NavigationComponent but sourced from currentScene logic which was removed from store but re-added via availableDirections computed
+      availableOptions: signal<any[]>([]), // Same as above
     };
 
     await TestBed.configureTestingModule({
@@ -47,7 +75,7 @@ describe('App', () => {
 
   it(`should have as title 'adventure-client'`, () => {
     const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
+    const app = fixture.componentInstance as any;
     expect(app.title).toEqual('adventure-client');
   });
 
@@ -56,7 +84,15 @@ describe('App', () => {
     const app = fixture.componentInstance; // Get component instance
 
     // Manually set the signal value on the mock BEFORE detectChanges
-    mockGameStore.textNodes.set([{ id: 11, text: 'mock' }]);
+    mockGameStore.gameWorldData.set({
+      startRoomId: 'start',
+      narrative: { title: 'Test', intro: 'Intro' },
+      rooms: [
+        { id: 'start', description: 'desc', connections: {}, collectables: [] },
+      ],
+      silverBulletItem: 'magicGem',
+    });
+    mockGameStore.hybridPlayerState.set({ currentRoomId: 'start' });
     fixture.detectChanges(); // Trigger change detection
 
     const sceneDisplayComponent =
