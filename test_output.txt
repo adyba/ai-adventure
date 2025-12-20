@@ -1,0 +1,644 @@
+npm warn Unknown project config "shamefully-hoist". This will stop working in the next major version of npm.
+npm warn Unknown project config "public-hoist-pattern". This will stop working in the next major version of npm.
+
+> nx run adventure-client:test
+
+(node:11244) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/components/minimap/[22m[1mminimap.component.spec.ts[22m
+(node:11240) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:11250) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/components/inventory/[22m[1minventory.component.spec.ts[22m
+(node:11257) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/core/services/[22m[1mai-generation.service.spec.ts[22m
+  [1m● [22mConsole
+    [2m[31mconsole.error[39m[22m
+[31m      Hashbrown initialization failed: Error: Init failed[39m
+[31m          at /Users/adyba/Work/adventure/apps/adventure-client/src/app/core/services/ai-generation.service.spec.ts:40:49[39m
+[31m          at _ZoneDelegate.invoke (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js:410:32)[39m
+[31m          at ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js:2219:43)[39m
+[31m          at _ZoneDelegate.invoke (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js:409:38)[39m
+[31m          at ZoneImpl.run (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js:145:47)[39m
+[31m          at Object.wrappedFunc (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js:449:38)[39m
+[31m          at Promise.then.completed (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:290:26)[39m
+[31m          at new Promise (<anonymous>)[39m
+[31m          at callAsyncCircusFn (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)[39m
+[31m          at _callCircusTest (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)[39m
+[31m          at processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+[31m          at _runTest (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)[39m
+[31m          at _runTestsForDescribeBlock (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)[39m
+[31m          at _runTestsForDescribeBlock (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)[39m
+[31m          at _runTestsForDescribeBlock (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)[39m
+[31m          at run (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)[39m
+[31m          at runAndTransformResultsToJestFormat (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)[39m
+[2m[22m
+[2m    [0m [90m 52 |[39m     [36mreturn[39m [36mfrom[39m(initPromise)[33m.[39mpipe([22m
+[2m     [90m 53 |[39m       catchError((error) [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 54 |[39m         console[33m.[39merror([32m'Hashbrown initialization failed:'[39m[33m,[39m error)[33m;[39m[22m
+[2m     [90m    |[39m                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m 55 |[39m         [36mreturn[39m throwError(() [33m=>[39m [36mnew[39m [33mError[39m([32m'Failed to initialize AI service'[39m))[33m;[39m[22m
+[2m     [90m 56 |[39m       })[22m
+[2m     [90m 57 |[39m     )[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat [22m[2msrc/app/core/services/ai-generation.service.ts[2m:54:17[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/catchError.ts[2m:115:35[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._error ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:79:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.error ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:86:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/observable/innerFrom.ts[2m:94:34[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:2555:42[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invokeTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:443:37)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvokeTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2250:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invokeTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:442:42)[22m[2m[22m
+[2m      [2mat ZoneImpl.runTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:194:51)[22m[2m[22m
+[2m      [2mat drainMicroTaskQueue ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:627:39)[22m[2m[22m
+    [2m[31mconsole.error[39m[22m
+[31m      AI generation error for prompt "test prompt": Error: Gen failed[39m
+[31m          at /Users/adyba/Work/adventure/apps/adventure-client/src/app/core/services/ai-generation.service.spec.ts:87:53[39m
+[31m          at _ZoneDelegate.invoke (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js:410:32)[39m
+[31m          at ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js:2219:43)[39m
+[31m          at _ZoneDelegate.invoke (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js:409:38)[39m
+[31m          at ZoneImpl.run (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js:145:47)[39m
+[31m          at Object.wrappedFunc (/Users/adyba/Work/adventure/node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js:449:38)[39m
+[31m          at Promise.then.completed (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:290:26)[39m
+[31m          at new Promise (<anonymous>)[39m
+[31m          at callAsyncCircusFn (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/utils.js:231:10)[39m
+[31m          at _callCircusTest (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:316:40)[39m
+[31m          at processTicksAndRejections (node:internal/process/task_queues:105:5)[39m
+[31m          at _runTest (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:252:3)[39m
+[31m          at _runTestsForDescribeBlock (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:126:9)[39m
+[31m          at _runTestsForDescribeBlock (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.
+0/node_modules/jest-circus/build/run.js:121:9)[39m
+[31m          at _runTestsForDescribeBlock (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:121:9)[39m
+[31m          at run (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/run.js:71:3)[39m
+[31m          at runAndTransformResultsToJestFormat (/Users/adyba/Work/adventure/node_modules/.pnpm/jest-circus@29.7.0_babel-plugin-macros@3.1.0/node_modules/jest-circus/build/legacy-code-todo-rewrite/jestAdapterInit.js:122:21)[39m
+[2m[22m
+[2m    [0m [90m 91 |[39m     [36mreturn[39m [36mfrom[39m(generatePromise)[33m.[39mpipe([22m
+[2m     [90m 92 |[39m       catchError((error) [33m=>[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 93 |[39m         console[33m.[39merror([32m`AI generation error for prompt "${prompt}":`[39m[33m,[39m error)[33m;[39m[22m
+[2m     [90m    |[39m                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m 94 |[39m         [36mreturn[39m throwError(() [33m=>[39m [36mnew[39m [33mError[39m([32m'AI generation failed'[39m))[33m;[39m[22m
+[2m     [90m 95 |[39m       })[22m
+[2m     [90m 96 |[39m     )[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat [22m[2msrc/app/core/services/ai-generation.service.ts[2m:93:17[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/catchError.ts[2m:115:35[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._error ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:79:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.error ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:86:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/observable/innerFrom.ts[2m:94:34[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:2555:42[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invokeTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:443:37)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvokeTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2250:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invokeTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:442:42)[22m[2m[22m
+[2m      [2mat ZoneImpl.runTask ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:194:51)[22m[2m[22m
+[2m      [2mat drainMicroTaskQueue ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:627:39)[22m[2m[22m
+(node:11247) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/components/scene-display/[22m[1mscene-display.component.spec.ts[22m
+(node:11253) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0m[7m[1m[32m PASS [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/components/navigation/[22m[1mnavigation.component.spec.ts[22m
+[0m[7m[1m[31m FAIL [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/store/[22m[1mgame.store.spec.ts[22m
+  [1m● [22mConsole
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Challenge the beast',
+        hasSuccess: true,
+        hasFailure: true,
+        requires: { hasItems: [ 'sword' ] },
+        playerState: { sword: true },
+        selectedOption: {
+          text: 'Challenge the beast',
+          nextText: 1,
+          requires: { hasItems: [Array] },
+          success: { setState: [Object] },
+          failure: { setState: [Object] }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2m[31mconsole.error[39m[22m
+[31m      roomIdToCoords: Invalid coordinates for roomId 1 (x: 0, y: -1, gridSize: 4). Returning {0,0}.[39m
+[2m[22m
+[2m    [0m [90m 93 |[39m[22m
+[2m     [90m 94 |[39m   [36mif[39m (x [33m<[39m [35m0[39m [33m||[39m x [33m>=[39m gridSize [33m||[39m y [33m<[39m [35m0[39m [33m||[39m y [33m>=[39m gridSize) {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 95 |[39m     console[33m.[39merror([22m
+[2m     [90m    |[39m             [31m[1m^[22m[2m[39m[22m
+[2m     [90m 96 |[39m       [32m`roomIdToCoords: Invalid coordinates for roomId ${roomId} (x: ${x}, y: ${y}, gridSize: ${gridSize}). Returning {0,0}.`[39m[22m
+[2m     [90m 97 |[39m     )[33m;[39m[22m
+[2m     [90m 98 |[39m     [36mreturn[39m { x[33m:[39m [35m0[39m[33m,[39m y[33m:[39m [35m0[39m }[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat roomIdToCoords ([22m[2msrc/app/store/game.store.ts[2m:95:13)[22m[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1452:40)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:66:13[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { sword: true, beastSlain: true, roomId: 1 }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Challenge the beast',
+        hasSuccess: true,
+        hasFailure: true,
+        requires: { hasItems: [ 'sword' ] },
+        playerState: { sword: true },
+        selectedOption: {
+          text: 'Challenge the beast',
+          nextText: 1,
+          requires: { hasItems: [Array] },
+          success: { setState: [Object] },
+          failure: { setState: [Object] }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2m[31mconsole.error[39m[22m
+[31m      roomIdToCoords: Invalid coordinates for roomId 1 (x: 0, y: -1, gridSize: 4). Returning {0,0}.[39m
+[2m[22m
+[2m    [0m [90m 93 |[39m[22m
+[2m     [90m 94 |[39m   [36mif[39m (x [33m<[39m [35m0[39m [33m||[39m x [33m>=[39m gridSize [33m||[39m y [33m<[39m [35m0[39m [33m||[39m y [33m>=[39m gridSize) {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 95 |[39m     console[33m.[39merror([22m
+[2m     [90m    |[39m             [31m[1m^[22m[2m[39m[22m
+[2m     [90m 96 |[39m       [32m`roomIdToCoords: Invalid coordinates for roomId ${roomId} (x: ${x}, y: ${y}, gridSize: ${gridSize}). Returning {0,0}.`[39m[22m
+[2m     [90m 97 |[39m     )[33m;[39m[22m
+[2m     [90m 98 |[39m     [36mreturn[39m { x[33m:[39m [35m0[39m[33m,[39m y[33m:[39m [35m0[39m }[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat roomIdToCoords ([22m[2msrc/app/store/game.store.ts[2m:95:13)[22m[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1452:40)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:81:13[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { sword: true, beastSlain: true, roomId: 1 }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2m[31mconsole.error[39m[22m
+[31m      roomIdToCoords: Invalid coordinates for roomId 1 (x: 0, y: -1, gridSize: 1). Returning {0,0}.[39m
+[2m[22m
+[2m    [0m [90m 93 |[39m[22m
+[2m     [90m 94 |[39m   [36mif[39m (x [33m<[39m [35m0[39m [33m||[39m x [33m>=[39m gridSize [33m||[39m y [33m<[39m [35m0[39m [33m||[39m y [33m>=[39m gridSize) {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 95 |[39m     console[33m.[39merror([22m
+[2m     [90m    |[39m             [31m[1m^[22m[2m[39m[22m
+[2m     [90m 96 |[39m       [32m`roomIdToCoords: Invalid coordinates for roomId ${roomId} (x: ${x}, y: ${y}, gridSize: ${gridSize}). Returning {0,0}.`[39m[22m
+[2m     [90m 97 |[39m     )[33m;[39m[22m
+[2m     [90m 98 |[39m     [36mreturn[39m { x[33m:[39m [35m0[39m[33m,[39m y[33m:[39m [35m0[39m }[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat roomIdToCoords ([22m[2msrc/app/store/game.store.ts[2m:95:13)[22m[2m[22m
+[2m      [2mat [22m[2msrc/app/store/game.store.ts[2m:381:33[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/switchMap.ts[2m:108:21[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/switchMap.ts[2m:114:42[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat Observable._subscribe ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/observable/innerFrom.ts[2m:78:18)[22m[2m[22m
+[2m      [2mat Observable.Object.<anonymous>.Observable._trySubscribe ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Observable.ts[2m:235:19)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/s
+rc/internal/Observable.ts[2m:225:18[22m[2m[22m
+[2m      [2mat Object.errorContext ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/util/errorContext.ts[2m:29:5)[22m[2m[22m
+[2m      [2mat Observable.Object.<anonymous>.Observable.subscribe ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Observable.ts[2m:211:5)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/switchMap.ts[2m:108:49[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/tap.ts[2m:190:26[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subject.ts[2m:67:20[22m[2m[22m
+[2m      [2mat Object.errorContext ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/util/errorContext.ts[2m:29:5)[22m[2m[22m
+[2m      [2mat Subject.Object.<anonymous>.Subject.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subject.ts[2m:60:5)[22m[2m[22m
+[2m      [2mat _SignalStore.rxMethodFn [as initializeGame] ([22m[2m../../node_modules/.pnpm/@ngrx+signals@20.1.0_@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1__rxjs@7.8.2/node_modules/@ngrx/signals/fesm2022/ngrx-signals-rxjs-interop.mjs[2m:14:21)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:93:13[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Buy rusty key (1 coin)',
+        hasSuccess: false,
+        hasFailure: false,
+        requires: { minCoins: 1 },
+        playerState: { coin: 1 },
+        selectedOption: {
+          text: 'Buy rusty key (1 coin)',
+          nextText: 22,
+          action: {
+            type: 'trade',
+            npcId: 'merchant',
+            giveItemId: 'coin',
+            getItemId: 'rustyKey'
+          },
+          requires: { minCoins: 1 },
+          effects: { giveItems: [Array], takeCoins: 1 }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { coin: 0, rustyKey: 1, roomId: 22 }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Sell torch (1 coin)',
+        hasSuccess: false,
+        hasFailure: false,
+        requires: { hasItems: [ 'torch' ] },
+        playerState: { coin: 0, torch: true },
+        selectedOption: {
+          text: 'Sell torch (1 coin)',
+          nextText: 22,
+          action: {
+            type: 'trade',
+            npcId: 'merchant',
+            giveItemId: 'torch',
+            getItemId: 'coin'
+          },
+          requires: { hasItems: [Array] },
+          effects: { giveCoins: 1, takeItems: [Array] }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { coin: 1, roomId: 22 }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Buy magic gem (3 coins)',
+        hasSuccess: false,
+        hasFailure: false,
+        requires: { minCoins: 3 },
+        playerState: { coin: 3 },
+        selectedOption: {
+          text: 'Buy magic gem (3 coins)',
+          nextText: 22,
+          action: {
+            type: 'trade',
+            npcId: 'merchant',
+            giveItemId: 'coin',
+            getItemId: 'magicGem'
+          },
+          requires: { minCoins: 3 },
+          effects: { giveItems: [Array], takeCoins: 3 }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { coin: 0, magicGem: 1, roomId: 22 }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Sell magic gem (3 coins)',
+        hasSuccess: false,
+        hasFailure: false,
+        requires: { hasItems: [ 'magicGem' ] },
+        playerState: { coin: 0, magicGem: true },
+        selectedOption: {
+          text: 'Sell magic gem (3 coins)',
+          nextText: 22,
+          action: {
+            type: 'trade',
+            npcId: 'merchant',
+            giveItemId: 'magicGem',
+            getItemId: 'coin'
+          },
+          requires: { hasItems: [Array] },
+          effects: { giveCoins: 3, takeItems: [Array] }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { coin: 3, roomId: 22 }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2mconsole.log[22m
+      🐉 Selected option: {
+        text: 'Sell golden nugget',
+        hasSuccess: false,
+        hasFailure: false,
+        requires: { hasItems: [ 'goldenToken' ] },
+        playerState: { coin: 0, goldenToken: true },
+        selectedOption: {
+          text: 'Sell golden nugget',
+          action: {
+            type: 'trade',
+            npcId: 'merchant',
+            giveItemId: 'goldenToken',
+            getItemId: 'coin'
+          },
+          requires: { hasItems: [Array] },
+          effects: { giveCoins: 2, takeItems: [Array] }
+        }
+      }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1246:17)[22m[2m[22m
+    [2mconsole.log[22m
+      DEBUG: selectOption - Final newState before patch: { coin: 2, roomId: undefined }
+[2m[22m
+[2m      [2mat _SignalStore.selectOption ([22m[2msrc/app/store/game.store.ts[2m:1466:17)[22m[2m[22m
+    [2m[31mconsole.error[39m[22m
+[31m      roomIdToCoords: Invalid coordinates for roomId 1 (x: 0, y: -1, gridSize: 1). Returning {0,0}.[39m
+[2m[22m
+[2m    [0m [90m 93 |[39m[22m
+[2m     [90m 94 |[39m   [36mif[39m (x [33m<[39m [35m0[39m [33m||[39m x [33m>=[39m gridSize [33m||[39m y [33m<[39m [35m0[39m [33m||[39m y [33m>=[39m gridSize) {[22m
+[2m    [31m[1m>[
+22m[2m[39m[90m 95 |[39m     console[33m.[39merror([22m
+[2m     [90m    |[39m             [31m[1m^[22m[2m[39m[22m
+[2m     [90m 96 |[39m       [32m`roomIdToCoords: Invalid coordinates for roomId ${roomId} (x: ${x}, y: ${y}, gridSize: ${gridSize}). Returning {0,0}.`[39m[22m
+[2m     [90m 97 |[39m     )[33m;[39m[22m
+[2m     [90m 98 |[39m     [36mreturn[39m { x[33m:[39m [35m0[39m[33m,[39m y[33m:[39m [35m0[39m }[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat roomIdToCoords ([22m[2msrc/app/store/game.store.ts[2m:95:13)[22m[2m[22m
+[2m      [2mat [22m[2msrc/app/store/game.store.ts[2m:381:33[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/switchMap.ts[2m:108:21[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/switchMap.ts[2m:114:42[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat Observable._subscribe ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/observable/innerFrom.ts[2m:78:18)[22m[2m[22m
+[2m      [2mat Observable.Object.<anonymous>.Observable._trySubscribe ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Observable.ts[2m:235:19)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Observable.ts[2m:225:18[22m[2m[22m
+[2m      [2mat Object.errorContext ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/util/errorContext.ts[2m:29:5)[22m[2m[22m
+[2m      [2mat Observable.Object.<anonymous>.Observable.subscribe ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Observable.ts[2m:211:5)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/switchMap.ts[2m:108:49[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/tap.ts[2m:190:26[22m[2m[22m
+[2m      [2mat OperatorSubscriber._this._next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/operators/OperatorSubscriber.ts[2m:70:13)[22m[2m[22m
+[2m      [2mat OperatorSubscriber.Object.<anonymous>.Subscriber.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subscriber.ts[2m:71:12)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subject.ts[2m:67:20[22m[2m[22m
+[2m      [2mat Object.errorContext ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/util/errorContext.ts[2m:29:5)[22m[2m[22m
+[2m      [2mat Subject.Object.<anonymous>.Subject.next ([22m[2m../../node_modules/.pnpm/rxjs@7.8.2/node_modules/rxjs/src/internal/Subject.ts[2m:60:5)[22m[2m[22m
+[2m      [2mat _SignalStore.rxMethodFn [as initializeGame] ([22m[2m../../node_modules/.pnpm/@ngrx+signals@20.1.0_@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1__rxjs@7.8.2/node_modules/@ngrx/signals/fesm2022/ngrx-signals-rxjs-interop.mjs[2m:14:21)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:391:15[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+    [2m[31mconsole.error[39m[22m
+[31m      roomIdToCoords: Invalid coordinates for roomId 22 (x: 1, y: 1, gridSize: 1). Returning {0,0}.[39m
+[2m[22m
+[2m    [0m [90m 93 |[39m[22m
+[2m     [90m 94 |[39m   [36mif[39m (x [33m<[39m [35m0[39m [33m||[39m x [33m>=[39m gridSize [33m||[39m y [33m<[39m [35m0[39m [33m||[39m y [33m>=[39m gridSize) {[22m
+[2m    [31m[1m>[22m[2m[39m[90m 95 |[39m     console[33m.[39merror([22m
+[2m     [90m    |[39m             [31m[1m^[22m[2m[39m[22m
+[2m     [90m 96 |[39m       [32m`roomIdToCoords: Invalid coordinates for roomId ${roomId} (x: ${x}, y: ${y}, gridSize: ${gridSize}). Returning {0,0}.`[39m[22m
+[2m     [90m 97 |[39m     )[33m;[39m[22m
+[2m     [90m 98 |[39m     [36mreturn[39m { x[33m:[39m [35m0[39m[33m,[39m y[33m:[39m [35m0[39m }[33m;[39m[0m[22m
+[2m[22m
+[2m      [2mat roomIdToCoords ([22m[2msrc/app/store/game.store.ts[2m:95:13)[22m[2m[22m
+[2m      [2mat _SignalStore.restartCurrentAdventure ([22m[2msrc/app/store/game.store.ts[2m:1182:29)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:404:15[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+[1m[31m  [1m● [22m[1mGameStore › Conditional Action Logic › Merchant Trading System › should buy rustyKey with 1 coin[39m[22m
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+    Expected: [32mtrue[39m
+    Received: [31m1[39m
+[2m[22m
+[2m    [0m [90m 223 |[39m         })[33m;[39m[22m
+[2m     [90m 224 |[39m         store[33m.[39mselectOption([35m0[39m)[33m;[39m [90m// Buy rustyKey[39m[22m
+[2m    [31m[1m>[22m[2m[39m[90m 225 |[39m         expect(store[33m.[39mplayerState()[[32m'rustyKey'[39m])[33m.[39mtoBe([36mtrue[39m)[33m;[39m[22m
+[2m     [90m     |[39m                                                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m 226 |[39m         expect(store[33m.[39mgetCoinCount())[33m.[39mtoBe([35m0[39m)[33m;[39m[22m
+[2m     [90m 227 |[39m       })[33m;[39m[22m
+[2m     [90m 228 |[39m[0m[22m
+[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:225:49[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+[1m[31m  [1m● [22m[1mGameStore › Conditional Action Logic › Merchant Trading System › should buy magicGem for 3 coins[39m[22m
+    [2mexpect([22m[31mreceived[39m[2m).[22mtoBe[2m([22m[32mexpected[39m[2m) // Object.is equality[22m
+    Expected: [32mtrue[39m
+    Received: [31m1[39m
+[2m[22m
+[2m    [0m [90m 286 |[39m         )[33m;[39m[22m
+[2m     [90m 287 |[39m         store[33m.[39mselectOption(magicGemIndex)[33m;[39m[22m
+[2m    [31m[1m>[22m[2m[39m[90m 288 |[39m         expect(store[33m.[39mplayerState()[[32m'magicGem'[39m])[33m.[39mtoBe([36mtrue[39m)[33m;[39m[22m
+[2m     [90m     |[39m                                                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m 289 |[39m         expect(store[33m.[39mgetCoinCount())[33m.[39mtoBe([35m0[39m)[33m;[39m[22m
+[2m     [90m 290 |[39m       })[33m;[39m[22m
+[2m     [90m 291 |[39m[0m[22m
+[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/store/game.store.spec.ts[39m[0m[2m:288:49[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+(node:11235) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[0m[7m[1m[31m FAIL [39m[22m[27m[0m [0m[7m[37m adventure-client [39m[27m[0m [2mapps/adventure-client/src/app/[22m[1mapp.spec.ts[22m
+[1m[31m  [1m● [22m[1mApp › should create the app[39m[22m
+    ɵNotFound: NG0201: No provider found for `_HttpClient`. Source: Standalone[App]. Path: ApiService -> _HttpClient. Find more at https://v20.angular.dev/errors/NG0201
+[2m[22m
+[2m    [0m [90m  6 |[39m [33m@[39m[33mInjectable[39m({ providedIn[33m:[39m [32m'root'[39m })[22m
+[2m     [90m  7 |[39m [36mexport[39m [36mclass[39m [33mApiService[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m  8 |[39m   [36mprivate[39m readonly http [33m=[39m inject([33mHttpClient[39m)[33m;[39m[22m
+[2m     [90m    |[39m                                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m  9 |[39m   [36mprivate[39m readonly apiUrl [33m=[39m [32m'http://localhost:3000/api/adventures'[39m[33m;[39m[22m
+[2m     [90m 10 |[39m[22m
+[2m     [90m 11 |[39m   [90m/**[39m[0m[22m
+[2m[22m
+[2m      [2mat createRuntimeError ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:924:19)[22m[2m[22m
+[2m      [2mat NullInjector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1494:27)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat R3Injector.retrieve ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1936:25)[22m[2m[22m
+[2m      [2mat injectInjectorOnly ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1049:39)[22m[2m[22m
+[2m      [2mat ɵɵinject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1061:42)[22m[2m[22m
+[2m      [2mat inject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1149:12)[22m[2m[22m
+[2m      [2mat new ApiService ([22m[2msrc/app/services/api.service.ts[2m:8:33)[22m[2m[22m
+[2m      [2mat Object.ApiService_Factory [as factory] ([22m[2m../../ng:/ApiService/ɵfac.js[2m:5:10)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2194:47[22m[2m[22m
+[2m      [2mat runInInjectorProfilerContext ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:749:9)[22m[2m[22m
+[2m      [2mat R3Injector.hydrate ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2192:21)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2040:33)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat ChainedInjector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:13494:36)[22m[2m[22m
+[2m      [2mat lookupTokenUsingModuleInjector ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1718:39)[22m[2m[22m
+[2m      [2mat getOrCreateInjectable ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1766:12)[22m[2m[22m
+[2m      [2mat ɵɵdirectiveInject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:13545:19)[22m[2m[22m
+[2m      [2mat ɵɵinject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1061:42)[22m[2m[22m
+[2m      [2mat inject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1149:12)[22m[2m[22m
+[2m      [2mat new App ([22m[2msrc/app/app.ts[2m:17:39)[22m[2m[22m
+[2m      [2mat NodeInjectorFactory.App_Factory [as factory] ([22m[2m../../ng:/App/ɵfac.js[2m:5:10)[22m[2m[22m
+[2m      [2mat getNodeInjectable ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1989:44)[22m[2m[22m
+[2m      [2mat instantiateAllDirectives ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:9369:27)[22m[2m[22m
+[2m      [2mat createDirectivesInstances ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:9142:5)[22m[2m[22m
+[2m      [2mat ComponentFactory2.create ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:14693:17)[22m[2m[22m
+[2m      [2mat initComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:2068:51)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat Object.onInvoke ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:7926:33)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat NgZone.run ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:7772:28)[22m[2m[22m
+[2m      [2mat _TestBedImpl.createComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_
+modules/@angular/core/fesm2022/testing.mjs[2m:2073:41)[22m[2m[22m
+[2m      [2mat Function.createComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:1854:37)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/app.spec.ts[39m[0m[2m:43:29[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+[1m[31m  [1m● [22m[1mApp › should have as title 'adventure-client'[39m[22m
+    ɵNotFound: NG0201: No provider found for `_HttpClient`. Source: Standalone[App]. Path: ApiService -> _HttpClient. Find more at https://v20.angular.dev/errors/NG0201
+[2m[22m
+[2m    [0m [90m  6 |[39m [33m@[39m[33mInjectable[39m({ providedIn[33m:[39m [32m'root'[39m })[22m
+[2m     [90m  7 |[39m [36mexport[39m [36mclass[39m [33mApiService[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m  8 |[39m   [36mprivate[39m readonly http [33m=[39m inject([33mHttpClient[39m)[33m;[39m[22m
+[2m     [90m    |[39m                                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m  9 |[39m   [36mprivate[39m readonly apiUrl [33m=[39m [32m'http://localhost:3000/api/adventures'[39m[33m;[39m[22m
+[2m     [90m 10 |[39m[22m
+[2m     [90m 11 |[39m   [90m/**[39m[0m[22m
+[2m[22m
+[2m      [2mat createRuntimeError ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:924:19)[22m[2m[22m
+[2m      [2mat NullInjector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1494:27)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat R3Injector.retrieve ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1936:25)[22m[2m[22m
+[2m      [2mat injectInjectorOnly ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1049:39)[22m[2m[22m
+[2m      [2mat ɵɵinject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1061:42)[22m[2m[22m
+[2m      [2mat inject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1149:12)[22m[2m[22m
+[2m      [2mat new ApiService ([22m[2msrc/app/services/api.service.ts[2m:8:33)[22m[2m[22m
+[2m      [2mat Object.ApiService_Factory [as factory] ([22m[2m../../ng:/ApiService/ɵfac.js[2m:5:10)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2194:47[22m[2m[22m
+[2m      [2mat runInInjectorProfilerContext ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:749:9)[22m[2m[22m
+[2m      [2mat R3Injector.hydrate ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2192:21)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2040:33)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat ChainedInjector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:13494:36)[22m[2m[22m
+[2m      [2mat lookupTokenUsingModuleInjector ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1718:39)[22m[2m[22m
+[2m      [2mat getOrCreateInjectable ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1766:12)[22m[2m[22m
+[2m      [2mat ɵɵdirectiveInject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:13545:19)[22m[2m[22m
+[2m      [2mat ɵɵinject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1061:42)[22m[2m[22m
+[2m      [2mat inject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1149:12)[22m[2m[22m
+[2m      [2mat new App ([22m[2msrc/app/app.ts[2m:17:39)[22m[2m[22m
+[2m      [2mat NodeInjectorFactory.App_Factory [as factory] ([22m[2m../../ng:/App/ɵfac.js[2m:5:10)[22m[2m[22m
+[2m      [2mat getNodeInjectable ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1989:44)[22m[2m[22m
+[2m      [2mat instantiateAllDirectives ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:9369:27)[22m[2m[22m
+[2m      [2mat createDirectivesInstances ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:9142:5)[22m[2m[22m
+[2m      [2mat ComponentFactory2.create ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:14693:17)[22m[2m[22m
+[2m      [2mat initComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:2068:51)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.
+Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat Object.onInvoke ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:7926:33)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat NgZone.run ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:7772:28)[22m[2m[22m
+[2m      [2mat _TestBedImpl.createComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:2073:41)[22m[2m[22m
+[2m      [2mat Function.createComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:1854:37)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/app.spec.ts[39m[0m[2m:49:29[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+[1m[31m  [1m● [22m[1mApp › should render app-scene-display component when game data is present[39m[22m
+    ɵNotFound: NG0201: No provider found for `_HttpClient`. Source: Standalone[App]. Path: ApiService -> _HttpClient. Find more at https://v20.angular.dev/errors/NG0201
+[2m[22m
+[2m    [0m [90m  6 |[39m [33m@[39m[33mInjectable[39m({ providedIn[33m:[39m [32m'root'[39m })[22m
+[2m     [90m  7 |[39m [36mexport[39m [36mclass[39m [33mApiService[39m {[22m
+[2m    [31m[1m>[22m[2m[39m[90m  8 |[39m   [36mprivate[39m readonly http [33m=[39m inject([33mHttpClient[39m)[33m;[39m[22m
+[2m     [90m    |[39m                                 [31m[1m^[22m[2m[39m[22m
+[2m     [90m  9 |[39m   [36mprivate[39m readonly apiUrl [33m=[39m [32m'http://localhost:3000/api/adventures'[39m[33m;[39m[22m
+[2m     [90m 10 |[39m[22m
+[2m     [90m 11 |[39m   [90m/**[39m[0m[22m
+[2m[22m
+[2m      [2mat createRuntimeError ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:924:19)[22m[2m[22m
+[2m      [2mat NullInjector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1494:27)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat R3Injector.retrieve ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1936:25)[22m[2m[22m
+[2m      [2mat injectInjectorOnly ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1049:39)[22m[2m[22m
+[2m      [2mat ɵɵinject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1061:42)[22m[2m[22m
+[2m      [2mat inject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1149:12)[22m[2m[22m
+[2m      [2mat new ApiService ([22m[2msrc/app/services/api.service.ts[2m:8:33)[22m[2m[22m
+[2m      [2mat Object.ApiService_Factory [as factory] ([22m[2m../../ng:/ApiService/ɵfac.js[2m:5:10)[22m[2m[22m
+[2m      [2mat [22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2194:47[22m[2m[22m
+[2m      [2mat runInInjectorProfilerContext ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:749:9)[22m[2m[22m
+[2m      [2mat R3Injector.hydrate ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2192:21)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2040:33)[22m[2m[22m
+[2m      [2mat R3Injector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:2052:33)[22m[2m[22m
+[2m      [2mat ChainedInjector.get ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:13494:36)[22m[2m[22m
+[2m      [2mat lookupTokenUsingModuleInjector ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1718:39)[22m[2m[22m
+[2m      [2mat getOrCreateInjectable ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1766:12)[22m[2m[22m
+[2m      [2mat ɵɵdirectiveInject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:13545:19)[22m[2m[22m
+[2m      [2mat ɵɵinject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1061:42)[22m[2m[22m
+[2m      [2mat inject ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/root_effect_scheduler.mjs[2m:1149:12)[22m[2m[22m
+[2m      [2mat new App ([22m[2msrc/app/app.ts[2m:17:39)[22m[2m[22m
+[2m      [2mat NodeInjectorFactory.App_Factory [as factory] ([22m[2m../../ng:/App/ɵfac.js[2m:5:10)[22m[2m[22m
+[2m      [2mat getNodeInjectable ([22m[2m../../node_modules
+/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:1989:44)[22m[2m[22m
+[2m      [2mat instantiateAllDirectives ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:9369:27)[22m[2m[22m
+[2m      [2mat createDirectivesInstances ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:9142:5)[22m[2m[22m
+[2m      [2mat ComponentFactory2.create ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:14693:17)[22m[2m[22m
+[2m      [2mat initComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:2068:51)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat Object.onInvoke ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:7926:33)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat NgZone.run ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/debug_node.mjs[2m:7772:28)[22m[2m[22m
+[2m      [2mat _TestBedImpl.createComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:2073:41)[22m[2m[22m
+[2m      [2mat Function.createComponent ([22m[2m../../node_modules/.pnpm/@angular+core@20.3.15_@angular+compiler@20.3.15_rxjs@7.8.2_zone.js@0.15.1/node_modules/@angular/core/fesm2022/testing.mjs[2m:1854:37)[22m[2m[22m
+[2m      [2mat [22m[2m[0m[36msrc/app/app.spec.ts[39m[0m[2m:55:29[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:410:32)[22m[2m[22m
+[2m      [2mat ProxyZoneSpec.Object.<anonymous>.ProxyZoneSpec.onInvoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:2219:43)[22m[2m[22m
+[2m      [2mat _ZoneDelegate.invoke ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:409:38)[22m[2m[22m
+[2m      [2mat ZoneImpl.run ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone.umd.js[2m:145:47)[22m[2m[22m
+[2m      [2mat Object.wrappedFunc ([22m[2m../../node_modules/.pnpm/zone.js@0.15.1/node_modules/zone.js/bundles/zone-testing.umd.js[2m:449:38)[22m[2m[22m
+[1mTest Suites: [22m[1m[31m2 failed[39m[22m, [1m[32m5 passed[39m[22m, 7 total
+[1mTests:       [22m[1m[31m5 failed[39m[22m, [1m[32m42 passed[39m[22m, 47 total
+[1mSnapshots:   [22m0 total
+[1mTime:[22m        6.991 s, estimated 8 s
+[2mRan all test suites[22m[2m.[22m
+
+
+
+ NX   Running target test for project adventure-client failed
+
+Failed tasks:
+
+- adventure-client:test
+
+Hint: run the command with --verbose for more details.
+
