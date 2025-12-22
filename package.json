@@ -6,6 +6,8 @@
     "start": "nx run-many --target=serve --projects=adventure-client,adventure-api --parallel=2",
     "start:client": "nx serve adventure-client",
     "start:api": "nx serve adventure-api",
+    "ai_start:client": "nx serve adventure-client --port=4201",
+    "ai_start:api": "nx serve adventure-api --port=3001",
     "build": "nx run-many --target=build --projects=adventure-client,adventure-api,data-transfer-objects --parallel=3",
     "build:client": "nx build adventure-client",
     "build:client:dev": "nx build adventure-client --configuration=development",

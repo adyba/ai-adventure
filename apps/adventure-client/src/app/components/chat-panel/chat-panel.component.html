@@ -1,0 +1,66 @@
+<div class="chat-panel" [class.collapsed]="isCollapsed">
+  <!-- Toggle Button -->
+  <button
+    class="toggle-btn"
+    (click)="onToggle()"
+    [attr.aria-label]="isCollapsed ? 'Open chat' : 'Close chat'"
+  >
+    @if (isCollapsed) { 💬 } @else { ✕ }
+  </button>
+
+  @if (!isCollapsed) {
+  <!-- Header -->
+  <div class="chat-header">
+    <span class="header-icon">🧙</span>
+    <span class="header-title">Game Assistant</span>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages-container" #messagesContainer>
+    @if (messages.length === 0) {
+    <div class="empty-state">
+      <p>Ask me anything about your adventure!</p>
+      <p class="hint">Try: "Where am I?" or "What's in my inventory?"</p>
+    </div>
+    } @for (message of messages; track message.timestamp) {
+    <div
+      class="message"
+      [class.user]="message.role === 'user'"
+      [class.assistant]="message.role === 'assistant'"
+    >
+      <div class="message-bubble">
+        {{ message.content }}
+      </div>
+    </div>
+    } @if (isLoading) {
+    <div class="message assistant">
+      <div class="message-bubble typing">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- Input -->
+  <div class="input-container">
+    <input
+      type="text"
+      [(ngModel)]="currentMessage"
+      (keydown)="onKeyDown($event)"
+      placeholder="Ask the assistant..."
+      [disabled]="isLoading"
+      class="chat-input"
+    />
+    <button
+      (click)="sendMessage()"
+      [disabled]="!currentMessage.trim() || isLoading"
+      class="send-btn"
+      aria-label="Send message"
+    >
+      ➤
+    </button>
+  </div>
+  }
+</div>

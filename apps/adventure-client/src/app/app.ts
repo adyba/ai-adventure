@@ -1,12 +1,14 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { GameStore } from './store/game.store';
 import { ApiService } from './services/api.service';
+import { AiChatService } from './services/ai-chat.service';
 import { GameWorldData } from '@adventure/data-transfer-objects';
+import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
 
 @Component({
-  imports: [RouterModule, CommonModule],
+  imports: [RouterModule, CommonModule, ChatPanelComponent],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
@@ -14,7 +16,11 @@ import { GameWorldData } from '@adventure/data-transfer-objects';
 export class App implements OnInit {
   protected title = 'adventure-client';
   protected readonly gameStore = inject(GameStore);
+  protected readonly aiChatService = inject(AiChatService);
   private readonly apiService = inject(ApiService);
+
+  // Chat panel state
+  protected isChatCollapsed = signal(false);
 
   async ngOnInit() {
     try {

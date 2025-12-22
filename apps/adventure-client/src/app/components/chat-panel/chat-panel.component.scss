@@ -1,0 +1,225 @@
+// Chat Panel - Retro Adventure Aesthetic
+$panel-bg: #1a1a2e;
+$panel-border: #16213e;
+$header-bg: #0f3460;
+$user-bubble: #e94560;
+$assistant-bubble: #533483;
+$input-bg: #0f0f1a;
+$text-color: #eaeaea;
+$muted-color: #888;
+
+.chat-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 320px;
+  background: $panel-bg;
+  border-left: 2px solid $panel-border;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Courier New', monospace;
+  z-index: 1000;
+  transition: width 0.3s ease;
+
+  &.collapsed {
+    width: 50px;
+  }
+}
+
+.toggle-btn {
+  position: absolute;
+  top: 10px;
+  left: -40px;
+  width: 36px;
+  height: 36px;
+  background: $header-bg;
+  border: 2px solid $panel-border;
+  border-radius: 8px 0 0 8px;
+  color: $text-color;
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &:hover {
+    background: lighten($header-bg, 10%);
+  }
+
+  .collapsed & {
+    left: 10px;
+    border-radius: 8px;
+  }
+}
+
+.chat-header {
+  background: $header-bg;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 2px solid $panel-border;
+
+  .header-icon {
+    font-size: 1.4rem;
+  }
+
+  .header-title {
+    color: $text-color;
+    font-weight: bold;
+    font-size: 1rem;
+  }
+}
+
+.messages-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $panel-border;
+    border-radius: 3px;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  color: $muted-color;
+  padding: 20px;
+  font-size: 0.9rem;
+
+  .hint {
+    font-size: 0.8rem;
+    margin-top: 8px;
+    font-style: italic;
+  }
+}
+
+.message {
+  display: flex;
+
+  &.user {
+    justify-content: flex-end;
+
+    .message-bubble {
+      background: $user-bubble;
+      border-radius: 12px 12px 4px 12px;
+    }
+  }
+
+  &.assistant {
+    justify-content: flex-start;
+
+    .message-bubble {
+      background: $assistant-bubble;
+      border-radius: 12px 12px 12px 4px;
+    }
+  }
+}
+
+.message-bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  color: $text-color;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  word-wrap: break-word;
+
+  &.typing {
+    display: flex;
+    gap: 4px;
+    padding: 12px 18px;
+  }
+}
+
+// Typing indicator dots
+.dot {
+  width: 8px;
+  height: 8px;
+  background: $text-color;
+  border-radius: 50%;
+  animation: bounce 1.4s infinite ease-in-out both;
+
+  &:nth-child(1) {
+    animation-delay: -0.32s;
+  }
+  &:nth-child(2) {
+    animation-delay: -0.16s;
+  }
+  &:nth-child(3) {
+    animation-delay: 0s;
+  }
+}
+
+@keyframes bounce {
+  0%,
+  80%,
+  100% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.input-container {
+  display: flex;
+  padding: 10px;
+  background: $input-bg;
+  border-top: 2px solid $panel-border;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  background: $panel-bg;
+  border: 1px solid $panel-border;
+  border-radius: 6px;
+  padding: 10px 12px;
+  color: $text-color;
+  font-family: inherit;
+  font-size: 0.9rem;
+
+  &::placeholder {
+    color: $muted-color;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $user-bubble;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.send-btn {
+  background: $user-bubble;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: $text-color;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+
+  &:hover:not(:disabled) {
+    background: lighten($user-bubble, 10%);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}

@@ -213,4 +213,15 @@
   }
 </div>
 
+<!-- AI Chat Panel (Story 3.3) -->
+@if (gameStore.gameWorldData()) {
+<app-chat-panel
+  [messages]="aiChatService.messages()"
+  [isLoading]="aiChatService.isLoading()"
+  [isCollapsed]="isChatCollapsed()"
+  (messageSent)="aiChatService.sendMessage($event)"
+  (toggleCollapse)="isChatCollapsed.set(!isChatCollapsed())"
+></app-chat-panel>
+}
+
 <router-outlet></router-outlet>
