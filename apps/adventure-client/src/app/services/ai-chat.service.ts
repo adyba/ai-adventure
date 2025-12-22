@@ -1,18 +1,26 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { GameStore } from '../store/game.store';
 import { ChatMessage } from '../components/chat-panel/chat-panel.component';
+import { buildContextString } from '../ai/utils/game-context.util';
+import { GAME_ASSISTANT_SYSTEM_PROMPT } from '../ai/tools/game-tools';
+
+interface ChatRequest {
+  messages: Array<{ role: string; content: string }>;
+}
 
 /**
  * AI Chat Service
  *
- * Wraps Hashbrown chatResource() for game-aware AI chat.
- * Injects game context (room, inventory, action log) into system prompt.
+ * Integrates with backend LLM via /api/chat endpoint.
+ * Injects game context into system prompt for context-aware responses.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class AiChatService {
   private readonly gameStore = inject(GameStore);
+  private readonly http = inject(HttpClient);
 
   // Chat state
   private readonly _messages = signal<ChatMessage[]>([]);
@@ -23,9 +31,6 @@ export class AiChatService {
   readonly messages = this._messages.asReadonly();
   readonly isLoading = this._isLoading.asReadonly();
   readonly error = this._error.asReadonly();
-
-  // Game context for AI
-  readonly gameContext = computed(() => this.buildGameContext());
 
   /**
    * Sends a user message to the AI assistant.
@@ -44,9 +49,23 @@ export class AiChatService {
     this._error.set(null);
 
     try {
-      // TODO: Replace with actual Hashbrown chatResource() call
-      // For now, use a mock response based on game state
-      const response = await this.generateMockResponse(userMessage);
+      // Build system prompt with game context
+      const gameContext = buildContextString(this.gameStore);
+      const systemPrompt = `${GAME_ASSISTANT_SYSTEM_PROMPT}\n\n=== CURRENT GAME STATE ===\n${gameContext}`;
+
+      // Prepare chat request
+      const chatRequest: ChatRequest = {
+        messages: [
+          { role: 'system', content: systemPrompt },
+          ...this._messages().map((msg) => ({
+            role: msg.role,
+            content: msg.content,
+          })),
+        ],
+      };
+
+      // Call backend streaming endpoint
+      const response = await this.streamChatCompletion(chatRequest);
 
       const assistantEntry: ChatMessage = {
         role: 'assistant',
@@ -71,80 +90,84 @@ export class AiChatService {
   }
 
   /**
-   * Builds game context string for AI system prompt.
+   * Streams chat completion from backend and accumulates response.
    */
-  private buildGameContext(): string {
-    const playerState = this.gameStore.hybridPlayerState();
-    const worldData = this.gameStore.gameWorldData();
-    const actionLog = this.gameStore.actionLog();
+  private async streamChatCompletion(request: ChatRequest): Promise<string> {
+    return new Promise((resolve, reject) => {
+      let accumulated = '';
+      const toolCalls: any[] = [];
 
-    if (!playerState || !worldData) {
-      return 'Game not initialized.';
-    }
+      fetch('/api/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(request),
+      })
+        .then(async (response) => {
+          if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+          }
 
-    const currentRoom = worldData.rooms.find(
-      (r) => r.id === playerState.currentRoomId
-    );
+          const reader = response.body?.getReader();
+          const decoder = new TextDecoder();
 
-    const inventoryItems: string[] = [];
-    playerState.inventory.forEach((qty, item) => {
-      inventoryItems.push(qty > 1 ? `${item} (x${qty})` : item);
+          if (!reader) {
+            throw new Error('No response body');
+          }
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value);
+            const lines = chunk.split('\n');
+
+            for (const line of lines) {
+              if (line.startsWith('data: ')) {
+                const data = line.slice(6);
+                if (data === '[DONE]') {
+                  // If no text but we have tool calls, show them
+                  if (!accumulated && toolCalls.length > 0) {
+                    const toolSummary = toolCalls
+                      .map((tc) => `🔧 ${tc.name}(${JSON.stringify(tc.args)})`)
+                      .join('\n');
+                    resolve(toolSummary);
+                  } else {
+                    resolve(accumulated);
+                  }
+                  return;
+                }
+
+                try {
+                  const parsed = JSON.parse(data);
+                  if (parsed.content) {
+                    accumulated += parsed.content;
+                  }
+                  if (parsed.tool_call) {
+                    toolCalls.push(parsed.tool_call);
+                    console.log(
+                      '[AiChat] Tool call received:',
+                      parsed.tool_call
+                    );
+                    // TODO: Execute tool via GameStore
+                  }
+                  if (parsed.error) {
+                    reject(new Error(parsed.error));
+                    return;
+                  }
+                } catch (e) {
+                  // Ignore parse errors for partial chunks
+                }
+              }
+            }
+          }
+
+          resolve(accumulated);
+        })
+        .catch((error) => {
+          reject(error);
+        });
     });
-
-    const recentActions = actionLog.slice(-20).map((a) => `- ${a.description}`);
-
-    return `
-CURRENT ROOM: ${currentRoom?.description || 'Unknown'}
-ROOM ID: ${playerState.currentRoomId}
-INVENTORY: ${inventoryItems.length > 0 ? inventoryItems.join(', ') : 'Empty'}
-COINS: ${playerState.coins}
-RECENT ACTIONS:
-${recentActions.join('\n') || '- None yet'}
-    `.trim();
-  }
-
-  /**
-   * Mock response generator for development.
-   * TODO: Replace with actual Hashbrown tool-calling integration.
-   */
-  private async generateMockResponse(userMessage: string): Promise<string> {
-    // Simulate network delay
-    await new Promise((resolve) =>
-      setTimeout(resolve, 500 + Math.random() * 1000)
-    );
-
-    const lowerMessage = userMessage.toLowerCase();
-    const context = this.buildGameContext();
-
-    // Simple keyword matching for demo purposes
-    if (lowerMessage.includes('where') || lowerMessage.includes('room')) {
-      const roomDesc = this.gameStore.currentRoomDescription();
-      return `You are currently in: ${roomDesc}`;
-    }
-
-    if (lowerMessage.includes('inventory') || lowerMessage.includes('have')) {
-      const items = this.gameStore.hybridInventoryDisplay();
-      const coins = this.gameStore.hybridPlayerState()?.coins ?? 0;
-      if (items.length === 0) {
-        return `Your inventory is empty, but you have ${coins} coin(s).`;
-      }
-      return `You are carrying: ${items.join(
-        ', '
-      )}. You also have ${coins} coin(s).`;
-    }
-
-    if (lowerMessage.includes('help')) {
-      return `I can help you with your adventure! Try asking:
-- "Where am I?" - to see your current location
-- "What do I have?" - to check your inventory
-- "What should I do?" - for hints on what to try next`;
-    }
-
-    if (lowerMessage.includes('hint') || lowerMessage.includes('what should')) {
-      return `Here's a hint: Explore all rooms, collect useful items, and don't forget to check the merchant for trades!`;
-    }
-
-    // Default response
-    return `I understand you said: "${userMessage}". I'm still learning about this adventure. Try asking about your inventory or current location!`;
   }
 }

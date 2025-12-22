@@ -38,6 +38,15 @@ importers:
       '@angular/ssr':
         specifier: ~20.3.0
         version: 20.3.13(dc34f6ea02b2e4d73fd016e989fa5276)
+      '@hashbrownai/angular':
+        specifier: ^0.4.1
+        version: 0.4.1(@angular/common@20.3.15(@angular/core@20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1))(@hashbrownai/core@0.4.1)
+      '@hashbrownai/core':
+        specifier: ^0.4.1
+        version: 0.4.1
+      '@hashbrownai/openai':
+        specifier: ^0.4.1
+        version: 0.4.1(openai@6.10.0(ws@8.18.0)(zod@4.1.13))
       '@langchain/core':
         specifier: ^1.1.4
         version: 1.1.5(openai@6.10.0(ws@8.18.0)(zod@4.1.13))
@@ -65,9 +74,6 @@ importers:
       express:
         specifier: ^4.21.2
         version: 4.22.1
-      hashbrown:
-        specifier: ^0.1.0
-        version: 0.1.0
       langchain:
         specifier: ^1.1.5
         version: 1.2.0(@langchain/core@1.1.5(openai@6.10.0(ws@8.18.0)(zod@4.1.13)))(openai@6.10.0(ws@8.18.0)(zod@4.1.13))(react-dom@19.2.3(react@19.2.3))(react@19.2.3)(zod-to-json-schema@3.25.0(zod@4.1.13))
@@ -80,9 +86,6 @@ importers:
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
-      rxjs-interop:
-        specifier: link:@ngrx/signals/rxjs-interop
-        version: link:@ngrx/signals/rxjs-interop
       zod:
         specifier: ^4.1.13
         version: 4.1.13
@@ -1595,6 +1598,24 @@ packages:
   '@eslint/plugin-kit@0.4.1':
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
+
+  '@hashbrownai/angular@0.4.1':
+    resolution: {integrity: sha512-ougex3B3jyTpKLWw9Qo69sIN/H5n+f3CmqqDTfLkhN+XAXVBzlQN27MbcvtnJokZM+QPAQ7Lsk51SAwbLie8Fw==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      '@angular/common': ^20.0.0 || ^21.0.0
+      '@angular/core': ^20.0.0 || ^21.0.0
+      '@hashbrownai/core': 0.4.1
+
+  '@hashbrownai/core@0.4.1':
+    resolution: {integrity: sha512-NW+/Iop7bbev3CoGUzvZ9mL0+oGZWSNClNocTU19sSwVklPLJNNOeFvVlmPJuD2C9t7V1j0ivDwLmzIfBUwSjg==}
+    engines: {node: '>=18'}
+
+  '@hashbrownai/openai@0.4.1':
+    resolution: {integrity: sha512-KFmWYD8vooIZoHAX3ZyiCtZXkj3PRmb5Sl5rGQAlDIzyfMtkwZv+ppk2yniIqOlmrrmbgRB/SXqnKLPsQ6LdVg==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      openai: ^6.9.0
 
   '@humanfs/core@0.19.1':
     resolution: {integrity: sha512-5DyQ4+1JEUzejeK1JGICcideyfUbGixgS9jNgex5nqkW+cY7WZhxBigmieN5Qnw9ZosSNVC9KQKyb+GUaGyKUA==}
@@ -5098,9 +5119,6 @@ packages:
   has-tostringtag@1.0.2:
     resolution: {integrity: sha512-NqADB8VjPFLM2V0VvHUewwwsw0ZWBaIdgo+ieHtK3hasLz4qeCRjYcqfB6AQrBggRKppKF8L52/VqdVsO47Dlw==}
     engines: {node: '>= 0.4'}
-
-  hashbrown@0.1.0:
-    resolution: {integrity: sha512-GlRHPw0/e2D8YegT1ws3QeR9Ehf50SoCFXmPzsEq4aP3PSnFrsorqzRgMkrqaAUWAo8B68/eqpB9DWGMCwuwqA==}
 
   hasown@2.0.2:
     resolution: {integrity: sha512-0hJU9SCPvmMzIBdZFqNPXWa6dqh7WdH0cII9y+CyS8rG3nL48Bclra9HmKhVVUHyPWNH5Y7xDwAB7bfgSjkUMQ==}
@@ -8888,7 +8906,7 @@ snapshots:
       tinyglobby: 0.2.14
       tslib: 2.8.1
       typescript: 5.9.3
-      vite: 7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.96.0)(terser@5.44.1)(yaml@2.8.2)
+      vite: 7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.90.0)(terser@5.44.1)(yaml@2.8.2)
       watchpack: 2.4.4
     optionalDependencies:
       '@angular/core': 20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1)
@@ -10610,6 +10628,21 @@ snapshots:
     dependencies:
       '@eslint/core': 0.17.0
       levn: 0.4.1
+
+  '@hashbrownai/angular@0.4.1(@angular/common@20.3.15(@angular/core@20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1))(@hashbrownai/core@0.4.1)':
+    dependencies:
+      '@angular/common': 20.3.15(@angular/core@20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2)
+      '@angular/core': 20.3.15(@angular/compiler@20.3.15)(rxjs@7.8.2)(zone.js@0.15.1)
+      '@hashbrownai/core': 0.4.1
+      tslib: 2.8.1
+
+  '@hashbrownai/core@0.4.1': {}
+
+  '@hashbrownai/openai@0.4.1(openai@6.10.0(ws@8.18.0)(zod@4.1.13))':
+    dependencies:
+      '@hashbrownai/core': 0.4.1
+      openai: 6.10.0(ws@8.18.0)(zod@4.1.13)
+      tslib: 2.8.1
 
   '@humanfs/core@0.19.1': {}
 
@@ -13077,7 +13110,7 @@ snapshots:
 
   '@vitejs/plugin-basic-ssl@2.1.0(vite@7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.90.0)(terser@5.44.1)(yaml@2.8.2))':
     dependencies:
-      vite: 7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.96.0)(terser@5.44.1)(yaml@2.8.2)
+      vite: 7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.90.0)(terser@5.44.1)(yaml@2.8.2)
 
   '@webassemblyjs/ast@1.14.1':
     dependencies:
@@ -14985,8 +15018,6 @@ snapshots:
   has-tostringtag@1.0.2:
     dependencies:
       has-symbols: 1.1.0
-
-  hashbrown@0.1.0: {}
 
   hasown@2.0.2:
     dependencies:
@@ -18640,7 +18671,7 @@ snapshots:
       terser: 5.43.1
       yaml: 2.8.2
 
-  vite@7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.96.0)(terser@5.44.1)(yaml@2.8.2):
+  vite@7.1.11(@types/node@20.19.9)(jiti@1.21.7)(less@4.4.2)(lightningcss@1.30.2)(sass-embedded@1.96.0)(sass@1.90.0)(terser@5.44.1)(yaml@2.8.2):
     dependencies:
       esbuild: 0.25.9
       fdir: 6.5.0(picomatch@4.0.3)
@@ -18654,7 +18685,7 @@ snapshots:
       jiti: 1.21.7
       less: 4.4.2
       lightningcss: 1.30.2
-      sass: 1.96.0
+      sass: 1.90.0
       sass-embedded: 1.96.0
       terser: 5.44.1
       yaml: 2.8.2

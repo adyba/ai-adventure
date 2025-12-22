@@ -18,6 +18,7 @@ export interface GameContextSnapshot {
   gameWon: boolean;
   gameLost: boolean;
   chestOpened: boolean;
+  availableExits: string[];
 }
 
 /**
@@ -39,6 +40,17 @@ export function captureGameContext(
     (r: any) => r.id === playerState.currentRoomId
   );
 
+  const availableExits: string[] = [];
+  if (currentRoom?.connections) {
+    Object.entries(currentRoom.connections).forEach(
+      ([direction, roomId]: [string, any]) => {
+        if (roomId) {
+          availableExits.push(direction.toUpperCase());
+        }
+      }
+    );
+  }
+
   const inventoryItems: string[] = [];
   playerState.inventory.forEach((qty: number, item: string) => {
     inventoryItems.push(qty > 1 ? `${item} (x${qty})` : item);
@@ -51,6 +63,7 @@ export function captureGameContext(
   return {
     currentRoom: currentRoom?.description || 'Unknown location',
     roomId: playerState.currentRoomId,
+    availableExits,
     inventory: inventoryItems,
     coins: playerState.coins,
     visitedRooms: playerState.visitedRooms,
@@ -76,6 +89,10 @@ export function buildContextString(
   const sections = [
     `📍 CURRENT LOCATION: ${ctx.currentRoom}`,
     `   Room ID: ${ctx.roomId}`,
+    '',
+    `🚪 AVAILABLE EXITS: ${
+      ctx.availableExits.length > 0 ? ctx.availableExits.join(', ') : 'None'
+    }`,
     '',
     `🎒 INVENTORY: ${
       ctx.inventory.length > 0 ? ctx.inventory.join(', ') : 'Empty'
