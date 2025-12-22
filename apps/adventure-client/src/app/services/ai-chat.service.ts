@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { GameStore } from '../store/game.store';
+import { HttpClient } from '@angular/common/http';
 import { ChatMessage } from '../components/chat-panel/chat-panel.component';
 import { buildContextString } from '../ai/utils/game-context.util';
 import { GAME_ASSISTANT_SYSTEM_PROMPT } from '../ai/tools/game-tools';
@@ -150,7 +150,17 @@ export class AiChatService {
                       '[AiChat] Tool call received:',
                       parsed.tool_call
                     );
-                    // TODO: Execute tool via GameStore
+
+                    // Execute tool via GameStore
+                    try {
+                      const result = this.executeToolCall(parsed.tool_call);
+                      if (result) {
+                        accumulated += result;
+                      }
+                    } catch (error: any) {
+                      console.error('[AiChat] Tool execution error:', error);
+                      accumulated += `\n❌ ${error.message}`;
+                    }
                   }
                   if (parsed.error) {
                     reject(new Error(parsed.error));
@@ -166,8 +176,66 @@ export class AiChatService {
           resolve(accumulated);
         })
         .catch((error) => {
+          console.error('[AiChat] AI Chat error:', error);
           reject(error);
         });
     });
+  }
+
+  /**
+   * Executes a tool call by mapping to GameStore methods.
+   */
+  private executeToolCall(toolCall: {
+    name: string;
+    args: any;
+  }): string | null {
+    const currentRoom = this.gameStore.currentRoomInfo();
+
+    switch (toolCall.name) {
+      case 'moveToRoom': {
+        // Map direction to roomId via current room connections
+        const direction = toolCall.args.direction?.toLowerCase();
+        if (!direction || !currentRoom) {
+          return '❌ Cannot determine direction';
+        }
+
+        const targetRoomId = currentRoom.connections?.[direction];
+        if (!targetRoomId) {
+          return `❌ Can't go ${direction.toUpperCase()} from here`;
+        }
+
+        this.gameStore.moveToRoom(targetRoomId);
+        return `🧭 Moving ${direction.toUpperCase()}...`;
+      }
+
+      case 'openChest': {
+        const roomId = currentRoom?.id || toolCall.args.roomId;
+        this.gameStore.openChest(roomId);
+        return '📦 Opening chest...';
+      }
+
+      case 'buyItem': {
+        this.gameStore.buyFromMerchant(toolCall.args.itemName);
+        return `🛒 Buying ${toolCall.args.itemName}...`;
+      }
+
+      case 'sellItem': {
+        this.gameStore.sellToMerchant(toolCall.args.itemName);
+        return `💰 Selling ${toolCall.args.itemName}...`;
+      }
+
+      case 'fightBoss': {
+        this.gameStore.fightBoss();
+        return '⚔️ Engaging boss...';
+      }
+
+      case 'getGameState':
+        // No action needed, context already in prompt
+        return null;
+
+      default:
+        console.warn('[AiChat] Unknown tool:', toolCall.name);
+        return null;
+    }
   }
 }

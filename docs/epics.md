@@ -554,7 +554,7 @@ I want a chat interface within the game screen,
 - `AiChatService` manages message history and AI responses (currently mock keyword-based responses)
 - 10 unit tests covering all component behaviors
 
-### Story 3.4: Context-Aware AI Brain ✅ PARTIALLY IMPLEMENTED
+### Story 3.4: Context-Aware AI Brain ✅ COMPLETE
 
 **As a Player,**
 I want the AI assistant to know about my current situation and history,
@@ -564,15 +564,17 @@ I want the AI assistant to know about my current situation and history,
 
 1. ✅ **Given** the user sends a chat message, **when** the request is prepared, **then** the system should retrieve the current **Game State** (Current Room, Inventory) and **Action Log History** via `game-context.util.ts`.
 2. ✅ **Given** the state and log, **when** building the prompt, **then** context is available for injection into the System Prompt via `buildContextString()` and `captureGameContext()`.
-3. ⏳ **Given** the prompt is sent, **when** Hashbrown generates a response, **then** the response should demonstrate knowledge of the injected context. _(Pending full Hashbrown chatResource() integration)_
-4. ✅ **Given** the user asks a specific history question, **when** the AI answers, **then** mock responses reference inventory and room via `AiChatService.buildGameContext()`.
+3. ✅ **Given** the prompt is sent, **when** the LLM generates a response, **then** the response should demonstrate knowledge of the injected context (available exits, inventory, etc.).
+4. ✅ **Given** the user requests an action, **when** the AI calls a tool, **then** the action should execute via GameStore and provide feedback.
 5. ✅ **Given** reliability requirements, **when** the context is too large (token limit), **then** the log is truncated to last 20 entries via `truncateToTokenBudget()`.
 
 **Implementation Notes:**
 
 - `game-context.util.ts` provides context snapshot and formatting utilities
-- `game-tools.ts` defines 8 Hashbrown tools (moveToRoom, getGameState, openChest, buyItem, sellItem, fightBoss, getAvailableTrades, getActionHistory)
-- Full LLM tool-calling integration ready for wiring when Hashbrown backend adapter is configured
+- `game-tools.langchain.ts` defines 6 LangChain tools with Zod schemas
+- `chat.service.ts` implements tool_call_chunks accumulation and JSON parsing
+- `ai-chat.service.ts` executes tools via GameStore with direction→roomId mapping
+- Full LLM tool-calling integration complete and functional
 
 ## Epic 4: Continuous Integration & Deployment
 
