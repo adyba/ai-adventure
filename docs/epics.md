@@ -134,6 +134,15 @@ Players experience dynamic AI-generated content that enhances the adventure with
 
 **FRs covered:** FR14, FR17
 
+**Implementation Status:**
+
+- ✅ Story 3.2: Player Action Logging - COMPLETE
+- ✅ Story 3.3: Game Chat UI - COMPLETE
+- ✅ Story 3.4: Context-Aware AI Brain - COMPLETE
+- ❌ Story 3.1: Hashbrown Integration - CANCELED (MVP uses backend LangChain instead)
+
+**Architecture Decision:** MVP implements AI via backend LangChain + OpenAI rather than client-side Hashbrown. Hashbrown exploration reserved for future experimental branch.
+
 ### Epic 4: Continuous Integration & Deployment
 
 Developers have automated testing and deployment processes ensuring code quality and streamlined releases.
@@ -502,7 +511,12 @@ I want a challenging boss encounter that requires specific items to defeat,
 
 Players experience dynamic AI-generated content that enhances the adventure with flavor text, hints, and UI enhancements.
 
-### Story 3.1: Hashbrown Client-Side AI Integration
+### Story 3.1: Hashbrown Client-Side AI Integration ❌ CANCELED
+
+> **STATUS:** CANCELED for MVP  
+> **REASON:** MVP implementation uses backend LangChain (OpenAI) instead of client-side Hashbrown  
+> **FUTURE:** Reserved for future FE implementation branch exploring client-side AI  
+> **IMPLEMENTED ALTERNATIVE:** Story 3.4 includes full LangChain backend integration with tool-calling
 
 As a Developer,
 I want Hashbrown (client-side AI library) integrated into the Angular application,
@@ -517,6 +531,13 @@ So that the frontend can generate dynamic AI content locally.
 **And** the integration should prevent malicious code execution (NFR6)
 **And** the application should have a service wrapper for Hashbrown API calls
 **And** basic connectivity tests should verify Hashbrown is working
+
+**Implementation Notes:**
+
+- Story CANCELED for MVP in favor of backend LangChain approach
+- Backend approach provides more powerful AI (OpenAI GPT models) without client-side complexity
+- WebAssembly/Hashbrown exploration preserved for future experimental branch
+- Current AI implementation: Backend `ChatService` + LangChain tools (Story 3.4)
 
 ### Story 3.2: Player Action Logging System
 
