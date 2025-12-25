@@ -35,6 +35,22 @@ export class App implements OnInit {
     }
   }
 
+  /**
+   * Start a new adventure and reset chat history
+   */
+  protected async startNewAdventure() {
+    await this.gameStore.newAdventure();
+    this.aiChatService.clearHistory();
+  }
+
+  /**
+   * Retry the current adventure and reset chat history
+   */
+  protected retryCurrentAdventure() {
+    this.gameStore.retryCurrentAdventure();
+    this.aiChatService.clearHistory();
+  }
+
   private createTestWorld(): GameWorldData {
     // Fallback test data if backend unavailable
     return {

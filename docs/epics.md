@@ -139,7 +139,7 @@ Players experience dynamic AI-generated content that enhances the adventure with
 - ✅ Story 3.2: Player Action Logging - COMPLETE
 - ✅ Story 3.3: Game Chat UI - COMPLETE
 - ✅ Story 3.4: Context-Aware AI Brain - COMPLETE
-- ❌ Story 3.1: Hashbrown Integration - CANCELED (MVP uses backend LangChain instead)
+- 🔄 Story 3.1: Hashbrown Integration - IN PROGRESS (Switching to Client-Side AI)
 
 **Architecture Decision:** MVP implements AI via backend LangChain + OpenAI rather than client-side Hashbrown. Hashbrown exploration reserved for future experimental branch.
 
@@ -511,12 +511,9 @@ I want a challenging boss encounter that requires specific items to defeat,
 
 Players experience dynamic AI-generated content that enhances the adventure with flavor text, hints, and UI enhancements.
 
-### Story 3.1: Hashbrown Client-Side AI Integration ❌ CANCELED
+### Story 3.1: Hashbrown Client-Side AI Integration
 
-> **STATUS:** CANCELED for MVP  
-> **REASON:** MVP implementation uses backend LangChain (OpenAI) instead of client-side Hashbrown  
-> **FUTURE:** Reserved for future FE implementation branch exploring client-side AI  
-> **IMPLEMENTED ALTERNATIVE:** Story 3.4 includes full LangChain backend integration with tool-calling
+**STATUS:** IN PROGRESS
 
 As a Developer,
 I want Hashbrown (client-side AI library) integrated into the Angular application,
@@ -534,10 +531,8 @@ So that the frontend can generate dynamic AI content locally.
 
 **Implementation Notes:**
 
-- Story CANCELED for MVP in favor of backend LangChain approach
-- Backend approach provides more powerful AI (OpenAI GPT models) without client-side complexity
-- WebAssembly/Hashbrown exploration preserved for future experimental branch
-- Current AI implementation: Backend `ChatService` + LangChain tools (Story 3.4)
+- Re-activated for implementation using client-side Hashbrown.
+- Will replace the backend LangChain approach for chat interactions.
 
 ### Story 3.2: Player Action Logging System
 
