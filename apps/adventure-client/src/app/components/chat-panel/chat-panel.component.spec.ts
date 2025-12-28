@@ -40,7 +40,8 @@ describe('ChatPanelComponent', () => {
   it('should not emit messageSent when isLoading is true', () => {
     jest.spyOn(component.messageSent, 'emit');
     component.currentMessage = 'Hello';
-    component.isLoading = true;
+    fixture.componentRef.setInput('isLoading', true);
+    fixture.detectChanges();
     component.sendMessage();
 
     expect(component.messageSent.emit).not.toHaveBeenCalled();
@@ -83,7 +84,7 @@ describe('ChatPanelComponent', () => {
       { role: 'user', content: 'Hello', timestamp: new Date() },
       { role: 'assistant', content: 'Hi there!', timestamp: new Date() },
     ];
-    component.messages = messages;
+    fixture.componentRef.setInput('messages', messages);
     fixture.detectChanges();
 
     const messageBubbles =
@@ -92,7 +93,7 @@ describe('ChatPanelComponent', () => {
   });
 
   it('should show typing indicator when isLoading is true', () => {
-    component.isLoading = true;
+    fixture.componentRef.setInput('isLoading', true);
     fixture.detectChanges();
 
     const typingIndicator = fixture.nativeElement.querySelector('.typing');
@@ -100,7 +101,7 @@ describe('ChatPanelComponent', () => {
   });
 
   it('should hide content when collapsed', () => {
-    component.isCollapsed = true;
+    fixture.componentRef.setInput('isCollapsed', true);
     fixture.detectChanges();
 
     const messagesContainer = fixture.nativeElement.querySelector(

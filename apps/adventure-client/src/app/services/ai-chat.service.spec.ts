@@ -54,7 +54,9 @@ describe('AiChatService', () => {
 
   it('should process user message and call AI generation', fakeAsync(() => {
     const responseText = 'Hello adventurer!';
-    mockAiGenService.generateText.mockReturnValue(of(responseText));
+    mockAiGenService.generateText.mockReturnValue(
+      of({ chunk: responseText, complete: true })
+    );
 
     service.sendMessage('Hello');
     tick();
@@ -68,7 +70,9 @@ describe('AiChatService', () => {
   }));
 
   it('should parse and execute ACTION: MOVE commands', fakeAsync(() => {
-    mockAiGenService.generateText.mockReturnValue(of('ACTION: MOVE west'));
+    mockAiGenService.generateText.mockReturnValue(
+      of({ chunk: 'ACTION: MOVE west', complete: true })
+    );
 
     service.sendMessage('go west');
     tick();
@@ -79,7 +83,9 @@ describe('AiChatService', () => {
   }));
 
   it('should handle invalid move directions', fakeAsync(() => {
-    mockAiGenService.generateText.mockReturnValue(of('ACTION: MOVE east'));
+    mockAiGenService.generateText.mockReturnValue(
+      of({ chunk: 'ACTION: MOVE east', complete: true })
+    );
 
     service.sendMessage('go east');
     tick();
@@ -90,7 +96,9 @@ describe('AiChatService', () => {
   }));
 
   it('should parse and execute ACTION: OPEN_CHEST', fakeAsync(() => {
-    mockAiGenService.generateText.mockReturnValue(of('ACTION: OPEN_CHEST'));
+    mockAiGenService.generateText.mockReturnValue(
+      of({ chunk: 'ACTION: OPEN_CHEST', complete: true })
+    );
 
     service.sendMessage('open chest');
     tick();

@@ -1,4 +1,10 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+  afterNextRender,
+} from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { GameStore } from './store/game.store';
@@ -8,21 +14,30 @@ import { GameWorldData } from '@adventure/data-transfer-objects';
 import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
 
 @Component({
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterModule, CommonModule, ChatPanelComponent],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
-export class App implements OnInit {
-  protected title = 'adventure-client';
+export class App {
+  protected readonly title = signal('adventure-client');
   protected readonly gameStore = inject(GameStore);
   protected readonly aiChatService = inject(AiChatService);
   private readonly apiService = inject(ApiService);
 
   // Chat panel state
-  protected isChatCollapsed = signal(false);
+  protected readonly isChatCollapsed = signal(false);
 
-  async ngOnInit() {
+  constructor() {
+    // Use afterNextRender for initialization instead of async ngOnInit
+    afterNextRender(() => {
+      this.initializeGame();
+    });
+  }
+
+  private async initializeGame(): Promise<void> {
     try {
       // HYBRID ARCHITECTURE: Fetch lightweight game world from backend
       const gameWorld = await this.apiService.fetchGameWorld();

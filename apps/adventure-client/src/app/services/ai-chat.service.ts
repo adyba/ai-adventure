@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, computed } from '@angular/core';
 import { GameStore } from '../store/game.store';
 import { ChatMessage } from '../components/chat-panel/chat-panel.component';
 import { buildContextString } from '../ai/utils/game-context.util';
@@ -17,15 +17,18 @@ export class AiChatService {
   private readonly gameStore = inject(GameStore);
   private readonly aiGeneration = inject(AiGenerationService);
 
-  // Chat state
+  // Constants
+  private readonly PREVIEW_LENGTH = 50;
+
+  // Chat state - use computed for readonly access
   private readonly _messages = signal<ChatMessage[]>([]);
   private readonly _isLoading = signal(false);
   private readonly _error = signal<string | null>(null);
 
-  // Public signals
-  readonly messages = this._messages.asReadonly();
-  readonly isLoading = this._isLoading.asReadonly();
-  readonly error = this._error.asReadonly();
+  // Public computed signals (Angular 20 best practice)
+  readonly messages = computed(() => this._messages());
+  readonly isLoading = computed(() => this._isLoading());
+  readonly error = computed(() => this._error());
 
   constructor() {
     this.aiGeneration.initialize();
@@ -93,19 +96,17 @@ You head back toward the cave... (NO ACTION command = game doesn't move!)
 User: ${userMessage}
 Assistant:`;
 
-      console.log('[AiChat] Sending Prompt to Hashbrown:', prompt);
-
       this.aiGeneration.generateText(prompt).subscribe({
         next: ({ chunk, complete }) => {
-          console.log(
-            '[AiChat] Streaming chunk:',
-            chunk.substring(0, 50) + '...',
-            'complete:',
-            complete
-          );
+          const previewText = chunk
+            ? typeof chunk === 'string'
+              ? chunk.substring(0, this.PREVIEW_LENGTH)
+              : String(chunk).substring(0, this.PREVIEW_LENGTH)
+            : '';
 
           // Strip ACTION: line from display (keep full text for processing)
-          const displayText = this.stripActionLine(chunk);
+          const validChunk = chunk || '';
+          const displayText = this.stripActionLine(validChunk);
 
           if (complete) {
             // Final complete response - mark streaming message as final
@@ -117,12 +118,22 @@ Assistant:`;
                   ...msgs.slice(0, -1),
                   { ...lastMsg, content: displayText, final: true },
                 ];
+              } else {
+                // Immediate completion - add new final message
+                return [
+                  ...msgs,
+                  {
+                    role: 'assistant',
+                    content: displayText,
+                    timestamp: new Date(),
+                    final: true,
+                  },
+                ];
               }
-              return msgs;
             });
 
             // Process any actions from the complete response (use full chunk)
-            this.processCompleteResponse(chunk);
+            this.processCompleteResponse(validChunk);
             this._isLoading.set(false);
           } else {
             // Streaming chunk - update the last message progressively (typewriter effect)
@@ -212,9 +223,25 @@ Assistant:`;
       console.log('[AiChat] Executing action:', actionPart);
 
       // Execute the action (this updates game state)
-      this.executeLocalAction(actionPart);
+      const actionResult = this.executeLocalAction(actionPart);
+
+      // Update the final message with the action result if present
+      if (actionResult) {
+        this._messages.update((msgs) => {
+          const lastMsg = msgs[msgs.length - 1];
+          if (lastMsg && lastMsg.role === 'assistant') {
+            // If content is empty (pure action), set content to action result
+            // If content exists (narrative + action), append action result
+            const newContent = lastMsg.content
+              ? `${lastMsg.content}\n\n${actionResult}`
+              : actionResult;
+
+            return [...msgs.slice(0, -1), { ...lastMsg, content: newContent }];
+          }
+          return msgs;
+        });
+      }
     }
-    // No need to add message - it's already displayed from streaming
   }
 
   /**

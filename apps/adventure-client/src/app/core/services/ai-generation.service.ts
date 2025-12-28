@@ -1,7 +1,21 @@
-import { Injectable, signal, Injector, inject, effect } from '@angular/core';
+import {
+  Injectable,
+  signal,
+  Injector,
+  inject,
+  effect,
+  Signal,
+} from '@angular/core';
 import { completionResource } from '@hashbrownai/angular';
-import { Observable, Subject, interval } from 'rxjs';
-import { map, takeWhile, concatMap } from 'rxjs/operators';
+import { Observable, Subject } from 'rxjs';
+
+/**
+ * Type-safe interface for Hashbrown completion resource
+ */
+interface HashbrownResource {
+  value: Signal<string | { text?: string; content?: string } | null>;
+  isGenerating?: Signal<boolean>;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -12,11 +26,11 @@ export class AiGenerationService {
   private completeResponseSubject = new Subject<string>();
 
   // Hashbrown completion resource configured to use backend API
-  private resource = completionResource({
+  private resource: HashbrownResource = completionResource({
     input: this.inputAttempt,
     system: 'You are a helpful assistant.',
     model: 'gpt-4o-mini',
-  });
+  }) as HashbrownResource;
 
   constructor() {
     console.log(
@@ -27,7 +41,7 @@ export class AiGenerationService {
     effect(
       () => {
         const value = this.resource.value();
-        const isGenerating = (this.resource as any).isGenerating?.() ?? false;
+        const isGenerating = this.resource.isGenerating?.() ?? false;
 
         console.log(
           '[AiGenerationService] Resource update - isGenerating:',
@@ -41,7 +55,9 @@ export class AiGenerationService {
           const text =
             typeof value === 'string'
               ? value
-              : (value as any)?.text || (value as any)?.content || '';
+              : (value as { text?: string; content?: string })?.text ||
+                (value as { text?: string; content?: string })?.content ||
+                '';
           console.log(
             '[AiGenerationService] Generation complete, emitting:',
             text.substring(0, 50) + '...'
@@ -76,9 +92,11 @@ export class AiGenerationService {
     // Set the input signal to trigger Hashbrown
     this.inputAttempt.set(prompt);
 
-    // Return observable that simulates typewriter effect
+    // Return observable that simulates typewriter effect with proper cleanup
     return new Observable<{ chunk: string; complete: boolean }>(
       (subscriber) => {
+        let typewriterInterval: ReturnType<typeof setInterval> | null = null;
+
         const subscription = this.completeResponseSubject.subscribe({
           next: (fullText) => {
             console.log(
@@ -90,7 +108,7 @@ export class AiGenerationService {
             let currentIndex = 0;
 
             // Emit chunks at regular intervals for typewriter effect
-            const typewriterInterval = setInterval(() => {
+            typewriterInterval = setInterval(() => {
               const nextIndex = Math.min(
                 currentIndex + charsPerChunk,
                 fullText.length
@@ -101,17 +119,34 @@ export class AiGenerationService {
               subscriber.next({ chunk, complete: isComplete });
 
               if (isComplete) {
-                clearInterval(typewriterInterval);
+                if (typewriterInterval) {
+                  clearInterval(typewriterInterval);
+                  typewriterInterval = null;
+                }
                 subscriber.complete();
               }
 
               currentIndex = nextIndex;
             }, delayMs);
           },
-          error: (err) => subscriber.error(err),
+          error: (err) => {
+            // Ensure interval is cleared on error
+            if (typewriterInterval) {
+              clearInterval(typewriterInterval);
+              typewriterInterval = null;
+            }
+            subscriber.error(err);
+          },
         });
 
-        return () => subscription.unsubscribe();
+        // Cleanup function: ensure interval is cleared on unsubscribe
+        return () => {
+          if (typewriterInterval) {
+            clearInterval(typewriterInterval);
+            typewriterInterval = null;
+          }
+          subscription.unsubscribe();
+        };
       }
     );
   }

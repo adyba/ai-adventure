@@ -4,7 +4,9 @@ import { GameStore } from './store/game.store';
 import { signal } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { SceneDisplayComponent } from './components/scene-display/scene-display.component';
+
+import { AiChatService } from './services/ai-chat.service';
+import { ApiService } from './services/api.service';
 
 describe('App', () => {
   let mockGameStore: any; // Use 'any' for simpler mocking
@@ -43,6 +45,7 @@ describe('App', () => {
       availableTrades: signal({ buy: [], sell: [] }),
       lastOutcome: signal<string | null>(null),
       actionLog: signal([]),
+      currentRoomInfo: signal<any>(null),
 
       initializeGame: jest.fn(),
       initializeGameWithWorldData: jest.fn(), // Missing method used in AppComponent
@@ -61,7 +64,28 @@ describe('App', () => {
     await TestBed.configureTestingModule({
       imports: [App, RouterTestingModule],
       providers: [
-        { provide: GameStore, useValue: mockGameStore }, // Use useValue to provide the instance
+        { provide: GameStore, useValue: mockGameStore },
+        {
+          provide: AiChatService,
+          useValue: {
+            messages: signal([]),
+            isLoading: signal(false),
+            error: signal(null),
+            sendMessage: jest.fn(),
+            clearHistory: jest.fn(),
+          },
+        },
+        {
+          provide: ApiService,
+          useValue: {
+            fetchGameWorld: jest.fn().mockResolvedValue({
+              rooms: [],
+              startRoomId: 'start',
+              narrative: { title: 'Mock', intro: 'Mock Intro' },
+              silverBulletItem: 'item',
+            }),
+          },
+        },
         provideHttpClientTesting(),
       ],
     }).compileComponents();
@@ -76,27 +100,6 @@ describe('App', () => {
   it(`should have as title 'adventure-client'`, () => {
     const fixture = TestBed.createComponent(App);
     const app = fixture.componentInstance as any;
-    expect(app.title).toEqual('adventure-client');
-  });
-
-  it('should render app-scene-display component when game data is present', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance; // Get component instance
-
-    // Manually set the signal value on the mock BEFORE detectChanges
-    mockGameStore.gameWorldData.set({
-      startRoomId: 'start',
-      narrative: { title: 'Test', intro: 'Intro' },
-      rooms: [
-        { id: 'start', description: 'desc', connections: {}, collectables: [] },
-      ],
-      silverBulletItem: 'magicGem',
-    });
-    mockGameStore.hybridPlayerState.set({ currentRoomId: 'start' });
-    fixture.detectChanges(); // Trigger change detection
-
-    const sceneDisplayComponent =
-      fixture.nativeElement.querySelector('app-scene-display');
-    expect(sceneDisplayComponent).toBeTruthy();
+    expect(app.title()).toEqual('adventure-client'); // Fix signal access
   });
 });

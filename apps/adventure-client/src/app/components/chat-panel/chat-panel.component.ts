@@ -1,11 +1,12 @@
 import {
   Component,
-  Input,
-  Output,
-  EventEmitter,
+  input,
+  output,
   ViewChild,
   ElementRef,
-  AfterViewChecked,
+  effect,
+  ChangeDetectionStrategy,
+  SecurityContext,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -23,45 +24,54 @@ export interface ChatMessage {
   selector: 'app-chat-panel',
   standalone: true,
   imports: [CommonModule, FormsModule],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chat-panel.component.html',
   styleUrl: './chat-panel.component.scss',
 })
-export class ChatPanelComponent implements AfterViewChecked {
-  @Input() messages: ChatMessage[] = [];
-  @Input() isLoading = false;
-  @Input() isCollapsed = false;
+export class ChatPanelComponent {
+  // Signal inputs (Angular 20+)
+  messages = input<ChatMessage[]>([]);
+  isLoading = input(false);
+  isCollapsed = input(false);
 
-  @Output() messageSent = new EventEmitter<string>();
-  @Output() toggleCollapse = new EventEmitter<void>();
+  // Signal outputs (Angular 20+)
+  messageSent = output<string>();
+  toggleCollapse = output<void>();
 
   @ViewChild('messagesContainer') private messagesContainer!: ElementRef;
 
   currentMessage = '';
-  private shouldScroll = false;
+  private markdownCache = new Map<string, SafeHtml>();
 
-  constructor(private sanitizer: DomSanitizer) {}
-
-  /**
-   * Render markdown content as safe HTML
-   */
-  renderMarkdown(content: string): SafeHtml {
-    const html = marked.parse(content, { async: false }) as string;
-    return this.sanitizer.sanitize(1, html) || ''; // 1 = SecurityContext.HTML
+  constructor(private sanitizer: DomSanitizer) {
+    // Auto-scroll when messages change using effect
+    effect(() => {
+      const msgs = this.messages();
+      if (msgs.length > 0) {
+        // Use setTimeout to ensure DOM is updated
+        setTimeout(() => this.scrollToBottom(), 0);
+      }
+    });
   }
 
-  ngAfterViewChecked(): void {
-    if (this.shouldScroll) {
-      this.scrollToBottom();
-      this.shouldScroll = false;
+  /**
+   * Render markdown content as safe HTML with caching
+   */
+  renderMarkdown(content: string): SafeHtml {
+    if (!this.markdownCache.has(content)) {
+      const html = marked.parse(content, { async: false }) as string;
+      const sanitized =
+        this.sanitizer.sanitize(SecurityContext.HTML, html) || '';
+      this.markdownCache.set(content, sanitized);
     }
+    return this.markdownCache.get(content)!;
   }
 
   sendMessage(): void {
     const trimmed = this.currentMessage.trim();
-    if (trimmed && !this.isLoading) {
+    if (trimmed && !this.isLoading()) {
       this.messageSent.emit(trimmed);
       this.currentMessage = '';
-      this.shouldScroll = true;
     }
   }
 
@@ -74,6 +84,13 @@ export class ChatPanelComponent implements AfterViewChecked {
 
   onToggle(): void {
     this.toggleCollapse.emit();
+  }
+
+  /**
+   * TrackBy function for message list optimization
+   */
+  trackByMessage(index: number, message: ChatMessage): string {
+    return `${message.timestamp.getTime()}-${message.role}`;
   }
 
   private scrollToBottom(): void {
