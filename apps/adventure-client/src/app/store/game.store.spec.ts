@@ -11,7 +11,6 @@ describe('GameStore', () => {
 
   beforeEach(() => {
     const apiServiceMock = {
-      fetchNewAdventure: jest.fn().mockReturnValue(of({})),
       fetchGameWorld: jest.fn().mockReturnValue(of({})),
     };
 

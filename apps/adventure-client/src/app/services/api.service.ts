@@ -1,16 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { TextNode, GameWorldData } from '@adventure/data-transfer-objects';
+import { GameWorldData } from '@adventure/data-transfer-objects';
 import { firstValueFrom, timeout, retry } from 'rxjs';
-
-/**
- * Response interface for new adventure endpoint
- */
-export interface NewAdventureResponse {
-  startRoomId: number;
-  textNodes: TextNode[];
-  merchantInventory?: Record<string, number>;
-}
 
 /**
  * Response interface for health check endpoint
@@ -66,24 +57,6 @@ export class ApiService {
     }
     // SSR fallback
     return 'http://localhost:3000/api/adventures';
-  }
-
-  /**
-   * Fetch a new adventure as TextNodes (recommended)
-   * Uses the new two-step generation system with validated mechanics
-   */
-  async fetchNewAdventure(): Promise<NewAdventureResponse> {
-    try {
-      const response = await firstValueFrom(
-        this.http
-          .get<NewAdventureResponse>(`${this.apiUrl}/game/textnodes`)
-          .pipe(timeout(this.REQUEST_TIMEOUT_MS), retry(this.RETRY_COUNT))
-      );
-      return response;
-    } catch (error) {
-      console.error('Failed to fetch adventure:', error);
-      throw new ApiError('Failed to fetch adventure', undefined, error);
-    }
   }
 
   /**
