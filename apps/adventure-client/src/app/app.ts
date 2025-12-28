@@ -58,36 +58,60 @@ export class App implements OnInit {
         {
           id: 'start',
           description:
-            'You stand in a dimly lit room. A rusty key lies on the floor.',
-          connections: { north: 'merchant', east: 'chest' } as Record<
+            'You stand at the threshold of the "Start" room, its walls awash in a warm, golden glow that flickers like candlelight. The air is thick with the scent of aged parchment and distant echoes of whispered legends.',
+          connections: { north: 'forest', east: 'chest' } as Record<
             string,
             string
           >,
-          collectables: ['rustyKey'],
+          collectables: [],
+          npcType: null as null,
+          chestContents: null as null,
+        },
+        {
+          id: 'forest',
+          description:
+            'A dense forest surrounds you, with a path leading deeper into the woods.',
+          connections: {
+            south: 'start',
+            west: 'merchant',
+            north: 'mountain',
+          } as Record<string, string>,
+          collectables: ['crystalShard'],
           npcType: null as null,
           chestContents: null as null,
         },
         {
           id: 'merchant',
-          description: 'A merchant greets you with various wares.',
-          connections: { south: 'start' } as Record<string, string>,
+          description:
+            'A merchant greets you with various wares spread across a worn wooden table.',
+          connections: { east: 'forest' } as Record<string, string>,
           collectables: [],
           npcType: 'merchant' as 'merchant',
           chestContents: null as null,
         },
         {
           id: 'chest',
-          description: 'A locked treasure chest sits before you.',
+          description:
+            'A locked treasure chest sits before you, covered in ancient runes.',
           connections: { west: 'start' } as Record<string, string>,
-          collectables: [],
+          collectables: ['rustyKey'],
           npcType: null as null,
           chestContents: 'magicGem' as 'magicGem',
+        },
+        {
+          id: 'mountain',
+          description:
+            'You stand at the base of towering peaks. A fearsome boss enemy guards this sacred ground.',
+          connections: { south: 'forest' } as Record<string, string>,
+          collectables: [],
+          npcType: 'enemy' as 'enemy',
+          chestContents: null as null,
         },
       ],
       startRoomId: 'start',
       narrative: {
         title: 'Test Adventure',
-        intro: 'A simple test quest.',
+        intro: 'A simple test quest to defeat the mountain guardian.',
       },
       silverBulletItem: 'magicGem', // STORY 2.19: Test world silver bullet
     };

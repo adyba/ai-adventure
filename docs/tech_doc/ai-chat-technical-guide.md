@@ -16,29 +16,33 @@
 
 ## Overview
 
-The AI Chat System provides context-aware conversational assistance for the adventure game, enabling players to ask questions about their current state, request hints, and execute game actions through natural language.
+The AI Chat System provides context-aware conversational assistance for the adventure game, enabling players to ask questions about their current state, receive hints, and execute game actions through natural language using **Hashbrown** with backend proxy architecture.
 
 ### Key Features
 
-- **Context-Aware Responses** - AI has access to current game state, inventory, and action history
-- **Tool-Calling** - AI can execute game actions (move, trade, fight) via structured tool calls
-- **Streaming Responses** - Real-time text streaming for responsive UX
+- **Context-Aware Responses** - AI has access to current game state, inventory, action history, and exit destinations
+- **ACTION Command Parsing** - AI generates ACTION: commands that frontend executes locally
+- **Streaming with Typewriter Effect** - Character-by-character text streaming for engaging UX
+- **Markdown Rendering** - Rich text formatting with bold, italic, lists, and code blocks
 - **Action Logging** - Comprehensive player action history for context building
+- **Geographic Context** - AI knows destination rooms for each exit direction
 
 ### Technology Stack
 
 **Backend:**
 
-- LangChain.js - LLM orchestration framework
-- OpenAI GPT-4o-mini - Language model
-- NestJS - API framework
-- Server-Sent Events (SSE) - Streaming protocol
+- **Hashbrown OpenAI Adapter** (`@hashbrownai/openai`) - LLM streaming integration
+- **OpenAI GPT-4o-mini** - Language model
+- **NestJS** - API framework
+- **Chunked Transfer Encoding** - Binary streaming protocol
 
 **Frontend:**
 
-- Angular 18 - UI framework
-- NgRx Signal Store - State management
-- Fetch API - HTTP client with streaming support
+- **Hashbrown Angular** (`@hashbrownai/angular`) - Client-side AI integration
+- **Angular 20** - UI framework
+- **NgRx Signal Store** - State management
+- **Marked** - Markdown parsing and rendering
+- **RxJS** - Reactive streaming
 
 ---
 
@@ -51,46 +55,45 @@ graph TB
     User[Player/User Interface]
     ChatPanel[ChatPanelComponent]
     AiChatService[AiChatService]
+    AiGenerationService[AiGenerationService]
     GameStore[GameStore]
     ContextUtil[game-context.util.ts]
-    GameTools[game-tools.ts]
 
-    ChatController[ChatController]
-    ChatService[ChatService]
-    LangChainTools[game-tools.langchain.ts]
+    HashbrownController[HashbrownController]
+    HashbrownService[HashbrownService]
     OpenAI[OpenAI GPT-4o-mini]
 
     User --> ChatPanel
     ChatPanel --> AiChatService
+    AiChatService --> AiGenerationService
     AiChatService --> GameStore
     AiChatService --> ContextUtil
-    AiChatService --> GameTools
 
-    AiChatService -->|POST /api/chat| ChatController
-    ChatController --> ChatService
-    ChatService --> LangChainTools
-    ChatService --> OpenAI
+    AiGenerationService -->|Hashbrown Protocol| HashbrownController
+    HashbrownController --> HashbrownService
+    HashbrownService --> OpenAI
 
-    OpenAI -.->|Streaming Response| ChatService
-    ChatService -.->|SSE Stream| AiChatService
-    AiChatService -.->|Tool Execution| GameStore
+    OpenAI -.->|Streaming Chunks| HashbrownService
+    HashbrownService -.->|Uint8Array Stream| AiGenerationService
+    AiGenerationService -.->|Typewriter Chunks| AiChatService
+    AiChatService -.->|ACTION Execution| GameStore
 
     style OpenAI fill:#90EE90
     style GameStore fill:#FFD700
-    style AiChatService fill:#87CEEB
-    style ChatService fill:#FFA07A
+    style AiGenerationService fill:#87CEEB
+    style HashbrownService fill:#FFA07A
 ```
 
 ### Component Layers
 
-| Layer             | Components                               | Responsibility                                |
-| ----------------- | ---------------------------------------- | --------------------------------------------- |
-| **UI Layer**      | `ChatPanelComponent`                     | Message display, input handling, UI state     |
-| **Service Layer** | `AiChatService`                          | Message orchestration, tool execution routing |
-| **Context Layer** | `game-context.util.ts`, `game-tools.ts`  | State extraction, context building            |
-| **API Layer**     | `ChatController`                         | HTTP endpoint, request validation             |
-| **LLM Layer**     | `ChatService`, `game-tools.langchain.ts` | LLM integration, streaming, tool definitions  |
-| **State Layer**   | `GameStore`                              | Game state management, action execution       |
+| Layer             | Components                                | Responsibility                                    |
+| ----------------- | ----------------------------------------- | ------------------------------------------------- |
+| **UI Layer**      | `ChatPanelComponent`                      | Markdown rendering, input handling, UI state      |
+| **Service Layer** | `AiChatService`                           | Message orchestration, ACTION parsing & execution |
+| **AI Layer**      | `AiGenerationService`                     | Hashbrown client, typewriter streaming            |
+| **Context Layer** | `game-context.util.ts`                    | State extraction, context building with exit maps |
+| **Proxy Layer**   | `HashbrownController`, `HashbrownService` | Backend proxy for Hashbrown streaming protocol    |
+| **State Layer**   | `GameStore`                               | Game state management, local action execution     |
 
 ---
 
@@ -106,436 +109,480 @@ graph TB
 3. AiChatService.sendMessage(userMessage)
    ├─> Adds user message to history
    ├─> Builds game context via buildContextString(GameStore)
-   └─> Constructs ChatRequest with system prompt + context
+   │   ├─> Includes exit destinations (NORTH → forest, SOUTH → village)
+   │   └─> Formats visited rooms, inventory, action log
+   └─> Constructs prompt with ACTION command instructions
    ↓
-4. POST /api/chat with ChatRequest body
+4. AiGenerationService.generateText(prompt)
+   ├─> Sets Hashbrown completionResource input signal
+   └─> Returns Observable for streaming chunks
    ↓
-5. ChatController validates request
+5. Hashbrown Angular makes request to backend proxy
+   ├─> POST /api/hashbrown/chat-completions
+   └─> Sends Chat.Api.CompletionCreateParams
    ↓
-6. ChatService.streamChatCompletion()
-   ├─> Converts messages to LangChain format
-   ├─> Binds game tools to LLM
-   └─> Streams response via llm.stream()
+6. HashbrownController receives request
+   ├─> Sets chunked transfer encoding headers
+   └─> Streams Uint8Array chunks from HashbrownService
    ↓
-7. OpenAI processes prompt and returns chunks
+7. HashbrownService uses OpenAI adapter
+   ├─> HashbrownOpenAI.stream.text(apiKey, request)
+   └─> Returns AsyncIterable<Uint8Array>
+   ↓
+8. OpenAI generates response and streams chunks
 ```
 
 ### Response Flow (LLM → User)
 
 ```
-1. ChatService receives chunks from LLM
+1. OpenAI streams response chunks
    ↓
-2. For each chunk:
-   ├─> If chunk.content: Write to SSE stream
-   └─> If chunk.tool_call_chunks: Accumulate args
+2. HashbrownService receives stream
+   ├─> Iterates over AsyncIterable<Uint8Array>
+   └─> Writes each chunk to HTTP response
    ↓
-3. On tool_call complete:
-   ├─> Parse accumulated JSON args
-   └─> Write tool_call to SSE stream
+3. Hashbrown Angular client receives chunks
+   ├─> Monitors completionResource.value() signal
+   └─> Waits for isGenerating = false
    ↓
-4. Send [DONE] signal
+4. AiGenerationService implements typewriter effect
+   ├─> Receives complete response when generation done
+   ├─> Splits into character chunks (3 chars per 30ms)
+   └─> Emits progressive chunks via Observable
    ↓
-5. AiChatService receives SSE events
-   ├─> Accumulates text content
-   └─> Executes tool calls via executeToolCall()
+5. AiChatService handles streaming chunks
+   ├─> Creates/updates streaming message
+   ├─> Strips "ACTION:" line from display (preserves for parsing)
+   └─> Updates message bubble progressively
    ↓
-6. executeToolCall() maps to GameStore methods
-   ├─> moveToRoom(direction) → GameStore.moveToRoom(roomId)
-   ├─> buyItem(itemName) → GameStore.buyFromMerchant(itemName)
-   └─> etc.
+6. On complete chunk:
+   ├─> Marks message as final
+   ├─> Calls processCompleteResponse()
+   └─> Parses ACTION: commands
    ↓
-7. Tool results appended to response text
+7. ACTION Command Execution
+   ├─> If starts with "ACTION: MOVE [direction]"
+   │   └─> Executes GameStore.moveToRoom(targetRoomId)
+   ├─> If starts with "ACTION: OPEN_CHEST"
+   │   └─> Executes GameStore.openChest(roomId)
+   └─> Updates game state locally
    ↓
-8. Final response added to chat history
-   ↓
-9. UI updates with new assistant message
+8. ChatPanelComponent renders with markdown
+   ├─> marked.parse() converts markdown to HTML
+   ├─> DomSanitizer sanitizes for security
+   └─> [innerHTML] binding displays formatted text
 ```
 
 ---
 
 ## Backend Components
 
-### ChatController
+### HashbrownController
 
-**Location:** [`apps/adventure-api/src/chat/chat.controller.ts`](file:///Users/adyba/Work/adventure/apps/adventure-api/src/chat/chat.controller.ts)
+**Location:** `apps/adventure-api/src/hashbrown/hashbrown.controller.ts`
 
 **Responsibilities:**
 
-- Exposes `/api/chat` POST endpoint
-- Validates request body
-- Sets SSE headers for streaming
-- Delegates to ChatService
+- Exposes `/api/hashbrown/chat-completions` POST endpoint
+- Implements Hashbrown streaming protocol
+- Sets chunked transfer encoding headers
+- Proxies requests to HashbrownService
 
 **Endpoint:**
 
 ```typescript
-POST /api/chat
+POST /api/hashbrown/chat-completions
 Content-Type: application/json
 
-Request Body:
+Request Body (Chat.Api.CompletionCreateParams):
 {
+  "model": "gpt-4o-mini",
   "messages": [
-    { "role": "system", "content": "..." },
     { "role": "user", "content": "..." }
-  ]
+  ],
+  "tools": []
 }
 
 Response:
-Content-Type: text/event-stream
-data: {"content": "text chunk"}
-data: {"tool_call": {"name": "moveToRoom", "args": {"direction": "NORTH"}}}
-data: [DONE]
+Content-Type: application/octet-stream
+Transfer-Encoding: chunked
+(Binary Uint8Array chunks)
 ```
 
-### ChatService
+**Implementation:**
 
-**Location:** [`apps/adventure-api/src/chat/chat.service.ts`](file:///Users/adyba/Work/adventure/apps/adventure-api/src/chat/chat.service.ts)
+```typescript
+@Controller('hashbrown')
+export class HashbrownController {
+  @Post('chat-completions')
+  async streamCompletion(@Body() request: any, @Res() res: Response): Promise<void> {
+    res.setHeader('Content-Type', 'application/octet-stream');
+    res.setHeader('Transfer-Encoding', 'chunked');
+    res.status(HttpStatus.OK);
+
+    const stream = await this.hashbrownService.streamCompletion(request);
+
+    for await (const chunk of stream) {
+      res.write(chunk);
+    }
+
+    res.end();
+  }
+}
+```
+
+### HashbrownService
+
+**Location:** `apps/adventure-api/src/hashbrown/hashbrown.service.ts`
 
 **Responsibilities:**
 
-- Initializes LangChain ChatOpenAI instance
-- Converts messages to LangChain format
-- Binds game tools to LLM
-- Streams response chunks
-- Accumulates and parses tool call arguments
+- Integrates with `@hashbrownai/openai` adapter
+- Manages OpenAI API key from environment
+- Returns AsyncIterable stream of Uint8Array chunks
 
-**Key Methods:**
+**Implementation:**
 
 ```typescript
-async streamChatCompletion(
-  request: { messages: Array<{ role: string; content: string }> },
-  res: Response
-): Promise<void>
-```
+import { HashbrownOpenAI } from '@hashbrownai/openai';
 
-**Implementation Details:**
+@Injectable()
+export class HashbrownService {
+  async streamCompletion(request: Chat.Api.CompletionCreateParams): Promise<AsyncIterable<Uint8Array>> {
+    const apiKey = this.configService.get<string>('OPENAI_API_KEY');
 
-1. **Message Conversion:**
-
-   ```typescript
-   const messages: BaseMessage[] = request.messages.map((msg) => {
-     if (msg.role === 'system') return new SystemMessage(msg.content);
-     if (msg.role === 'user') return new HumanMessage(msg.content);
-     return new AIMessage(msg.content);
-   });
-   ```
-
-2. **Tool Binding:**
-
-   ```typescript
-   const llmWithTools = this.llm.bindTools(gameTools);
-   const stream = await llmWithTools.stream(messages);
-   ```
-
-3. **Tool Call Accumulation:**
-
-   ```typescript
-   const toolCallData = new Map<
-     number,
-     {
-       name: string;
-       id: string;
-       argsString: string;
-     }
-   >();
-
-   for (const tcChunk of chunk.tool_call_chunks) {
-     const existing = toolCallData.get(tcChunk.index) || {
-       name: '',
-       id: '',
-       argsString: '',
-     };
-     toolCallData.set(tcChunk.index, {
-       name: tcChunk.name || existing.name,
-       id: tcChunk.id || existing.id,
-       argsString: existing.argsString + (tcChunk.args || ''),
-     });
-   }
-   ```
-
-4. **JSON Parsing:**
-   ```typescript
-   toolCallData.forEach((data) => {
-     let parsedArgs = {};
-     try {
-       if (data.argsString) {
-         parsedArgs = JSON.parse(data.argsString);
-       }
-     } catch (e) {
-       console.error('Failed to parse tool args:', data.argsString, e);
-     }
-     res.write(
-       `data: ${JSON.stringify({
-         tool_call: { name: data.name, args: parsedArgs },
-       })}\\n\\n`
-     );
-   });
-   ```
-
-### game-tools.langchain.ts
-
-**Location:** [`apps/adventure-api/src/chat/game-tools.langchain.ts`](file:///Users/adyba/Work/adventure/apps/adventure-api/src/chat/game-tools.langchain.ts)
-
-**Responsibilities:**
-
-- Defines LangChain DynamicStructuredTool instances
-- Provides tool schemas using Zod validation
-- Documents tool behavior for LLM
-
-**Tool Definitions:**
-
-| Tool Name      | Schema                                                 | Description                                     |
-| -------------- | ------------------------------------------------------ | ----------------------------------------------- |
-| `moveToRoom`   | `{ direction: enum(['NORTH','SOUTH','EAST','WEST']) }` | Moves player in compass direction               |
-| `getGameState` | `{}`                                                   | Returns current game state (informational only) |
-| `openChest`    | `{ roomId: string }`                                   | Opens treasure chest in specified room          |
-| `buyItem`      | `{ itemName: string }`                                 | Purchases item from merchant                    |
-| `sellItem`     | `{ itemName: string }`                                 | Sells item to merchant                          |
-| `fightBoss`    | `{}`                                                   | Initiates boss combat                           |
-
-**Example Tool Definition:**
-
-```typescript
-export const moveToRoomTool = new DynamicStructuredTool({
-  name: 'moveToRoom',
-  description: 'Moves the player in a compass direction. Check AVAILABLE EXITS in game state.',
-  schema: z.object({
-    direction: z.enum(['NORTH', 'SOUTH', 'EAST', 'WEST']).describe('Compass direction in UPPERCASE'),
-  }),
-  func: async ({ direction }) => {
-    return JSON.stringify({ action: 'moveToRoom', direction });
-  },
-});
+    return HashbrownOpenAI.stream.text({
+      apiKey,
+      request,
+    });
+  }
+}
 ```
 
 ---
 
 ## Frontend Components
 
+### AiGenerationService
+
+**Location:** `apps/adventure-client/src/app/core/services/ai-generation.service.ts`
+
+**Responsibilities:**
+
+- Manages Hashbrown `completionResource`
+- Implements typewriter effect (character-by-character streaming)
+- Monitors generation completion via Angular signals
+- Emits observable chunks with completion status
+
+**Key Implementation:**
+
+```typescript
+export class AiGenerationService {
+  private inputAttempt = signal<string | null>(null);
+  private completeResponseSubject = new Subject<string>();
+
+  private resource = completionResource({
+    input: this.inputAttempt,
+    system: 'You are a helpful assistant.',
+    model: 'gpt-4o-mini',
+  });
+
+  constructor() {
+    // Watch for generation completion
+    effect(() => {
+      const value = this.resource.value();
+      const isGenerating = this.resource.isGenerating?.() ?? false;
+
+      if (!isGenerating && value) {
+        const text = /* extract text from value */;
+        this.completeResponseSubject.next(text);
+      }
+    });
+  }
+
+  generateText(prompt: string, charsPerChunk = 3, delayMs = 30): Observable<{ chunk: string; complete: boolean }> {
+    this.inputAttempt.set(prompt);
+
+    return new Observable(subscriber => {
+      this.completeResponseSubject.subscribe(fullText => {
+        let currentIndex = 0;
+
+        // Typewriter effect: emit chunks at intervals
+        const typewriterInterval = setInterval(() => {
+          const nextIndex = Math.min(currentIndex + charsPerChunk, fullText.length);
+          const chunk = fullText.substring(0, nextIndex);
+          const isComplete = nextIndex >= fullText.length;
+
+          subscriber.next({ chunk, complete: isComplete });
+
+          if (isComplete) {
+            clearInterval(typewriterInterval);
+            subscriber.complete();
+          }
+
+          currentIndex = nextIndex;
+        }, delayMs);
+      });
+    });
+  }
+}
+```
+
 ### AiChatService
 
-**Location:** [`apps/adventure-client/src/app/services/ai-chat.service.ts`](file:///Users/adyba/Work/adventure/apps/adventure-client/src/app/services/ai-chat.service.ts)
+**Location:** `apps/adventure-client/src/app/services/ai-chat.service.ts`
 
 **Responsibilities:**
 
 - Manages chat message history
-- Builds context-aware prompts
-- Streams chat completion from backend
-- Executes tool calls via GameStore
-- Manages loading and error states
+- Builds context-aware prompts with ACTION command instructions
+- Handles streaming chunks with typewriter display
+- Strips ACTION: line from displayed text
+- Parses and executes ACTION commands via GameStore
+- Manages loading states
 
-**Public API:**
+**ACTION Command Format:**
+
+The AI is instructed to respond with specific format:
+
+```
+ACTION: MOVE NORTH
+
+(narrative about the journey)
+```
+
+**Key Methods:**
 
 ```typescript
 class AiChatService {
-  // Signals (read-only)
-  readonly messages: Signal<ChatMessage[]>;
-  readonly isLoading: Signal<boolean>;
-  readonly error: Signal<string | null>;
+  async sendMessage(userMessage: string): Promise<void> {
+    const gameContext = buildContextString(this.gameStore);
 
-  // Methods
-  async sendMessage(userMessage: string): Promise<void>;
-  clearHistory(): void;
-}
-```
+    const prompt = `You are an adventure game assistant.
+Current Game State:
+${gameContext}
 
-**Tool Execution Mapping:**
+Instructions:
+- CRITICAL: ANY movement request MUST use ACTION command
+- Valid Actions: "MOVE [direction]", "OPEN_CHEST", "BUY [item]", "SELL [item]", "FIGHT_BOSS"
+- Format: ACTION: [COMMAND] on first line, narrative on new line
+...`;
 
-```typescript
-private executeToolCall(toolCall: { name: string; args: any }): string | null {
-  switch (toolCall.name) {
-    case 'moveToRoom':
-      const targetRoomId = currentRoom.connections?.[direction];
-      this.gameStore.moveToRoom(targetRoomId);
-      return `🧭 Moving ${direction.toUpperCase()}...`;
+    this.aiGeneration.generateText(prompt).subscribe({
+      next: ({ chunk, complete }) => {
+        const displayText = this.stripActionLine(chunk);
 
-    case 'openChest':
-      this.gameStore.openChest(toolCall.args.roomId);
-      return '📦 Opening chest...';
+        if (complete) {
+          this.processCompleteResponse(chunk); // Execute actions
+        }
+        // Update streaming message...
+      },
+    });
+  }
 
-    case 'buyItem':
-      this.gameStore.buyFromMerchant(toolCall.args.itemName);
-      return `🛒 Buying ${toolCall.args.itemName}...`;
+  private stripActionLine(text: string): string {
+    if (text.startsWith('ACTION:')) {
+      return text.split('\n').slice(1).join('\n').trim();
+    }
+    return text;
+  }
 
-    case 'sellItem':
-      this.gameStore.sellToMerchant(toolCall.args.itemName);
-      return `💰 Selling ${toolCall.args.itemName}...`;
+  private processCompleteResponse(response: string): void {
+    if (response.startsWith('ACTION:')) {
+      const actionPart = response.split('\n')[0].substring(7).trim();
+      this.executeLocalAction(actionPart);
+    }
+  }
 
-    case 'fightBoss':
-      this.gameStore.fightBoss();
-      return '⚔️ Engaging boss...';
-
-    default:
-      return null;
+  private executeLocalAction(actionPart: string): string {
+    if (actionPart.startsWith('MOVE ')) {
+      const direction = actionPart.substring(5).trim().toLowerCase();
+      // Execute via GameStore...
+      return `🧭 Moving ${direction}...`;
+    }
+    // Handle other actions...
   }
 }
 ```
 
 ### game-context.util.ts
 
-**Location:** [`apps/adventure-client/src/app/ai/utils/game-context.util.ts`](file:///Users/adyba/Work/adventure/apps/adventure-client/src/app/ai/utils/game-context.util.ts)
+**Location:** `apps/adventure-client/src/app/ai/utils/game-context.util.ts`
 
 **Responsibilities:**
 
 - Captures current game state snapshot
-- Builds formatted context strings for AI prompts
+- **NEW:** Builds exit map showing destinations for each direction
+- Formats context strings for AI prompts
 - Provides token estimation and truncation
 
-**Key Functions:**
+**Enhanced Context Output:**
 
 ```typescript
-function captureGameContext(store: GameStore): GameContextSnapshot | null;
-function buildContextString(store: GameStore): string;
-function buildCompactContext(store: GameStore): string;
-function estimateTokens(text: string): number;
-function truncateToTokenBudget(store: GameStore, maxTokens: number): string;
-```
+export function buildContextString(store: GameStore): string {
+  // Build detailed exit information with destinations
+  const exitDetails: string[] = [];
+  if (currentRoom?.connections) {
+    Object.entries(currentRoom.connections).forEach(([direction, roomId]) => {
+      const destName = worldData.rooms.find((r) => r.id === roomId)?.id;
+      exitDetails.push(`   ${direction.toUpperCase()} → ${destName}`);
+    });
+  }
 
-**Context String Example:**
+  return `
+📍 CURRENT LOCATION: ${currentRoom.description}
+   Room ID: ${ctx.roomId}
 
-```
-📍 CURRENT LOCATION: You stand in a dimly lit room...
-   Room ID: startRoom
+🚪 AVAILABLE EXITS:
+${exitDetails.join('\n')}
 
-🚪 AVAILABLE EXITS: NORTH, EAST
+🎒 INVENTORY: ${ctx.inventory.join(', ') || 'Empty'}
+💰 COINS: ${ctx.coins}
 
-🎒 INVENTORY: rustyKey, torch (x2)
-💰 COINS: 3
-
-🗺️ VISITED ROOMS: startRoom, merchant, forest
+🗺️ VISITED ROOMS: ${ctx.visitedRooms.join(', ')}
 
 📜 RECENT ACTIONS (last 20):
-   [MOVE] Player moved NORTH to Forest
-   [COLLECT] Player picked up torch
-   [TRADE] Player bought torch for 1 coins
+   [MOVE] Player moved to forest
+   [COLLECT] Player picked up crystalShard
+`;
+}
+```
+
+**Example Context:**
+
+```
+📍 CURRENT LOCATION: You step into the village...
+   Room ID: village
+
+🚪 AVAILABLE EXITS:
+   NORTH → cave
+   EAST → river
+
+🎒 INVENTORY: goldenToken
+💰 COINS: 1
+
+🗺️ VISITED ROOMS: start, cave, village
 ```
 
 ### ChatPanelComponent
 
-**Location:** [`apps/adventure-client/src/app/components/chat-panel/chat-panel.component.ts`](file:///Users/adyba/Work/adventure/apps/adventure-client/src/app/components/chat-panel/chat-panel.component.ts)
+**Location:** `apps/adventure-client/src/app/components/chat-panel/chat-panel.component.ts`
 
 **Responsibilities:**
 
-- Renders chat UI (message bubbles, input, collapse button)
-- Handles user input (keyboard events, send button)
+- **NEW:** Renders markdown-formatted messages
+- Handles user input and keyboard events
 - Auto-scrolls to latest messages
 - Displays loading indicators
 
-**Inputs/Outputs:**
+**Markdown Rendering:**
 
 ```typescript
-@Component({ ... })
 export class ChatPanelComponent {
-  @Input() messages: ChatMessage[] = [];
-  @Input() isLoading = false;
-  @Input() isCollapsed = false;
+  constructor(private sanitizer: DomSanitizer) {}
 
-  @Output() messageSent = new EventEmitter<string>();
-  @Output() toggleCollapse = new EventEmitter<void>();
+  renderMarkdown(content: string): SafeHtml {
+    const html = marked.parse(content, { async: false }) as string;
+    return this.sanitizer.sanitize(1, html) || '';
+  }
 }
 ```
+
+**Template:**
+
+```html
+<div class="message-bubble" [innerHTML]="renderMarkdown(message.content)"></div>
+```
+
+**Supported Markdown:**
+
+- **Bold**: `**text**` → **text**
+- _Italic_: `*text*` → _text_
+- Lists: `- item` → • item
+- Code: `` `code` `` → `code`
+- Code blocks: ` ```code``` `
 
 ---
 
 ## API Reference
 
-### POST /api/chat
+### POST /api/hashbrown/chat-completions
 
-Streams AI chat responses with context awareness and tool-calling capabilities.
+Streams AI chat responses using Hashbrown protocol.
 
 **Request:**
 
 ```typescript
-interface ChatRequest {
+interface HashbrownRequest {
+  model: string; // e.g., "gpt-4o-mini"
   messages: Array<{
     role: 'system' | 'user' | 'assistant';
     content: string;
   }>;
+  tools?: any[]; // Optional tools array
 }
 ```
 
-**Response (Server-Sent Events):**
+**Response:**
 
 ```
-Content-Type: text/event-stream
+Content-Type: application/octet-stream
+Transfer-Encoding: chunked
 
-data: {"content": "I can help you with that! "}
-data: {"content": "Let me check your inventory."}
-data: {"tool_call": {"name": "getGameState", "args": {}}}
-data: {"content": " You have a rusty key."}
-data: [DONE]
+(Binary Uint8Array chunks streaming Hashbrown protocol)
 ```
 
-**Response Event Types:**
+**Client-side Processing:**
 
-| Event         | Format                                            | Description           |
-| ------------- | ------------------------------------------------- | --------------------- |
-| Content Chunk | `{"content": "text"}`                             | Partial text response |
-| Tool Call     | `{"tool_call": {"name": string, "args": object}}` | Action to execute     |
-| Completion    | `[DONE]`                                          | End of stream         |
-| Error         | `{"error": "message"}`                            | Error occurred        |
+- Hashbrown Angular library handles binary protocol automatically
+- Provides `completionResource.value()` signal with decoded text
+- Monitors `completionResource.isGenerating()` for completion
 
 ---
 
 ## Integration Guide
 
-### Adding a New Tool
+### Adding a New ACTION Command
 
-**1. Define LangChain Tool (Backend)**
+**1. Update AI Instructions**
 
-[`apps/adventure-api/src/chat/game-tools.langchain.ts`](file:///Users/adyba/Work/adventure/apps/adventure-api/src/chat/game-tools.langchain.ts)
+`apps/adventure-client/src/app/services/ai-chat.service.ts`:
 
 ```typescript
-import { z } from 'zod';
-import { DynamicStructuredTool } from '@langchain/core/tools';
-
-export const myNewTool = new DynamicStructuredTool({
-  name: 'myNewTool',
-  description: 'What this tool does (for LLM understanding)',
-  schema: z.object({
-    param1: z.string().describe('Parameter description'),
-  }),
-  func: async ({ param1 }) => {
-    return JSON.stringify({ action: 'myNewTool', param1 });
-  },
-});
-
-// Add to gameTools array
-export const gameTools = [
-  moveToRoomTool,
-  // ... other tools
-  myNewTool, // ← Add here
-];
+const prompt = `...
+Valid Actions: "MOVE [direction]", "OPEN_CHEST", "NEW_ACTION [params]"
+...`;
 ```
 
-**2. Implement Tool Execution (Frontend)**
-
-[`apps/adventure-client/src/app/services/ai-chat.service.ts`](file:///Users/adyba/Work/adventure/apps/adventure-client/src/app/services/ai-chat.service.ts)
+**2. Implement Action Execution**
 
 ```typescript
-private executeToolCall(toolCall: { name: string; args: any }): string | null {
-  switch (toolCall.name) {
-    // ... existing cases
-
-    case 'myNewTool':
-      this.gameStore.myNewAction(toolCall.args.param1);
-      return `✨ Executing new action...`;
-
-    default:
-      console.warn('[AiChat] Unknown tool:', toolCall.name);
-      return null;
+private executeLocalAction(actionPart: string): string {
+  if (actionPart.startsWith('NEW_ACTION ')) {
+    const param = actionPart.substring(11).trim();
+    this.gameStore.myNewMethod(param);
+    return `✨ Executing new action...`;
   }
+  // ... existing actions
 }
 ```
 
-**3. Implement GameStore Method**
+**3. Add GameStore Method**
 
 ```typescript
 // In GameStore
-myNewAction(param: string): void {
+myNewMethod(param: string): void {
   // Implement game logic
-  this.addActionLog('ACTION', `Player performed custom action: ${param}`);
+  this.addActionLog('ACTION', `Player performed: ${param}`);
 }
+```
+
+### Customizing Typewriter Speed
+
+```typescript
+// In AiGenerationService usage
+this.aiGeneration.generateText(prompt, 5, 20); // 5 chars per 20ms = faster
+this.aiGeneration.generateText(prompt, 2, 50); // 2 chars per 50ms = slower
 ```
 
 ---
@@ -553,141 +600,148 @@ export class MyComponent {
   private aiChatService = inject(AiChatService);
 
   async askAI() {
-    await this.aiChatService.sendMessage('Where can I find a key?');
+    await this.aiChatService.sendMessage('How do I get to the forest?');
   }
 }
 ```
 
-### Example 2: Custom Context Building
+### Example 2: Accessing Enhanced Context
 
 ```typescript
 import { buildContextString } from './ai/utils/game-context.util';
-import { GameStore } from './store/game.store';
 
-const gameStore = inject(GameStore);
 const context = buildContextString(gameStore);
-
-// Result:
-// 📍 CURRENT LOCATION: ...
-// 🎒 INVENTORY: ...
+// Now includes exit destinations:
+// 🚪 AVAILABLE EXITS:
+//    NORTH → forest
+//    SOUTH → village
 ```
 
-### Example 3: Listening to Chat State
+### Example 3: Markdown in Chat Messages
 
-```typescript
-@Component({
-  template: `
-    <div *ngIf="isLoading()">AI is thinking...</div>
-    <div *ngFor="let msg of messages()">
-      {{ msg.content }}
-    </div>
-  `,
-})
-export class ChatObserver {
-  private aiChatService = inject(AiChatService);
+The AI can now use markdown formatting:
 
-  messages = this.aiChatService.messages;
-  isLoading = this.aiChatService.isLoading;
-}
+**AI Response:**
+
 ```
+You found the following items:
+- **Mace** (weapon)
+- *Ancient scroll* (magical)
+
+Use the `open chest` command to find more!
+```
+
+**Rendered Output:**
+
+> You found the following items:
+>
+> - **Mace** (weapon)
+> - _Ancient scroll_ (magical)
+>
+> Use the `open chest` command to find more!
 
 ---
 
 ## Troubleshooting
 
-### Issue: Tool calls have empty arguments
+### Issue: Typewriter effect too fast/slow
 
-**Symptom:** Backend logs show `tool_call_chunks` but frontend receives empty `args: {}`
-
-**Cause:** Tool arguments stream as JSON fragments that must be accumulated
-
-**Solution:** Implemented in `ChatService.streamChatCompletion()` - accumulates `argsString` and parses once complete
-
-### Issue: Direction mapping fails for moveToRoom
-
-**Symptom:** AI calls `moveToRoom({ direction: "NORTH" })` but player doesn't move
-
-**Cause:** Need to map direction to actual roomId from current room connections
-
-**Solution:** `AiChatService.executeToolCall()` handles mapping:
+**Solution:** Adjust character chunk size and delay:
 
 ```typescript
-case 'moveToRoom': {
-  const direction = toolCall.args.direction?.toLowerCase();
-  const targetRoomId = currentRoom.connections?.[direction];
+// Slower typing
+this.aiGeneration.generateText(prompt, 2, 50);
 
-  if (!targetRoomId) {
-    return `❌ Can't go ${direction.toUpperCase()} from here`;
-  }
-
-  this.gameStore.moveToRoom(targetRoomId);
-  return `🧭 Moving ${direction.toUpperCase()}...`;
-}
+// Faster typing
+this.aiGeneration.generateText(prompt, 5, 20);
 ```
 
-### Issue: Context too large for LLM token limit
+### Issue: Loading indicator stuck after response
 
-**Symptom:** LLM errors or truncated responses when action log is extensive
+**Cause:** Streaming didn't complete properly or complete flag not set
 
-**Solution:** Use `truncateToTokenBudget()` to limit context size:
+**Solution:** Ensure both `next` handler sets loading=false when `complete: true` AND `complete()` callback clears loading:
 
 ```typescript
-import { truncateToTokenBudget } from './ai/utils/game-context.util';
-
-const context = truncateToTokenBudget(gameStore, 2000); // Max 2000 tokens
+this.aiGeneration.generateText(prompt).subscribe({
+  next: ({ chunk, complete }) => {
+    if (complete) {
+      this._isLoading.set(false); // ← Critical
+    }
+  },
+  complete: () => {
+    this._isLoading.set(false); // ← Fallback
+  },
+});
 ```
 
-### Issue: Chat panel doesn't auto-scroll
+### Issue: ACTION not executing, only narrative shown
 
-**Symptom:** New messages appear but user must manually scroll
+**Cause:** AI not generating ACTION: command or ambiguous request
 
-**Solution:** `ChatPanelComponent` uses `ngAfterViewChecked` with `shouldScroll` flag:
+**Solution:** Instructions now include:
 
-```typescript
-ngAfterViewChecked(): void {
-  if (this.shouldScroll) {
-    this.scrollToBottom();
-    this.shouldScroll = false;
-  }
-}
+```
+- CRITICAL: ANY movement request MUST use ACTION command
+- If direction ambiguous, infer from recent actions
+- NEVER write movement narrative without ACTION: command
+```
 
-sendMessage(): void {
-  // ...
-  this.shouldScroll = true; // Trigger scroll on next check
-}
+### Issue: Markdown not rendering
+
+**Cause:** Using `{{ message.content }}` instead of `[innerHTML]`
+
+**Solution:**
+
+```html
+<!-- Wrong -->
+<div>{{ message.content }}</div>
+
+<!-- Correct -->
+<div [innerHTML]="renderMarkdown(message.content)"></div>
+```
+
+### Issue: Game state desynced from chat narrative
+
+**Cause:** AI wrote narrative about action without ACTION: command
+
+**Solution:** Enhanced prompt now shows explicit WRONG example:
+
+```
+WRONG FORMAT (causes bugs):
+You head back toward the cave... (NO ACTION command = game doesn't move!)
 ```
 
 ---
 
 ## Performance Considerations
 
-### Streaming vs. Batch Responses
+### Typewriter Effect Performance
 
-The system uses streaming for better UX:
+- **3 characters per 30ms** = balanced speed (default)
+- Uses `setInterval` with automatic cleanup on completion
+- Minimal CPU impact due to infrequent updates
 
-- **Streaming:** Show text as it generates (current implementation)
-- **Batch:** Wait for complete response before display
+### Context Window Size
 
-**Trade-offs:**
+Current implementation:
 
-- Streaming: Better perceived performance, more complex error handling
-- Batch: Simpler implementation, worse UX for long responses
+- Last 20 actions in log
+- Full visited rooms list
+- Exit destination map (minimal tokens)
 
-### Context Window Management
+For very long sessions, use:
 
-Current implementation includes last 20 actions. For very long play sessions:
+```typescript
+import { buildCompactContext } from './ai/utils/game-context.util';
+const context = buildCompactContext(gameStore); // Minimal version
+```
 
-1. **Option 1:** Use `buildCompactContext()` for minimal token usage
-2. **Option 2:** Implement sliding window (keep only recent N actions)
-3. **Option 3:** Summarize older actions (future enhancement)
+### Markdown Rendering
 
-### Caching Strategies
-
-**Not currently implemented, but recommended for production:**
-
-- Cache unchanged context between consecutive messages
-- Implement Redis for session context storage
-- Use LangChain's built-in caching for repeated queries
+- Marked.js parses markdown on each message render
+- DomSanitizer ensures XSS protection
+- Consider caching parsed HTML for static messages (future optimization)
 
 ---
 
@@ -695,21 +749,22 @@ Current implementation includes last 20 actions. For very long play sessions:
 
 ### API Key Protection
 
-- OpenAI API key stored in environment variables (`process.env.OPENAI_API_KEY`)
+- OpenAI API key stored server-side only
+- `OPENAI_API_KEY` in environment variables
 - Never exposed to frontend
-- Backend-only access to LLM services
 
-### Input Validation
+### Markdown Sanitization
 
-- Tool arguments validated via Zod schemas
-- Direction enum prevents arbitrary movement
-- Room IDs validated against actual game graph
+- All markdown HTML sanitized via Angular's DomSanitizer
+- Prevents XSS attacks from AI-generated content
+- SecurityContext.HTML level sanitization
 
-### Tool Execution Safety
+### ACTION Command Safety
 
-- All tools execute via GameStore with predefined methods
+- All actions execute via predefined GameStore methods
 - No arbitrary code execution
-- Tool results sanitized before display
+- Direction enums prevent invalid movements
+- Room IDs validated against game graph
 
 ---
 
@@ -717,30 +772,57 @@ Current implementation includes last 20 actions. For very long play sessions:
 
 ### Planned Features
 
-1. **Voice Chat** - Integrate speech-to-text and text-to-speech
-2. **Multi-language Support** - Localization for system prompts
-3. **Conversation Memory** - Persist chat history across sessions
-4. **Sentiment Analysis** - Adapt responses to player mood
-5. **Client-side AI** - Experiment with Hashbrown/WebAssembly (Story 3.1)
+1. **Voice Integration** - Text-to-speech for AI responses
+2. **Multi-language Support** - Localized prompts and responses
+3. **Conversation Memory** - Persistent chat history across sessions
+4. **Advanced Context** - Summarization of very long action logs
+5. **Custom Markdown Styles** - Theme-specific formatting
 
 ### Architecture Evolution
 
-- **Microservices:** Separate chat service from game API
-- **Message Queue:** Decouple tool execution with async processing
-- **Analytics:** Track tool usage and conversation patterns
-- **A/B Testing:** Experiment with different prompts and models
+- **Offline Mode** - Cache responses for common queries
+- **Response Caching** - Redis-based context caching
+- **Streaming Optimization** - WebSocket alternative to HTTP streaming
+- **A/B Testing** - Experiment with different prompt strategies
+
+---
+
+## Migration from LangChain
+
+### What Changed
+
+| Old (LangChain)               | New (Hashbrown)                      |
+| ----------------------------- | ------------------------------------ |
+| Backend tool definitions      | Frontend ACTION parsing              |
+| SSE streaming                 | Chunked transfer encoding            |
+| ChatService with tool binding | HashbrownService with OpenAI adapter |
+| Tool call JSON in SSE events  | ACTION: commands in text             |
+| Instant full response         | Typewriter character-by-character    |
+| Plain text only               | Markdown rendering support           |
+| Direction-only exits          | Exit destinations visible to AI      |
+
+### Benefits of New Architecture
+
+- ✅ Simpler backend (no tool definitions)
+- ✅ Better UX (typewriter effect)
+- ✅ Richer formatting (markdown)
+- ✅ More context (exit destinations)
+- ✅ Client-side control (ACTION parsing)
+- ✅ Better AI guidance (knows where exits lead)
 
 ---
 
 ## References
 
-- [LangChain.js Documentation](https://js.langchain.com/)
+- [Hashbrown Documentation](https://hashbrown.ai/docs)
+- [Hashbrown Angular Package](https://www.npmjs.com/package/@hashbrownai/angular)
+- [Hashbrown OpenAI Adapter](https://www.npmjs.com/package/@hashbrownai/openai)
 - [OpenAI API Reference](https://platform.openai.com/docs/)
-- [Server-Sent Events Spec](https://html.spec.whatwg.org/multipage/server-sent-events.html)
-- [NgRx Signal Store Guide](https://ngrx.io/guide/signals)
+- [Marked.js (Markdown Parser)](https://marked.js.org/)
+- [NgRx Signal Store](https://ngrx.io/guide/signals)
 
 ---
 
-**Last Updated:** 2025-12-22  
-**Version:** 1.0  
+**Last Updated:** 2025-12-28  
+**Version:** 2.0 (Hashbrown Integration)  
 **Maintainer:** Development Team

@@ -9,11 +9,14 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { marked } from 'marked';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: Date;
+  final?: boolean; // true when message is complete, false during streaming
 }
 
 @Component({
@@ -35,6 +38,16 @@ export class ChatPanelComponent implements AfterViewChecked {
 
   currentMessage = '';
   private shouldScroll = false;
+
+  constructor(private sanitizer: DomSanitizer) {}
+
+  /**
+   * Render markdown content as safe HTML
+   */
+  renderMarkdown(content: string): SafeHtml {
+    const html = marked.parse(content, { async: false }) as string;
+    return this.sanitizer.sanitize(1, html) || ''; // 1 = SecurityContext.HTML
+  }
 
   ngAfterViewChecked(): void {
     if (this.shouldScroll) {

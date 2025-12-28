@@ -28,9 +28,10 @@
       [class.user]="message.role === 'user'"
       [class.assistant]="message.role === 'assistant'"
     >
-      <div class="message-bubble">
-        {{ message.content }}
-      </div>
+      <div
+        class="message-bubble"
+        [innerHTML]="renderMarkdown(message.content)"
+      ></div>
     </div>
     } @if (isLoading) {
     <div class="message assistant">

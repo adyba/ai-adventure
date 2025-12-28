@@ -1598,14 +1598,37 @@ Format as JSON: { "title": "...", "intro": "..." }`;
 
     // Ensure mountain (boss) is reachable
     if (!visited.has('mountain')) {
-      const randomRoom = roomIds[Math.floor(Math.random() * roomIds.length)];
-      const availableDirections = directions.filter(
-        (dir) => !graph[randomRoom][dir]
-      );
-      if (availableDirections.length > 0) {
-        const direction = availableDirections[0];
-        graph[randomRoom][direction] = 'mountain';
-        graph['mountain'][opposites[direction]] = randomRoom;
+      // Try to find ANY room with available directions to connect to mountain
+      let connected = false;
+      const shuffledRooms = this.shuffleArray([...roomIds]);
+
+      for (const candidateRoom of shuffledRooms) {
+        if (candidateRoom === 'mountain') continue; // Skip mountain itself
+
+        const availableDirections = directions.filter(
+          (dir) => !graph[candidateRoom][dir]
+        );
+
+        if (availableDirections.length > 0) {
+          const direction = availableDirections[0];
+          graph[candidateRoom][direction] = 'mountain';
+          graph['mountain'][opposites[direction]] = candidateRoom;
+          connected = true;
+          this.logger.log(
+            `Connected mountain via ${candidateRoom} (${direction})`
+          );
+          break;
+        }
+      }
+
+      if (!connected) {
+        // Fallback: Force connection from start room (overwrite if needed)
+        this.logger.warn(
+          'Could not find room with available directions, forcing mountain connection from start'
+        );
+        const direction = directions[0]; // Use 'north' as default
+        graph['start'][direction] = 'mountain';
+        graph['mountain'][opposites[direction]] = 'start';
       }
     }
 

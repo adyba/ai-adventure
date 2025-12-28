@@ -11,6 +11,7 @@ import {
 } from '@angular/platform-browser';
 import { provideHttpClient } from '@angular/common/http';
 import { GameStore } from './store/game.store';
+import { provideHashbrown } from '@hashbrownai/angular';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,5 +21,8 @@ export const appConfig: ApplicationConfig = {
     provideRouter(appRoutes),
     provideHttpClient(),
     GameStore,
+    provideHashbrown({
+      baseUrl: '/api/hashbrown/chat-completions',
+    }),
   ],
 };

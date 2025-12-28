@@ -29,7 +29,7 @@ describe('AiGenerationService', () => {
     const consoleSpy = jest.spyOn(console, 'log');
     service.initialize();
     expect(consoleSpy).toHaveBeenCalledWith(
-      expect.stringContaining('WASM sandbox')
+      expect.stringContaining('client-side AI generation')
     );
   });
 

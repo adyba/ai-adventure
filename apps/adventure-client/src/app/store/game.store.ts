@@ -190,7 +190,7 @@ export const GameStore = signalStore(
 
         const hybridMerchantState: MerchantState = {
           inventory: merchantInventory,
-          coins: 2,
+          coins: 5, // Increased to allow buying expensive items like magicGem (3 coins)
         };
 
         // Task 3.4: Initialize chest state (opened: false)

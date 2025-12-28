@@ -1,54 +1,118 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Injectable, signal, Injector, inject, effect } from '@angular/core';
+import { completionResource } from '@hashbrownai/angular';
+import { Observable, Subject, interval } from 'rxjs';
+import { map, takeWhile, concatMap } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AiGenerationService {
-  private http = inject(HttpClient);
+  private inputAttempt = signal<string | null>(null);
+  private injector = inject(Injector);
+  private completeResponseSubject = new Subject<string>();
+
+  // Hashbrown completion resource configured to use backend API
+  private resource = completionResource({
+    input: this.inputAttempt,
+    system: 'You are a helpful assistant.',
+    model: 'gpt-4o-mini',
+  });
 
   constructor() {
     console.log(
-      '[AiGenerationService] Initialized - using Hashbrown backend proxy'
+      '[AiGenerationService] Initialized - using Hashbrown with backend proxy'
+    );
+
+    // Effect to watch for completion
+    effect(
+      () => {
+        const value = this.resource.value();
+        const isGenerating = (this.resource as any).isGenerating?.() ?? false;
+
+        console.log(
+          '[AiGenerationService] Resource update - isGenerating:',
+          isGenerating,
+          'has value:',
+          !!value
+        );
+
+        // Only emit when generation is complete
+        if (!isGenerating && value) {
+          const text =
+            typeof value === 'string'
+              ? value
+              : (value as any)?.text || (value as any)?.content || '';
+          console.log(
+            '[AiGenerationService] Generation complete, emitting:',
+            text.substring(0, 50) + '...'
+          );
+          this.completeResponseSubject.next(text);
+        }
+      },
+      { injector: this.injector }
     );
   }
 
   initialize(): void {
     console.log(
-      '[AiGenerationService] Ready to proxy requests to Hashbrown backend'
+      '[AiGenerationService] Ready for client-side AI generation via Hashbrown'
     );
   }
 
   /**
-   * Generate text by calling the Hashbrown backend proxy
+   * Generate text using Hashbrown's completionResource with typewriter streaming effect
+   * Simulates character-by-character typing with configurable delay
    */
-  generateText(prompt: string, system?: string): Observable<string> {
+  generateText(
+    prompt: string,
+    charsPerChunk = 3,
+    delayMs = 30
+  ): Observable<{ chunk: string; complete: boolean }> {
     console.log(
-      '[AiGenerationService] Calling Hashbrown proxy with prompt:',
-      prompt
+      '[AiGenerationService] Generating text with prompt:',
+      prompt.substring(0, 100) + '...'
     );
 
-    return new Observable<string>((subscriber) => {
-      this.http
-        .post<{ text: string }>('/api/hashbrown/completion', {
-          prompt,
-          system: system || 'You are a helpful assistant.',
-        })
-        .subscribe({
-          next: (response) => {
+    // Set the input signal to trigger Hashbrown
+    this.inputAttempt.set(prompt);
+
+    // Return observable that simulates typewriter effect
+    return new Observable<{ chunk: string; complete: boolean }>(
+      (subscriber) => {
+        const subscription = this.completeResponseSubject.subscribe({
+          next: (fullText) => {
             console.log(
-              '[AiGenerationService] Received response:',
-              response.text
+              '[AiGenerationService] Starting typewriter effect for',
+              fullText.length,
+              'characters'
             );
-            subscriber.next(response.text);
-            subscriber.complete();
+
+            let currentIndex = 0;
+
+            // Emit chunks at regular intervals for typewriter effect
+            const typewriterInterval = setInterval(() => {
+              const nextIndex = Math.min(
+                currentIndex + charsPerChunk,
+                fullText.length
+              );
+              const chunk = fullText.substring(0, nextIndex);
+              const isComplete = nextIndex >= fullText.length;
+
+              subscriber.next({ chunk, complete: isComplete });
+
+              if (isComplete) {
+                clearInterval(typewriterInterval);
+                subscriber.complete();
+              }
+
+              currentIndex = nextIndex;
+            }, delayMs);
           },
-          error: (error) => {
-            console.error('[AiGenerationService] Error from backend:', error);
-            subscriber.error(error);
-          },
+          error: (err) => subscriber.error(err),
         });
-    });
+
+        return () => subscription.unsubscribe();
+      }
+    );
   }
 }

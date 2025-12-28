@@ -86,13 +86,33 @@ export function buildContextString(
     return 'Game not initialized. Please start a new adventure.';
   }
 
+  // Build detailed exit information with destinations
+  const playerState = store.hybridPlayerState();
+  const worldData = store.gameWorldData();
+  const currentRoom = worldData?.rooms.find(
+    (r: any) => r.id === playerState?.currentRoomId
+  );
+
+  const exitDetails: string[] = [];
+  if (currentRoom?.connections) {
+    Object.entries(currentRoom.connections).forEach(
+      ([direction, roomId]: [string, any]) => {
+        if (roomId) {
+          // Find the destination room to get its name/ID
+          const destRoom = worldData?.rooms.find((r: any) => r.id === roomId);
+          const destName = destRoom?.id || roomId;
+          exitDetails.push(`   ${direction.toUpperCase()} → ${destName}`);
+        }
+      }
+    );
+  }
+
   const sections = [
     `📍 CURRENT LOCATION: ${ctx.currentRoom}`,
     `   Room ID: ${ctx.roomId}`,
     '',
-    `🚪 AVAILABLE EXITS: ${
-      ctx.availableExits.length > 0 ? ctx.availableExits.join(', ') : 'None'
-    }`,
+    `🚪 AVAILABLE EXITS:`,
+    exitDetails.length > 0 ? exitDetails.join('\n') : '   None',
     '',
     `🎒 INVENTORY: ${
       ctx.inventory.length > 0 ? ctx.inventory.join(', ') : 'Empty'

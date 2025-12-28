@@ -60,9 +60,35 @@ ${gameContext}
 
 Instructions:
 - Answer player questions about the world.
-- If the player explicitly wants to move or perform an action, start your response with "ACTION: ".
+- CRITICAL: ANY movement request MUST use ACTION command, even vague requests like "go back", "return", "leave"
+- If the player wants to move but direction is ambiguous (e.g., "go back"), infer from recent actions and use ACTION
 - Valid Actions: "MOVE [direction]", "OPEN_CHEST", "BUY [item]", "SELL [item]", "FIGHT_BOSS".
-- Keep responses short and immersive.
+- For ALL actions: 
+  * CRITICAL FORMATTING RULE: Action command MUST be on its own line, followed by a blank line, then the narrative
+  * Line 1: "ACTION: [COMMAND]"
+  * Line 2: (blank)
+  * Line 3+: The narrative (2-3 sentences)
+  * For MOVE actions: Focus on WHERE you're going (destination name, geography, approach)
+    - Mention the destination by name (e.g., "toward the forest", "into the village")
+    - Describe the path/transition between locations
+    - Less focus on sensations, more on spatial/directional context
+    - DO NOT describe destination room
+  * For other actions: Describe what happens during the action
+  * Keep it brief and engaging
+- NEVER write movement narrative without ACTION: command - this causes desyncs
+
+CORRECT FORMATS (follow these exactly):
+
+ACTION: MOVE WEST
+
+You make your way toward the forest, following a worn path that winds between ancient trees.
+
+ACTION: OPEN_CHEST
+
+The rusty lock gives way with a metallic screech. Your heart races as you lift the heavy lid.
+
+WRONG FORMAT (causes bugs - never do this):
+You head back toward the cave... (NO ACTION command = game doesn't move!)
 
 User: ${userMessage}
 Assistant:`;
@@ -70,10 +96,62 @@ Assistant:`;
       console.log('[AiChat] Sending Prompt to Hashbrown:', prompt);
 
       this.aiGeneration.generateText(prompt).subscribe({
-        next: (response) => {
-          console.log('[AiChat] Response from Hashbrown:', response);
-          this.handleAiResponse(response);
-          this._isLoading.set(false);
+        next: ({ chunk, complete }) => {
+          console.log(
+            '[AiChat] Streaming chunk:',
+            chunk.substring(0, 50) + '...',
+            'complete:',
+            complete
+          );
+
+          // Strip ACTION: line from display (keep full text for processing)
+          const displayText = this.stripActionLine(chunk);
+
+          if (complete) {
+            // Final complete response - mark streaming message as final
+            this._messages.update((msgs) => {
+              const lastMsg = msgs[msgs.length - 1];
+              if (lastMsg && lastMsg.role === 'assistant' && !lastMsg.final) {
+                // Update streaming message to final with display text
+                return [
+                  ...msgs.slice(0, -1),
+                  { ...lastMsg, content: displayText, final: true },
+                ];
+              }
+              return msgs;
+            });
+
+            // Process any actions from the complete response (use full chunk)
+            this.processCompleteResponse(chunk);
+            this._isLoading.set(false);
+          } else {
+            // Streaming chunk - update the last message progressively (typewriter effect)
+            this._messages.update((msgs) => {
+              const lastMsg = msgs[msgs.length - 1];
+
+              // If last message is assistant and streaming, update it
+              if (lastMsg && lastMsg.role === 'assistant' && !lastMsg.final) {
+                return [
+                  ...msgs.slice(0, -1),
+                  {
+                    ...lastMsg,
+                    content: displayText,
+                  },
+                ];
+              } else {
+                // Create new streaming message
+                return [
+                  ...msgs,
+                  {
+                    role: 'assistant',
+                    content: displayText,
+                    timestamp: new Date(),
+                    final: false, // Mark as streaming
+                  },
+                ];
+              }
+            });
+          }
         },
         error: (err) => {
           console.error('[AiChat] Hashbrown Error Subscription:', err);
@@ -82,6 +160,7 @@ Assistant:`;
         },
         complete: () => {
           console.log('[AiChat] Hashbrown Observable Completed');
+          this._isLoading.set(false); // Ensure loading is cleared
         },
       });
     } catch (err) {
@@ -92,6 +171,23 @@ Assistant:`;
   }
 
   /**
+   * Strips the "ACTION: [COMMAND]" line from text for display
+   * Keeps only the narrative portion
+   */
+  private stripActionLine(text: string): string {
+    const trimmed = text.trim();
+
+    if (trimmed.startsWith('ACTION:')) {
+      // Find the first newline after ACTION:
+      const lines = trimmed.split('\n');
+      // Remove the ACTION line and any blank lines, keep narrative
+      return lines.slice(1).join('\n').trim();
+    }
+
+    return trimmed;
+  }
+
+  /**
    * Clears chat history.
    */
   clearHistory(): void {
@@ -99,38 +195,26 @@ Assistant:`;
     this._error.set(null);
   }
 
-  private handleAiResponse(response: string): void {
+  /**
+   * Process the complete AI response and execute any actions
+   * Note: Message is already in chat from streaming, just process actions here
+   */
+  private processCompleteResponse(response: string): void {
     const trimmed = response.trim();
 
-    // Check for "ACTION:" prefix to simulate tool calling locally
+    // Check for "ACTION:" prefix to execute actions
     if (trimmed.startsWith('ACTION:')) {
-      // Extract just the first line with the ACTION command
-      const firstLine = trimmed.split('\n')[0];
+      // Split the response into lines
+      const lines = trimmed.split('\n');
+      const firstLine = lines[0];
       const actionPart = firstLine.substring(7).trim(); // Remove "ACTION: " prefix
 
       console.log('[AiChat] Executing action:', actionPart);
-      const feedback = this.executeLocalAction(actionPart);
 
-      // Add assistant message with feedback
-      this._messages.update((msgs) => [
-        ...msgs,
-        {
-          role: 'assistant',
-          content: feedback || `Executed: ${actionPart}`,
-          timestamp: new Date(),
-        },
-      ]);
-    } else {
-      // Normal chat response
-      this._messages.update((msgs) => [
-        ...msgs,
-        {
-          role: 'assistant',
-          content: trimmed,
-          timestamp: new Date(),
-        },
-      ]);
+      // Execute the action (this updates game state)
+      this.executeLocalAction(actionPart);
     }
+    // No need to add message - it's already displayed from streaming
   }
 
   /**
