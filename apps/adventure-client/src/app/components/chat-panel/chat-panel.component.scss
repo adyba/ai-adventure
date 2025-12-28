@@ -1,3 +1,4 @@
+@use 'sass:color';
 // Chat Panel - Retro Adventure Aesthetic
 $panel-bg: #1a1a2e;
 $panel-border: #16213e;
@@ -44,7 +45,7 @@ $muted-color: #888;
   justify-content: center;
 
   &:hover {
-    background: lighten($header-bg, 10%);
+    background: color.adjust($header-bg, $lightness: 10%);
   }
 
   .collapsed & {
@@ -136,7 +137,7 @@ $muted-color: #888;
   // Markdown formatting styles
   strong {
     font-weight: bold;
-    color: lighten($text-color, 10%);
+    color: color.adjust($text-color, $lightness: 10%);
   }
 
   em {
@@ -264,7 +265,7 @@ $muted-color: #888;
   transition: background 0.2s;
 
   &:hover:not(:disabled) {
-    background: lighten($user-bubble, 10%);
+    background: color.adjust($user-bubble, $lightness: 10%);
   }
 
   &:disabled {

@@ -245,24 +245,22 @@ export class StoryService implements OnModuleInit {
       chestContents: id === 'chest' ? ('magicGem' as const) : null,
     }));
 
-    // Generate LangChain descriptions for each room
-    for (const template of roomTemplates) {
+    // Generate LangChain descriptions for each room in parallel
+    const descriptionPromises = roomTemplates.map(async (template) => {
       const description = await this.generateLightweightRoomDescription(
         template.id,
         template.npcType,
         template.collectables,
         template.chestContents
       );
-
-      rooms.push({
-        id: template.id,
+      return {
+        ...template,
         description,
-        connections: template.connections,
-        collectables: template.collectables,
-        npcType: template.npcType,
-        chestContents: template.chestContents,
-      });
-    }
+      };
+    });
+
+    const roomsWithDescriptions = await Promise.all(descriptionPromises);
+    rooms.push(...roomsWithDescriptions);
 
     // Generate title and intro using LangChain
     const narrative = await this.generateGameNarrative();

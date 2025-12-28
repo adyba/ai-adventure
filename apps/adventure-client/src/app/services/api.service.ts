@@ -40,7 +40,7 @@ export class ApiService {
   private readonly apiUrl = this.getApiUrl();
 
   // HTTP request configuration
-  private readonly REQUEST_TIMEOUT_MS = 10000; // 10 seconds
+  private readonly REQUEST_TIMEOUT_MS = 30000; // 30 seconds
   private readonly RETRY_COUNT = 1;
 
   /**
